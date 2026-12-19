@@ -1,0 +1,30 @@
+# Secrets & Environment Variables — NEVER commit API keys
+.env
+.env.*
+*.key
+*.pem
+*.secret
+secrets.json
+api_keys.json
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Transient runtime artifacts (intermediate agent handoffs)
+runtime/
+tmp_*/
+*.tmp
+*.log
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

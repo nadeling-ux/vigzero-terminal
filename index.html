@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIGZERO // SYNDICATE TERMINAL</title>
+  <meta name="description" content="VIGZERO 5-agent sharp soccer betting syndicate ledger, No-Vig CLV auditor, and institutional risk terminal." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f19'/%3E%3Cpath d='M6 9l6 14 4-9 4 9 6-14' fill='none' stroke='%2306b6d4' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #0b0f19;
+      --bg-surface: #111827;
+      --bg-elevated: #161f32;
+      --bg-hover: #1a243a;
+      --border: #1f2937;
+      --border-strong: #2d3b52;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --crimson: #ef4444;
+      --crimson-soft: rgba(239, 68, 68, 0.15);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 24px 48px;
+    }
+
+    /* ============ HEADER BAR ============ */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      color: var(--cyan);
+    }
+
+    .version-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      letter-spacing: 0.03em;
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      font-weight: 600;
+    }
+
+    .meta-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: #3b4d6b;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #06121a;
+    }
+
+    .btn-primary:hover {
+      background: #22d3ee;
+      border-color: #22d3ee;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+    }
+
+    /* Local edit banner */
+    .local-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      color: #fcd34d;
+    }
+    .local-banner.visible { display: flex; flex-wrap: wrap; }
+
+    /* ============ 5 KPI CARDS ============ */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 122px;
+      transition: border-color 0.15s ease;
+    }
+
+    .kpi-card:hover { border-color: var(--border-strong); }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+    }
+
+    .kpi-sub strong {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .breaker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      letter-spacing: 0.04em;
+    }
+
+    .cap-bar-track {
+      width: 100%;
+      height: 5px;
+      background: #1f2937;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 4px 0 8px;
+    }
+
+    .cap-bar-fill {
+      height: 100%;
+      background: var(--cyan);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .text-emerald { color: var(--emerald) !important; }
+    .text-crimson { color: var(--crimson) !important; }
+    .text-cyan { color: var(--cyan) !important; }
+    .text-amber { color: var(--amber) !important; }
+    .text-muted { color: var(--text-muted) !important; }
+
+    /* ============ NAVIGATION TABS ============ */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .tabs-list {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text-primary); }
+
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ============ FILTERS ============ */
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-select, .filter-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    .filter-select:focus, .filter-input:focus {
+      border-color: var(--cyan);
+    }
+
+    /* ============ 6-COLUMN TABLE ============ */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    table.ledger-table thead th {
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: #0e1422;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.ledger-table tbody tr.bet-row {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    table.ledger-table tbody tr.bet-row:hover {
+      background: var(--bg-hover);
+    }
+
+    table.ledger-table tbody tr.bet-row.expanded {
+      background: #152035;
+      border-bottom-color: transparent;
+    }
+
+    table.ledger-table tbody td {
+      padding: 13px 14px;
+      vertical-align: middle;
+    }
+
+    .kickoff-date {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .kickoff-time {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .match-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #1a2234;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .pill-bookie {
+      background: rgba(6, 182, 212, 0.09);
+      color: #67e8f9;
+      border-color: rgba(6, 182, 212, 0.25);
+    }
+
+    .pick-main {
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .odds-tag {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--cyan);
+      font-size: 13px;
+    }
+
+    .steam-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .steam-for { background: var(--emerald-soft); color: var(--emerald); }
+    .steam-against { background: var(--crimson-soft); color: var(--crimson); }
+    .steam-flat { background: #1a2234; color: var(--text-muted); }
+
+    .stake-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .ev-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-PROVISIONAL { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    .status-PENDING { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(6,182,212,0.35); }
+    .status-WON { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(16,185,129,0.35); }
+    .status-LOST { background: var(--crimson-soft); color: var(--crimson); border-color: rgba(239,68,68,0.35); }
+    .status-VOID { background: rgba(156,163,175,0.14); color: #d1d5db; border-color: rgba(156,163,175,0.3); }
+
+    .action-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-clv-pos { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
+    .badge-clv-neg { background: var(--crimson-soft); color: var(--crimson); border: 1px solid rgba(239,68,68,0.3); }
+    .badge-ev { background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(6,182,212,0.3); }
+
+    /* ============ HIDDEN EXPANDABLE NOTES DRAWER ============ */
+    tr.drawer-row {
+      display: none;
+      background: #0d1322;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    tr.drawer-row.open {
+      display: table-row;
+    }
+
+    tr.drawer-row td {
+      padding: 0 14px 16px;
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 4px;
+      animation: drawerFade 0.18s ease-out;
+    }
+
+    @keyframes drawerFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1100px) {
+      .drawer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .agent-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 12px;
+    }
+
+    .agent-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .agent-card-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .agent-kv {
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .agent-kv:last-child { margin-bottom: 0; }
+    .agent-kv strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* ============ EMPTY STATE ============ */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-title {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 12.5px;
+      max-width: 560px;
+      margin: 0 auto 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============ STATS & MODEL TAB ============ */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1100px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-card, .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 230px;
+    }
+
+    .stats-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1050px) {
+      .stats-bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    table.matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.matrix-table th {
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.matrix-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .seg-ACTIVE { background: var(--emerald-soft); color: var(--emerald); }
+    .seg-RESTRICTED { background: var(--amber-soft); color: var(--amber); }
+    .seg-BLACKLISTED { background: var(--crimson-soft); color: var(--crimson); }
+
+    .changelog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .changelog-entry {
+      background: #0e1422;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .changelog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .changelog-summary {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .changelog-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ============ MODALS ============ */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-full { grid-column: 1 / -1; }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      background: #0b0f19;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .calc-preview {
+      background: #0d1424;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .guardrail-strip {
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .guardrail-strip span strong {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER BAR -->
+    <header class="topbar">
+      <div class="brand-cluster">
+        <span class="live-dot" id="liveStatusDot" title="Terminal synced"></span>
+        <h1 class="brand-title">VIGZERO <span>//</span> SYNDICATE TERMINAL</h1>
+        <span class="version-pill" id="modelVersionPill">vigzero_v1.0</span>
+        <div class="meta-strip">
+          <div class="meta-item">
+            <span class="meta-label">Sync (EET)</span>
+            <span class="mono" id="headerSyncTime">--</span>
+          </div>
+          <span class="meta-divider"></span>
+          <div class="meta-item">
+            <span class="meta-label">Bankroll</span>
+            <span class="mono text-cyan" id="headerBankroll">100.00 u</span>
+          </div>
+          <span class="meta-divider"></span>
+          <div class="meta-item">
+            <span class="meta-label">Record</span>
+            <span class="mono" id="headerRecord">0-0-0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnAddPick">+ Add Pick</button>
+        <button class="btn" id="btnExportCsv">Export CSV</button>
+        <button class="btn" id="btnRefresh">Refresh Data</button>
+      </div>
+    </header>
+
+    <!-- UNSYNCED LOCAL EDITS BANNER -->
+    <div class="local-banner" id="localEditBanner">
+      <span>Local browser edits active (static Pages mode). Download updated <code>betting_ledger.json</code> to commit to GitHub, or discard local edits.</span>
+      <div class="action-cluster">
+        <button class="btn btn-amber" id="btnDownloadJson">Download betting_ledger.json</button>
+        <button class="btn btn-ghost" id="btnDiscardLocal">Discard Local Edits</button>
+      </div>
+    </div>
+
+    <!-- 5 KPI CARDS -->
+    <section class="kpi-grid" aria-label="Syndicate KPIs">
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Bankroll</span>
+          <span class="breaker-badge" id="circuitBreakerBadge" style="display:none;">0.125x CIRCUIT BREAKER</span>
+        </div>
+        <div class="kpi-value" id="kpiBankroll">100.00 u</div>
+        <div class="kpi-sub">
+          <span>Start <strong id="kpiStart">100.00u</strong></span>
+          <span>Peak <strong id="kpiPeak">100.00u</strong></span>
+          <span>DD <strong id="kpiDrawdown">0.0%</strong></span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Net P&amp;L / ROI</span>
+        </div>
+        <div class="kpi-value" id="kpiNetPnl">+0.00 u</div>
+        <div class="kpi-sub">
+          <span>ROI <strong id="kpiRoi">0.00%</strong></span>
+          <span>24h <strong id="kpi24h">+0.00u</strong></span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Settled Record</span>
+        </div>
+        <div class="kpi-value" id="kpiRecord">0 - 0 - 0</div>
+        <div class="kpi-sub">
+          <span>Ex-Void WR <strong id="kpiWinRate">0.0%</strong></span>
+          <span>Settled <strong id="kpiSettledCount">0</strong></span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Active Exposure</span>
+          <span class="mono text-cyan" style="font-size:11px;font-weight:700;" id="kpiCapPct">0.0% / 15%</span>
+        </div>
+        <div class="kpi-value" id="kpiExposure">0.00 u</div>
+        <div class="cap-bar-track"><div class="cap-bar-fill" id="kpiCapBar" style="width:0%;"></div></div>
+        <div class="kpi-sub">
+          <span>Pending <strong id="kpiPendingCount">0</strong></span>
+          <span>Avg Odds <strong id="kpiAvgOdds">--</strong></span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Model Edge &amp; CLV</span>
+        </div>
+        <div class="kpi-value" id="kpiAvgClv">--</div>
+        <div class="kpi-sub">
+          <span>Avg EV <strong id="kpiAvgEv">--</strong></span>
+          <span>Brier <strong id="kpiBrier">--</strong></span>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3 NAVIGATION TABS -->
+    <nav class="tabs-bar" aria-label="Terminal Views">
+      <div class="tabs-list" role="tablist">
+        <button class="tab-btn active" role="tab" data-tab="active" id="tabBtnActive">Active Pending Slate (0)</button>
+        <button class="tab-btn" role="tab" data-tab="history" id="tabBtnHistory">Settled History (0)</button>
+        <button class="tab-btn" role="tab" data-tab="stats" id="tabBtnStats">Statistics &amp; Model</button>
+      </div>
+      <div class="meta-strip">
+        <span class="meta-label">Schedule (Europe/Sofia):</span>
+        <span class="mono" style="font-size:11.5px;color:#d1d5db;">12:30 Early Scan &bull; 17:30 Audit &amp; Final Steam</span>
+      </div>
+    </nav>
+
+    <!-- TAB 1: ACTIVE PENDING SLATE -->
+    <section class="tab-panel active" id="panel-active">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Kickoff (EET)</th>
+                <th>Match &amp; League</th>
+                <th>Pick &amp; Odds</th>
+                <th>Stake / EV</th>
+                <th>Status</th>
+                <th>Label &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody id="activeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SETTLED HISTORY -->
+    <section class="tab-panel" id="panel-history">
+      <div class="filters-row">
+        <select class="filter-select" id="filterLeague">
+          <option value="ALL">All Leagues</option>
+        </select>
+        <select class="filter-select" id="filterMarket">
+          <option value="ALL">All Markets</option>
+          <option value="1X2">1X2</option>
+          <option value="Asian Handicap">Asian Handicap</option>
+          <option value="Over/Under">Over/Under</option>
+        </select>
+        <select class="filter-select" id="filterResult">
+          <option value="ALL">All Results</option>
+          <option value="WON">WON</option>
+          <option value="LOST">LOST</option>
+          <option value="VOID">VOID</option>
+        </select>
+        <input type="search" class="filter-input" id="filterSearch" placeholder="Search match or selection..." />
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Kickoff (EET)</th>
+                <th>Match &amp; League</th>
+                <th>Pick &amp; Odds</th>
+                <th>Stake / EV</th>
+                <th>Status</th>
+                <th>Label &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATISTICS & MODEL -->
+    <section class="tab-panel" id="panel-stats">
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="card-title-row">
+            <span class="card-title">Equity Curve (Units)</span>
+            <span class="card-sub">Bankroll vs Peak</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chartEquity"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="card-title-row">
+            <span class="card-title">Cumulative No-Vig CLV%</span>
+            <span class="card-sub">Process edge vs Pinnacle close</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chartClv"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="card-title-row">
+            <span class="card-title">Brier Calibration</span>
+            <span class="card-sub">Predicted Fair Prob vs Realized</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chartBrier"></canvas></div>
+        </div>
+      </div>
+
+      <div class="stats-bottom-grid">
+        <div class="section-card">
+          <div class="card-title-row">
+            <span class="card-title">League &amp; Market Performance Matrix</span>
+            <span class="card-sub">Anti-Overfitting Gate: &ge; 20 settled bets</span>
+          </div>
+          <div class="table-scroll">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>Segment</th>
+                  <th>Status</th>
+                  <th>W-L-V</th>
+                  <th>ROI%</th>
+                  <th>Avg CLV%</th>
+                  <th>Brier</th>
+                  <th>Min EV</th>
+                </tr>
+              </thead>
+              <tbody id="matrixTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title-row">
+            <span class="card-title">Agent 4 Rules Changelog</span>
+            <span class="card-sub" id="changelogCount">1 version</span>
+          </div>
+          <div class="changelog-list" id="changelogFeed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUARDRAIL FOOTER STRIP -->
+    <footer class="guardrail-strip">
+      <span>Format: <strong>SINGLES ONLY</strong></span>
+      <span>Min Odds: <strong>&ge; 1.80</strong></span>
+      <span>Min EV: <strong>+2.0% Sharp / +3.0% Low-Liq</strong></span>
+      <span>Kelly: <strong id="footerKelly">0.25x</strong></span>
+      <span>Single Cap: <strong>3.5%</strong> (Min 0.5%)</span>
+      <span>Daily Cap: <strong>15.0%</strong></span>
+      <span>Correlation: <strong>1 Bet / Match</strong></span>
+      <span>Breaker: <strong>-15% DD &rarr; 0.125x</strong></span>
+    </footer>
+  </div>
+
+  <!-- MODAL: ADD PICK -->
+  <div class="modal-backdrop" id="modalAddPick">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">+ ADD SINGLE PICK (MANUAL OVERRIDE)</span>
+        <button class="btn btn-ghost" data-close-modal="modalAddPick">ESC</button>
+      </div>
+      <form id="formAddPick">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Home Team</label>
+            <input type="text" id="addHome" required placeholder="e.g. Arsenal" />
+          </div>
+          <div class="form-group">
+            <label>Away Team</label>
+            <input type="text" id="addAway" required placeholder="e.g. Chelsea" />
+          </div>
+          <div class="form-group">
+            <label>League</label>
+            <input type="text" id="addLeague" required placeholder="e.g. Premier League" />
+          </div>
+          <div class="form-group">
+            <label>Kickoff (EET)</label>
+            <input type="datetime-local" id="addKickoff" required />
+          </div>
+          <div class="form-group">
+            <label>Market Type (Singles Only)</label>
+            <select id="addMarket">
+              <option value="1X2">1X2</option>
+              <option value="Asian Handicap">Asian Handicap</option>
+              <option value="Over/Under">Over/Under</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Selection</label>
+            <input type="text" id="addSelection" required placeholder="e.g. Arsenal -0.5 AH" />
+          </div>
+          <div class="form-group">
+            <label>Decimal Odds (&ge; 1.80)</label>
+            <input type="number" id="addOdds" step="0.01" min="1.80" value="2.05" required />
+          </div>
+          <div class="form-group">
+            <label>Agent 2 Fair Prob (0.01–0.99)</label>
+            <input type="number" id="addFairProb" step="0.005" min="0.05" max="0.95" value="0.52" required />
+          </div>
+          <div class="form-group">
+            <label>Pinnacle No-Vig Prob</label>
+            <input type="number" id="addPinProb" step="0.005" min="0.05" max="0.95" value="0.49" required />
+          </div>
+          <div class="form-group">
+            <label>Bookmaker &amp; Status</label>
+            <select id="addStatus">
+              <option value="PENDING">PENDING (17:30 Confirmed)</option>
+              <option value="PROVISIONAL">PROVISIONAL (12:30 Early)</option>
+            </select>
+          </div>
+          <div class="form-group form-full">
+            <label>Agent 2 Pricing Thesis</label>
+            <textarea id="addThesis" rows="2" placeholder="Concise edge rationale vs Pinnacle No-Vig..."></textarea>
+          </div>
+        </div>
+        <div class="calc-preview" id="addCalcPreview">
+          <span>EV: <strong class="text-emerald">+6.60%</strong></span>
+          <span>Kelly Stake: <strong class="text-cyan">1.57 u (1.57%)</strong></span>
+          <span>Status: <strong>PASS</strong></span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="modalAddPick">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Single to Ledger</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTLE / EDIT -->
+  <div class="modal-backdrop" id="modalSettle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">SETTLE / EDIT SINGLE</span>
+        <button class="btn btn-ghost" data-close-modal="modalSettle">ESC</button>
+      </div>
+      <form id="formSettle">
+        <input type="hidden" id="settleBetId" />
+        <div class="form-grid">
+          <div class="form-group form-full">
+            <label>Match &amp; Pick</label>
+            <input type="text" id="settleMatchLabel" disabled />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="settleStatus">
+              <option value="PROVISIONAL">PROVISIONAL</option>
+              <option value="PENDING">PENDING</option>
+              <option value="WON">WON</option>
+              <option value="LOST">LOST</option>
+              <option value="VOID">VOID</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Final Score (90m)</label>
+            <input type="text" id="settleScore" placeholder="e.g. 2-1" />
+          </div>
+          <div class="form-group">
+            <label>Taken Odds</label>
+            <input type="number" id="settleOdds" step="0.01" min="1.80" required />
+          </div>
+          <div class="form-group">
+            <label>Stake (Units)</label>
+            <input type="number" id="settleStake" step="0.01" min="0.01" required />
+          </div>
+          <div class="form-group">
+            <label>Closing Pinnacle No-Vig Odds</label>
+            <input type="number" id="settleClosingOdds" step="0.001" min="1.01" placeholder="e.g. 1.96" />
+          </div>
+          <div class="form-group">
+            <label>Custom P&amp;L Units (optional for half-win/loss)</label>
+            <input type="number" id="settleCustomPnl" step="0.01" placeholder="Auto-calculated if blank" />
+          </div>
+          <div class="form-group form-full">
+            <label>Agent 4 Post-Match Audit Lesson</label>
+            <textarea id="settleLesson" rows="2" placeholder="Process & CLV review note..."></textarea>
+          </div>
+        </div>
+        <div class="calc-preview" id="settleCalcPreview">
+          <span>CLV%: <strong>--</strong></span>
+          <span>Brier: <strong>--</strong></span>
+          <span>Est. P&amp;L: <strong>0.00 u</strong></span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="modalSettle">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const LOCAL_STORAGE_KEY = 'vigzero_local_ledger_override_v1';
+      let ledger = null;
+      let remoteLedgerSnapshot = null;
+      let rulesDoc = null;
+      let expandedRows = new Set();
+      let charts = { equity: null, clv: null, brier: null };
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtUnits(val, signed = false) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return '--';
+        const n = Number(val);
+        const prefix = signed && n > 0 ? '+' : '';
+        return `${prefix}${n.toFixed(2)} u`;
+      }
+
+      function fmtPct(val, signed = false, decimals = 2) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return '--';
+        const n = Number(val);
+        const prefix = signed && n > 0 ? '+' : '';
+        return `${prefix}${n.toFixed(decimals)}%`;
+      }
+
+      function fmtEetTimestamp(isoStr) {
+        if (!isoStr) return '--';
+        try {
+          const d = new Date(isoStr);
+          return new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Europe/Sofia',
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(d) + ' EET';
+        } catch {
+          return isoStr;
+        }
+      }
+
+      function fmtKickoffParts(isoStr) {
+        if (!isoStr) return { date: '--', time: '--' };
+        try {
+          const d = new Date(isoStr);
+          const date = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Europe/Sofia',
+            day: '2-digit',
+            month: 'short',
+          }).format(d);
+          const time = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Europe/Sofia',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(d);
+          return { date, time: `${time} EET` };
+        } catch {
+          return { date: isoStr.slice(0, 10), time: isoStr.slice(11, 16) };
+        }
+      }
+
+      function steamBadge(lm) {
+        if (!lm || lm.implied_prob_shift_pct === null || lm.implied_prob_shift_pct === undefined) {
+          return '<span class="steam-tag steam-flat">&bull; 12:30 base</span>';
+        }
+        const shift = Number(lm.implied_prob_shift_pct);
+        const dir = lm.direction || '';
+        if (dir.includes('STEAM_FOR') || shift >= 1.2) {
+          return `<span class="steam-tag steam-for" title="Sharp steam in our favor (${lm.early_odds_1230} → ${lm.final_odds_1730})">&uarr; +${Math.abs(shift).toFixed(1)}%</span>`;
+        }
+        if (dir.includes('STEAM_AGAINST') || shift <= -1.2) {
+          return `<span class="steam-tag steam-against" title="Steam against (${lm.early_odds_1230} → ${lm.final_odds_1730})">&darr; ${shift.toFixed(1)}%</span>`;
+        }
+        return `<span class="steam-tag steam-flat" title="Stable line (${shift >= 0 ? '+' : ''}${shift.toFixed(1)}%)">&rarr; ${shift >= 0 ? '+' : ''}${shift.toFixed(1)}%</span>`;
+      }
+
+      function recomputeBankrollMetrics() {
+        const bk = ledger.bankroll;
+        const start = Number(bk.starting ?? 100);
+        const settled = ledger.bets
+          .filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status))
+          .sort((a, b) => (a.settlement?.settled_eet || a.kickoff_eet || '').localeCompare(b.settlement?.settled_eet || b.kickoff_eet || ''));
+
+        let cur = start;
+        let peak = start;
+        let trough = start;
+        let breakerActive = false;
+        let recoveryTarget = null;
+        const baseKelly = Number(rulesDoc?.active_rules?.base_kelly_multiplier ?? bk.base_kelly_multiplier ?? 0.25);
+
+        for (const b of settled) {
+          const pnl = Number(b.settlement?.pnl_units ?? 0);
+          cur = +(cur + pnl).toFixed(4);
+          if (cur >= peak) {
+            peak = cur;
+            trough = cur;
+          } else if (cur < trough) {
+            trough = cur;
+          }
+          const dd = peak > 0 ? ((peak - cur) / peak) * 100 : 0;
+          if (dd >= 15.0) {
+            breakerActive = true;
+            recoveryTarget = +(peak - 0.5 * (peak - trough)).toFixed(4);
+          } else if (breakerActive && recoveryTarget !== null && cur >= recoveryTarget) {
+            breakerActive = false;
+            recoveryTarget = null;
+          }
+        }
+
+        bk.current = +cur.toFixed(4);
+        bk.peak = +peak.toFixed(4);
+        bk.trough_since_peak = +trough.toFixed(4);
+        bk.drawdown_pct = peak > 0 ? +(((peak - cur) / peak) * 100).toFixed(2) : 0;
+        bk.circuit_breaker_active = breakerActive;
+        bk.circuit_breaker_recovery_target = recoveryTarget;
+        bk.base_kelly_multiplier = baseKelly;
+        bk.active_kelly_multiplier = breakerActive ? 0.125 : baseKelly;
+      }
+
+      async function loadData(ignoreLocal = false) {
+        const ts = Date.now();
+        try {
+          const [ledgerResp, rulesResp] = await Promise.all([
+            fetch(`betting_ledger.json?t=${ts}`, { cache: 'no-store' }),
+            fetch(`rules_changelog.json?t=${ts}`, { cache: 'no-store' }),
+          ]);
+          if (!ledgerResp.ok) throw new Error(`Ledger HTTP ${ledgerResp.status}`);
+          if (!rulesResp.ok) throw new Error(`Rules HTTP ${rulesResp.status}`);
+          ledger = await ledgerResp.json();
+          remoteLedgerSnapshot = JSON.parse(JSON.stringify(ledger));
+          rulesDoc = await rulesResp.json();
+
+          const localRaw = !ignoreLocal ? localStorage.getItem(LOCAL_STORAGE_KEY) : null;
+          if (localRaw) {
+            try {
+              ledger = JSON.parse(localRaw);
+              $('localEditBanner').classList.add('visible');
+            } catch {
+              localStorage.removeItem(LOCAL_STORAGE_KEY);
+              $('localEditBanner').classList.remove('visible');
+            }
+          } else {
+            $('localEditBanner').classList.remove('visible');
+          }
+
+          renderAll();
+        } catch (err) {
+          console.error('Terminal load failed:', err);
+          if (!ledger) {
+            $('activeTableBody').innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-title">Unable to fetch ledger JSON</div><div class="empty-desc">${esc(err.message)}</div></div></td></tr>`;
+          }
+        }
+      }
+
+      function saveLocalOverride() {
+        recomputeBankrollMetrics();
+        ledger.last_sync_eet = new Date().toISOString();
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(ledger));
+        $('localEditBanner').classList.add('visible');
+        renderAll();
+      }
+
+      function renderHeaderAndKpis() {
+        const bets = ledger.bets || [];
+        const bk = ledger.bankroll || {};
+        const activeBets = bets.filter((b) => ['PENDING', 'PROVISIONAL'].includes(b.status));
+        const settledBets = bets.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
+        const nonVoid = settledBets.filter((b) => ['WON', 'LOST'].includes(b.status));
+
+        const wins = nonVoid.filter((b) => b.status === 'WON').length;
+        const losses = nonVoid.filter((b) => b.status === 'LOST').length;
+        const voids = settledBets.filter((b) => b.status === 'VOID').length;
+        const winRate = nonVoid.length ? (wins / nonVoid.length) * 100 : 0;
+
+        const netPnl = (bk.current ?? 100) - (bk.starting ?? 100);
+        const totalStaked = nonVoid.reduce((acc, b) => acc + Number(b.stake_units || 0), 0);
+        const roiPct = totalStaked > 0 ? (netPnl / totalStaked) * 100 : 0;
+
+        const cutoff24h = Date.now() - 86400000;
+        const pnl24h = settledBets
+          .filter((b) => b.settlement?.settled_eet && new Date(b.settlement.settled_eet).getTime() >= cutoff24h)
+          .reduce((acc, b) => acc + Number(b.settlement?.pnl_units || 0), 0);
+
+        const openUnits = activeBets.reduce((acc, b) => acc + Number(b.stake_units || 0), 0);
+        const openPct = bk.current > 0 ? (openUnits / bk.current) * 100 : 0;
+        const capRatio = Math.min(100, (openPct / 15.0) * 100);
+        const avgPendingOdds = activeBets.length
+          ? activeBets.reduce((acc, b) => acc + Number(b.odds || 0), 0) / activeBets.length
+          : null;
+
+        const clvVals = nonVoid
+          .map((b) => b.settlement?.clv_pct)
+          .filter((v) => v !== null && v !== undefined && !Number.isNaN(Number(v)))
+          .map(Number);
+        const avgClv = clvVals.length ? clvVals.reduce((a, b) => a + b, 0) / clvVals.length : null;
+
+        const evVals = bets.map((b) => Number(b.ev_pct)).filter((v) => !Number.isNaN(v));
+        const avgEv = evVals.length ? evVals.reduce((a, b) => a + b, 0) / evVals.length : null;
+
+        const brierVals = nonVoid
+          .map((b) => b.settlement?.brier_score)
+          .filter((v) => v !== null && v !== undefined && !Number.isNaN(Number(v)))
+          .map(Number);
+        const avgBrier = brierVals.length ? brierVals.reduce((a, b) => a + b, 0) / brierVals.length : null;
+
+        // Header
+        const ver = rulesDoc?.current_version || ledger.model_version || 'vigzero_v1.0';
+        $('modelVersionPill').textContent = ver;
+        $('headerSyncTime').textContent = fmtEetTimestamp(ledger.last_sync_eet);
+        $('headerBankroll').textContent = fmtUnits(bk.current);
+        $('headerRecord').textContent = `${wins}-${losses}-${voids}`;
+        $('footerKelly').textContent = `${bk.active_kelly_multiplier ?? 0.25}x`;
+
+        // KPI 1: Bankroll
+        $('kpiBankroll').textContent = fmtUnits(bk.current);
+        $('kpiStart').textContent = `${Number(bk.starting ?? 100).toFixed(2)}u`;
+        $('kpiPeak').textContent = `${Number(bk.peak ?? 100).toFixed(2)}u`;
+        $('kpiDrawdown').textContent = `${Number(bk.drawdown_pct ?? 0).toFixed(1)}%`;
+        $('kpiDrawdown').className = Number(bk.drawdown_pct ?? 0) >= 15 ? 'text-crimson' : '';
+        const breakerOn = Boolean(bk.circuit_breaker_active) || Number(bk.drawdown_pct ?? 0) >= 15;
+        $('circuitBreakerBadge').style.display = breakerOn ? 'inline-flex' : 'none';
+
+        // KPI 2: Net P&L / ROI
+        $('kpiNetPnl').textContent = fmtUnits(netPnl, true);
+        $('kpiNetPnl').className = `kpi-value ${netPnl > 0 ? 'text-emerald' : netPnl < 0 ? 'text-crimson' : ''}`;
+        $('kpiRoi').textContent = fmtPct(roiPct, true);
+        $('kpiRoi').className = roiPct > 0 ? 'text-emerald' : roiPct < 0 ? 'text-crimson' : '';
+        $('kpi24h').textContent = fmtUnits(pnl24h, true);
+        $('kpi24h').className = pnl24h > 0 ? 'text-emerald' : pnl24h < 0 ? 'text-crimson' : '';
+
+        // KPI 3: Settled Record
+        $('kpiRecord').textContent = `${wins} - ${losses} - ${voids}`;
+        $('kpiWinRate').textContent = `${winRate.toFixed(1)}%`;
+        $('kpiSettledCount').textContent = String(settledBets.length);
+
+        // KPI 4: Active Exposure
+        $('kpiExposure').textContent = fmtUnits(openUnits);
+        $('kpiCapPct').textContent = `${openPct.toFixed(1)}% / 15%`;
+        $('kpiCapBar').style.width = `${capRatio.toFixed(1)}%`;
+        $('kpiCapBar').style.background = openPct >= 14.5 ? 'var(--amber)' : 'var(--cyan)';
+        $('kpiPendingCount').textContent = String(activeBets.length);
+        $('kpiAvgOdds').textContent = avgPendingOdds ? `@ ${avgPendingOdds.toFixed(2)}` : '--';
+
+        // KPI 5: Model Edge & CLV
+        $('kpiAvgClv').textContent = avgClv !== null ? fmtPct(avgClv, true) : '--';
+        $('kpiAvgClv').className = `kpi-value ${avgClv !== null ? (avgClv >= 0 ? 'text-emerald' : 'text-crimson') : ''}`;
+        $('kpiAvgEv').textContent = avgEv !== null ? fmtPct(avgEv, true) : '--';
+        $('kpiBrier').textContent = avgBrier !== null ? avgBrier.toFixed(4) : '--';
+
+        // Tab counts
+        $('tabBtnActive').textContent = `Active Pending Slate (${activeBets.length})`;
+        $('tabBtnHistory').textContent = `Settled History (${settledBets.length})`;
+      }
+
+      function buildRowsHtml(bets, isHistory = false) {
+        if (!bets.length) {
+          const title = isHistory
+            ? 'No settled singles matching current filters'
+            : 'No active provisional or pending singles on today\'s slate';
+          const desc = isHistory
+            ? 'Completed singles are automatically graded at 17:30 EET by Agent 4 with closing Pinnacle No-Vig CLV% and Brier calibration.'
+            : 'Agent 0 scans 100% of daily senior fixtures at 12:30 EET (Early Snapshot) and 17:30 EET (Final Lineup & Steam). Only verified +EV singles (>= 1.80) passing Agent 3 risk guardrails appear here.';
+          return `<tr><td colspan="6"><div class="empty-state"><div class="empty-title">${title}</div><div class="empty-desc">${desc}</div></div></td></tr>`;
+        }
+
+        return bets.map((b) => {
+          const ko = fmtKickoffParts(b.kickoff_eet);
+          const isOpen = expandedRows.has(b.id);
+          const n1 = b.agent_notes?.agent1_context || {};
+          const n2 = b.agent_notes?.agent2_pricing || {};
+          const n3 = b.agent_notes?.agent3_risk || {};
+          const n4 = b.agent_notes?.agent4_audit || {};
+          const clv = b.settlement?.clv_pct;
+          const pnl = b.settlement?.pnl_units;
+
+          const edgeBadge = clv !== null && clv !== undefined
+            ? `<span class="pill mono ${clv >= 0 ? 'badge-clv-pos' : 'badge-clv-neg'}">CLV ${fmtPct(clv, true, 1)}</span>`
+            : `<span class="pill mono badge-ev">+EV ${Number(b.ev_pct || 0).toFixed(1)}%</span>`;
+
+          const pnlSub = pnl !== null && pnl !== undefined
+            ? `<div class="mono ${pnl > 0 ? 'text-emerald' : pnl < 0 ? 'text-crimson' : 'text-muted'}" style="font-size:11px;font-weight:600;margin-top:3px;">${fmtUnits(pnl, true)}${b.settlement?.final_score ? ` (${esc(b.settlement.final_score)})` : ''}</div>`
+            : '';
+
+          return `
+            <tr class="bet-row ${isOpen ? 'expanded' : ''}" data-bet-id="${esc(b.id)}">
+              <td>
+                <div class="kickoff-date">${esc(ko.date)}</div>
+                <div class="kickoff-time">${esc(ko.time)}</div>
+              </td>
+              <td>
+                <div class="match-name">${esc(b.home_team)} vs ${esc(b.away_team)}</div>
+                <div class="pill-row">
+                  <span class="pill">${esc(b.league || 'Senior')}</span>
+                  <span class="pill pill-bookie">${esc(b.bookmaker || 'Pinnacle')}</span>
+                </div>
+              </td>
+              <td>
+                <div class="pick-main">
+                  <span>${esc(b.selection)}</span>
+                  <span class="odds-tag">@ ${Number(b.odds).toFixed(2)}</span>
+                  ${steamBadge(b.line_movement)}
+                </div>
+              </td>
+              <td>
+                <div class="stake-val">${Number(b.stake_units).toFixed(2)} u <span class="text-muted" style="font-weight:400;font-size:11px;">(${Number(b.stake_pct || 0).toFixed(2)}%)</span></div>
+                <div class="ev-val">+${Number(b.ev_pct || 0).toFixed(1)}% EV</div>
+              </td>
+              <td>
+                <span class="status-badge status-${esc(b.status)}">${esc(b.status)}</span>
+                ${pnlSub}
+              </td>
+              <td>
+                <div class="action-cluster">
+                  ${edgeBadge}
+                  <span class="pill">${esc(b.market_type)}</span>
+                  <button type="button" class="btn btn-ghost btn-toggle-notes" data-bet-id="${esc(b.id)}">Notes ${isOpen ? '▴' : '▾'}</button>
+                  <button type="button" class="btn btn-ghost btn-settle" data-bet-id="${esc(b.id)}">Settle / Edit</button>
+                </div>
+              </td>
+            </tr>
+            <tr class="drawer-row ${isOpen ? 'open' : ''}" data-drawer-id="${esc(b.id)}">
+              <td colspan="6">
+                <div class="drawer-grid">
+                  <div class="agent-card">
+                    <div class="agent-card-header">
+                      <span class="agent-card-title text-cyan">Agent 1 // Context</span>
+                      <span class="pill">5-Point Brief</span>
+                    </div>
+                    <div class="agent-kv"><strong>News:</strong> ${esc(n1.team_news || '--')}</div>
+                    <div class="agent-kv"><strong>Tactics:</strong> ${esc(n1.tactics || '--')}</div>
+                    <div class="agent-kv"><strong>Motivation:</strong> ${esc(n1.motivation || '--')}</div>
+                    <div class="agent-kv"><strong>Weather:</strong> ${esc(n1.weather || '--')}</div>
+                    <div class="agent-kv"><strong>Sentiment:</strong> ${esc(n1.sentiment || '--')}</div>
+                  </div>
+                  <div class="agent-card">
+                    <div class="agent-card-header">
+                      <span class="agent-card-title text-emerald">Agent 2 // Pricing</span>
+                      <span class="pill mono">EV +${Number(b.ev_pct || 0).toFixed(2)}%</span>
+                    </div>
+                    <div class="agent-kv"><strong>Fair Prob:</strong> <span class="mono">${n2.fair_prob_pct ?? (Number(b.fair_prob || 0) * 100).toFixed(2)}%</span></div>
+                    <div class="agent-kv"><strong>Pinnacle No-Vig:</strong> <span class="mono">${n2.pinnacle_novig_prob_pct ?? (Number(b.pinnacle_novig_prob || 0) * 100).toFixed(2)}%</span></div>
+                    <div class="agent-kv"><strong>Thesis:</strong> ${esc(n2.thesis || 'Quantitative edge vs Pinnacle no-vig baseline.')}</div>
+                  </div>
+                  <div class="agent-card">
+                    <div class="agent-card-header">
+                      <span class="agent-card-title text-amber">Agent 3 // Risk Audit</span>
+                      <span class="pill mono">${esc(n3.verdict || 'APPROVE')}</span>
+                    </div>
+                    <div class="agent-kv"><strong>Contrarian:</strong> ${esc(n3.contrarian_check || '--')}</div>
+                    <div class="agent-kv"><strong>Steam Check:</strong> ${esc(n3.steam_check || '--')}</div>
+                    <div class="agent-kv"><strong>Kelly Math:</strong> <span class="mono">${esc(n3.kelly_math || '--')}</span></div>
+                  </div>
+                  <div class="agent-card">
+                    <div class="agent-card-header">
+                      <span class="agent-card-title" style="color:#c4b5fd;">Agent 4 // Post-Match Audit</span>
+                      <span class="pill mono">${b.status === 'PENDING' || b.status === 'PROVISIONAL' ? 'OPEN' : esc(b.status)}</span>
+                    </div>
+                    <div class="agent-kv"><strong>Closing No-Vig:</strong> <span class="mono">${n4.closing_novig_odds ? '@ ' + Number(n4.closing_novig_odds).toFixed(3) : 'Awaiting close'}</span></div>
+                    <div class="agent-kv"><strong>No-Vig CLV%:</strong> <span class="mono ${n4.clv_pct > 0 ? 'text-emerald' : n4.clv_pct < 0 ? 'text-crimson' : ''}">${n4.clv_pct !== null && n4.clv_pct !== undefined ? fmtPct(n4.clv_pct, true) : '--'}</span></div>
+                    <div class="agent-kv"><strong>Brier Score:</strong> <span class="mono">${n4.brier_score !== null && n4.brier_score !== undefined ? Number(n4.brier_score).toFixed(4) : '--'}</span></div>
+                    <div class="agent-kv"><strong>Lesson:</strong> ${esc(n4.lesson || 'Awaiting 90-minute settlement and CLV grading.')}</div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderTables() {
+        const bets = ledger.bets || [];
+        const active = bets
+          .filter((b) => ['PENDING', 'PROVISIONAL'].includes(b.status))
+          .sort((a, b) => (a.kickoff_eet || '').localeCompare(b.kickoff_eet || ''));
+
+        $('activeTableBody').innerHTML = buildRowsHtml(active, false);
+
+        // Populate league filter options
+        const settledAll = bets.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
+        const leagueSel = $('filterLeague');
+        const curLeague = leagueSel.value;
+        const leagues = [...new Set(settledAll.map((b) => b.league).filter(Boolean))].sort();
+        leagueSel.innerHTML = '<option value="ALL">All Leagues</option>' +
+          leagues.map((lg) => `<option value="${esc(lg)}">${esc(lg)}</option>`).join('');
+        if (leagues.includes(curLeague)) leagueSel.value = curLeague;
+
+        const fLeague = $('filterLeague').value;
+        const fMarket = $('filterMarket').value;
+        const fResult = $('filterResult').value;
+        const fSearch = ($('filterSearch').value || '').trim().toLowerCase();
+
+        const filtered = settledAll
+          .filter((b) => fLeague === 'ALL' || b.league === fLeague)
+          .filter((b) => fMarket === 'ALL' || b.market_type === fMarket)
+          .filter((b) => fResult === 'ALL' || b.status === fResult)
+          .filter((b) => {
+            if (!fSearch) return true;
+            return `${b.home_team} ${b.away_team} ${b.selection} ${b.league}`.toLowerCase().includes(fSearch);
+          })
+          .sort((a, b) => (b.kickoff_eet || '').localeCompare(a.kickoff_eet || ''));
+
+        $('historyTableBody').innerHTML = buildRowsHtml(filtered, true);
+      }
+
+      function renderStatsAndCharts() {
+        const bets = ledger.bets || [];
+        const nonVoid = bets
+          .filter((b) => ['WON', 'LOST'].includes(b.status))
+          .sort((a, b) => (a.settlement?.settled_eet || a.kickoff_eet || '').localeCompare(b.settlement?.settled_eet || b.kickoff_eet || ''));
+
+        const start = Number(ledger.bankroll?.starting ?? 100);
+        const eqLabels = ['Genesis'];
+        const eqValues = [start];
+        const peakValues = [start];
+        const clvLabels = ['Genesis'];
+        const clvValues = [0];
+
+        let runBankroll = start;
+        let runPeak = start;
+        let clvSum = 0;
+        let clvCount = 0;
+
+        nonVoid.forEach((b, idx) => {
+          runBankroll = +(runBankroll + Number(b.settlement?.pnl_units || 0)).toFixed(2);
+          if (runBankroll > runPeak) runPeak = runBankroll;
+          const label = `#${idx + 1}`;
+          eqLabels.push(label);
+          eqValues.push(runBankroll);
+          peakValues.push(runPeak);
+
+          if (b.settlement?.clv_pct !== null && b.settlement?.clv_pct !== undefined) {
+            clvSum += Number(b.settlement.clv_pct);
+            clvCount += 1;
+            clvLabels.push(label);
+            clvValues.push(+(clvSum / clvCount).toFixed(2));
+          }
+        });
+
+        const baseGrid = { color: 'rgba(255,255,255,0.06)' };
+        const baseTicks = { color: '#9ca3af', font: { family: "'JetBrains Mono', monospace", size: 10 } };
+
+        // Chart 1: Equity Curve
+        if (charts.equity) charts.equity.destroy();
+        charts.equity = new Chart($('chartEquity'), {
+          type: 'line',
+          data: {
+            labels: eqLabels,
+            datasets: [
+              {
+                label: 'Bankroll (u)',
+                data: eqValues,
+                borderColor: '#06b6d4',
+                backgroundColor: 'rgba(6, 182, 212, 0.14)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.25,
+                pointRadius: eqValues.length > 30 ? 0 : 3,
+              },
+              {
+                label: 'Peak (u)',
+                data: peakValues,
+                borderColor: 'rgba(156, 163, 175, 0.45)',
+                borderDash: [4, 4],
+                borderWidth: 1.5,
+                fill: false,
+                pointRadius: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af', boxWidth: 12, font: { size: 11 } } } },
+            scales: { x: { grid: baseGrid, ticks: baseTicks }, y: { grid: baseGrid, ticks: baseTicks } },
+          },
+        });
+
+        // Chart 2: Cumulative No-Vig CLV%
+        if (charts.clv) charts.clv.destroy();
+        charts.clv = new Chart($('chartClv'), {
+          type: 'line',
+          data: {
+            labels: clvLabels,
+            datasets: [
+              {
+                label: 'Running Avg CLV%',
+                data: clvValues,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.25,
+                pointRadius: clvValues.length > 30 ? 0 : 3,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af', boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              x: { grid: baseGrid, ticks: baseTicks },
+              y: { grid: baseGrid, ticks: { ...baseTicks, callback: (v) => `${v}%` } },
+            },
+          },
+        });
+
+        // Chart 3: Brier Calibration (bins of predicted prob vs actual win rate)
+        const bins = [
+          { label: '20-35%', lo: 0.20, hi: 0.35, mid: 27.5, sumP: 0, sumY: 0, n: 0 },
+          { label: '35-45%', lo: 0.35, hi: 0.45, mid: 40.0, sumP: 0, sumY: 0, n: 0 },
+          { label: '45-55%', lo: 0.45, hi: 0.55, mid: 50.0, sumP: 0, sumY: 0, n: 0 },
+          { label: '55-65%', lo: 0.55, hi: 0.65, mid: 60.0, sumP: 0, sumY: 0, n: 0 },
+          { label: '65-80%', lo: 0.65, hi: 0.80, mid: 72.5, sumP: 0, sumY: 0, n: 0 },
+        ];
+        nonVoid.forEach((b) => {
+          const p = Number(b.fair_prob);
+          const y = b.settlement?.outcome_numeric;
+          if (y === null || y === undefined) return;
+          const bin = bins.find((bn) => p >= bn.lo && p < bn.hi) || bins[bins.length - 1];
+          bin.sumP += p * 100;
+          bin.sumY += Number(y) * 100;
+          bin.n += 1;
+        });
+
+        if (charts.brier) charts.brier.destroy();
+        charts.brier = new Chart($('chartBrier'), {
+          type: 'line',
+          data: {
+            labels: bins.map((bn) => bn.label),
+            datasets: [
+              {
+                label: 'Ideal Calibration',
+                data: bins.map((bn) => bn.mid),
+                borderColor: 'rgba(156, 163, 175, 0.45)',
+                borderDash: [5, 5],
+                borderWidth: 1.5,
+                pointRadius: 0,
+              },
+              {
+                label: 'Realized Win %',
+                data: bins.map((bn) => (bn.n > 0 ? +(bn.sumY / bn.n).toFixed(1) : null)),
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.25)',
+                borderWidth: 2,
+                spanGaps: true,
+                pointRadius: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af', boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              x: { grid: baseGrid, ticks: baseTicks },
+              y: { min: 0, max: 100, grid: baseGrid, ticks: { ...baseTicks, callback: (v) => `${v}%` } },
+            },
+          },
+        });
+
+        // League & Market Performance Matrix
+        const rules = rulesDoc?.active_rules || {};
+        const marketKeys = ['1X2', 'Asian Handicap', 'Over/Under'];
+        const settledAll = bets.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
+        const leagueKeys = [...new Set([
+          ...settledAll.map((b) => b.league).filter(Boolean),
+          ...(rules.restricted_leagues || []),
+          ...(rules.blacklisted_leagues || []),
+        ])].sort();
+
+        function summarizeGroup(items) {
+          const nv = items.filter((b) => ['WON', 'LOST'].includes(b.status));
+          const w = nv.filter((b) => b.status === 'WON').length;
+          const l = nv.filter((b) => b.status === 'LOST').length;
+          const v = items.filter((b) => b.status === 'VOID').length;
+          const staked = nv.reduce((a, b) => a + Number(b.stake_units || 0), 0);
+          const pnl = items.reduce((a, b) => a + Number(b.settlement?.pnl_units || 0), 0);
+          const roi = staked > 0 ? (pnl / staked) * 100 : null;
+          const clvs = nv.map((b) => b.settlement?.clv_pct).filter((x) => x !== null && x !== undefined).map(Number);
+          const briers = nv.map((b) => b.settlement?.brier_score).filter((x) => x !== null && x !== undefined).map(Number);
+          return {
+            record: `${w}-${l}-${v}`,
+            roi,
+            clv: clvs.length ? clvs.reduce((a, b) => a + b, 0) / clvs.length : null,
+            brier: briers.length ? briers.reduce((a, b) => a + b, 0) / briers.length : null,
+          };
+        }
+
+        const matrixRows = [];
+        marketKeys.forEach((mk) => {
+          const items = settledAll.filter((b) => b.market_type === mk);
+          const s = summarizeGroup(items);
+          const ov = rules.market_overrides?.[mk] || {};
+          const status = (rules.blacklisted_markets || []).includes(mk)
+            ? 'BLACKLISTED'
+            : (rules.restricted_markets || []).includes(mk)
+              ? 'RESTRICTED'
+              : (ov.status || 'ACTIVE');
+          const minEv = status === 'BLACKLISTED' ? 'BLOCKED' : `+${Number(ov.min_ev_pct ?? rules.min_ev_pct_sharp ?? 2.0).toFixed(1)}%`;
+          matrixRows.push({ label: `Market: ${mk}`, status, ...s, minEv });
+        });
+
+        leagueKeys.forEach((lg) => {
+          const items = settledAll.filter((b) => b.league === lg);
+          const s = summarizeGroup(items);
+          const ov = rules.league_overrides?.[lg] || {};
+          const status = (rules.blacklisted_leagues || []).includes(lg)
+            ? 'BLACKLISTED'
+            : (rules.restricted_leagues || []).includes(lg)
+              ? 'RESTRICTED'
+              : (ov.status || 'ACTIVE');
+          const minEv = status === 'BLACKLISTED'
+            ? 'BLOCKED'
+            : status === 'RESTRICTED'
+              ? `+${Number(ov.min_ev_pct ?? rules.restricted_min_ev_pct ?? 3.5).toFixed(1)}%`
+              : `+${Number(ov.min_ev_pct ?? rules.min_ev_pct_sharp ?? 2.0).toFixed(1)}%`;
+          matrixRows.push({ label: lg, status, ...s, minEv });
+        });
+
+        $('matrixTableBody').innerHTML = matrixRows.map((r) => `
+          <tr>
+            <td style="font-weight:600;">${esc(r.label)}</td>
+            <td><span class="pill mono seg-${esc(r.status)}">${esc(r.status)}</span></td>
+            <td class="mono">${esc(r.record)}</td>
+            <td class="mono ${r.roi > 0 ? 'text-emerald' : r.roi < 0 ? 'text-crimson' : 'text-muted'}">${r.roi !== null ? fmtPct(r.roi, true, 1) : '--'}</td>
+            <td class="mono ${r.clv > 0 ? 'text-emerald' : r.clv < 0 ? 'text-crimson' : 'text-muted'}">${r.clv !== null ? fmtPct(r.clv, true, 2) : '--'}</td>
+            <td class="mono">${r.brier !== null ? r.brier.toFixed(4) : '--'}</td>
+            <td class="mono text-cyan">${esc(r.minEv)}</td>
+          </tr>
+        `).join('');
+
+        // Rules Changelog feed
+        const logs = [...(rulesDoc?.changelog || [])].reverse();
+        $('changelogCount').textContent = `${logs.length} ${logs.length === 1 ? 'version' : 'versions'}`;
+        $('changelogFeed').innerHTML = logs.map((entry) => `
+          <div class="changelog-entry">
+            <div class="changelog-top">
+              <span class="version-pill">${esc(entry.version)}</span>
+              <span class="mono text-muted" style="font-size:11px;">${fmtEetTimestamp(entry.timestamp_eet)}</span>
+            </div>
+            <div class="changelog-summary">${esc(entry.summary)}</div>
+            <div class="changelog-meta">
+              <span>Author: ${esc(entry.author || 'Agent 4')}</span>
+              <span>Settled: ${entry.metrics_snapshot?.total_settled ?? 0}</span>
+              <span>Avg CLV: ${entry.metrics_snapshot?.avg_clv_pct !== null && entry.metrics_snapshot?.avg_clv_pct !== undefined ? fmtPct(entry.metrics_snapshot.avg_clv_pct, true) : '--'}</span>
+              <span>Brier: ${entry.metrics_snapshot?.avg_brier !== null && entry.metrics_snapshot?.avg_brier !== undefined ? Number(entry.metrics_snapshot.avg_brier).toFixed(4) : '--'}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        renderHeaderAndKpis();
+        renderTables();
+        renderStatsAndCharts();
+      }
+
+      // ============ INTERACTIONS ============
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          $(`panel-${btn.dataset.tab}`).classList.add('active');
+          if (btn.dataset.tab === 'stats') renderStatsAndCharts();
+        });
+      });
+
+      ['filterLeague', 'filterMarket', 'filterResult', 'filterSearch'].forEach((id) => {
+        $(id).addEventListener('input', renderTables);
+        $(id).addEventListener('change', renderTables);
+      });
+
+      // Row click / Notes toggle & Settle button delegation
+      document.addEventListener('click', (e) => {
+        const settleBtn = e.target.closest('.btn-settle');
+        if (settleBtn) {
+          e.stopPropagation();
+          openSettleModal(settleBtn.dataset.betId);
+          return;
+        }
+        const notesBtn = e.target.closest('.btn-toggle-notes');
+        const betRow = e.target.closest('tr.bet-row');
+        const targetId = notesBtn?.dataset.betId || betRow?.dataset.betId;
+        if (targetId) {
+          if (expandedRows.has(targetId)) expandedRows.delete(targetId);
+          else expandedRows.add(targetId);
+          renderTables();
+        }
+      });
+
+      // Modal close buttons
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => $(btn.dataset.closeModal).classList.remove('open'));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+        }
+      });
+
+      // Add Pick Modal + Live Kelly Calculator
+      function updateAddPreview() {
+        const odds = parseFloat($('addOdds').value) || 0;
+        const p = parseFloat($('addFairProb').value) || 0;
+        const bk = Number(ledger?.bankroll?.current ?? 100);
+        const mult = Number(ledger?.bankroll?.active_kelly_multiplier ?? 0.25);
+        const ev = odds > 1 ? ((odds * p) - 1) * 100 : -100;
+        const fStar = odds > 1 ? ((odds * p) - 1) / (odds - 1) : 0;
+        const rawPct = fStar * mult * 100;
+        const cappedPct = Math.min(rawPct, 3.5);
+        const units = +(bk * (cappedPct / 100)).toFixed(2);
+        let state = 'PASS';
+        let cls = 'text-emerald';
+        if (odds < 1.8) { state = 'FAIL (Odds < 1.80)'; cls = 'text-crimson'; }
+        else if (ev < 2.0) { state = 'FAIL (EV < +2.0%)'; cls = 'text-crimson'; }
+        else if (rawPct < 0.5) { state = 'SKIP (Stake < 0.5%)'; cls = 'text-amber'; }
+        $('addCalcPreview').innerHTML = `
+          <span>EV: <strong class="${ev >= 2 ? 'text-emerald' : 'text-crimson'}">${ev >= 0 ? '+' : ''}${ev.toFixed(2)}%</strong></span>
+          <span>Kelly (${mult}x): <strong class="text-cyan">${Math.max(0, units).toFixed(2)} u (${Math.max(0, cappedPct).toFixed(2)}%)</strong></span>
+          <span>Guardrail: <strong class="${cls}">${state}</strong></span>
+        `;
+      }
+
+      ['addOdds', 'addFairProb'].forEach((id) => $(id).addEventListener('input', updateAddPreview));
+
+      $('btnAddPick').addEventListener('click', () => {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        $('addKickoff').value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T19:00`;
+        updateAddPreview();
+        $('modalAddPick').classList.add('open');
+      });
+
+      $('formAddPick').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const odds = parseFloat($('addOdds').value);
+        const fairProb = parseFloat($('addFairProb').value);
+        const pinProb = parseFloat($('addPinProb').value);
+        const evPct = +(((odds * fairProb) - 1) * 100).toFixed(2);
+        const bk = Number(ledger.bankroll.current);
+        const mult = Number(ledger.bankroll.active_kelly_multiplier ?? 0.25);
+        const fStar = ((odds * fairProb) - 1) / (odds - 1);
+        const stakePct = +Math.min(Math.max(fStar * mult * 100, 0.5), 3.5).toFixed(3);
+        const stakeUnits = +(bk * (stakePct / 100)).toFixed(2);
+        const koVal = $('addKickoff').value;
+        const dateStr = koVal.slice(0, 10);
+        const id = `VZ-${dateStr.replace(/-/g, '')}-M${Date.now().toString().slice(-4)}`;
+
+        ledger.bets.push({
+          id,
+          fixture_id: null,
+          kickoff_eet: `${koVal}:00+02:00`,
+          date_eet: dateStr,
+          home_team: $('addHome').value.trim(),
+          away_team: $('addAway').value.trim(),
+          league: $('addLeague').value.trim(),
+          country: '',
+          liquidity_tier: 'sharp',
+          bookmaker: 'Pinnacle',
+          market_type: $('addMarket').value,
+          selection: $('addSelection').value.trim(),
+          odds,
+          pinnacle_novig_prob: pinProb,
+          pinnacle_novig_odds: +(1 / pinProb).toFixed(4),
+          fair_prob: fairProb,
+          ev_pct: evPct,
+          line_movement: { early_odds_1230: odds, final_odds_1730: odds, delta_odds: 0, implied_prob_shift_pct: 0, direction: 'STABLE' },
+          kelly_full_pct: +(fStar * 100).toFixed(3),
+          kelly_multiplier_used: mult,
+          stake_pct: stakePct,
+          stake_units: stakeUnits,
+          scaled_by_daily_cap: false,
+          status: $('addStatus').value,
+          model_version: rulesDoc?.current_version || ledger.model_version,
+          created_eet: new Date().toISOString(),
+          updated_eet: new Date().toISOString(),
+          settlement: { settled_eet: null, final_score: null, outcome_numeric: null, pnl_units: null, closing_novig_odds: null, clv_pct: null, brier_score: null },
+          agent_notes: {
+            agent1_context: { team_news: 'Manual entry via terminal.', tactics: '--', motivation: '--', weather: '--', sentiment: '--' },
+            agent2_pricing: { fair_prob_pct: +(fairProb * 100).toFixed(2), pinnacle_novig_prob_pct: +(pinProb * 100).toFixed(2), ev_pct: evPct, thesis: $('addThesis').value.trim() || 'Manual +EV pick.' },
+            agent3_risk: { verdict: 'APPROVE', contrarian_check: 'Manual review', steam_check: 'Manual entry', kelly_math: `f*=${(fStar*100).toFixed(2)}% × ${mult}x → ${stakePct.toFixed(2)}% (${stakeUnits.toFixed(2)} u)` },
+            agent4_audit: { closing_novig_odds: null, clv_pct: null, brier_score: null, lesson: null },
+          },
+        });
+        $('modalAddPick').classList.remove('open');
+        $('formAddPick').reset();
+        saveLocalOverride();
+      });
+
+      // Settle / Edit Modal
+      function updateSettlePreview() {
+        const id = $('settleBetId').value;
+        const bet = ledger.bets.find((b) => b.id === id);
+        if (!bet) return;
+        const status = $('settleStatus').value;
+        const odds = parseFloat($('settleOdds').value) || bet.odds;
+        const stake = parseFloat($('settleStake').value) || bet.stake_units;
+        const closeOdds = parseFloat($('settleClosingOdds').value);
+        const customPnl = $('settleCustomPnl').value !== '' ? parseFloat($('settleCustomPnl').value) : null;
+
+        const clv = closeOdds > 1 ? ((odds / closeOdds) - 1) * 100 : null;
+        let outNum = null;
+        let pnl = 0;
+        if (status === 'WON') { outNum = 1; pnl = +(stake * (odds - 1)).toFixed(2); }
+        else if (status === 'LOST') { outNum = 0; pnl = +(-stake).toFixed(2); }
+        else if (status === 'VOID') { outNum = null; pnl = 0; }
+        if (customPnl !== null && !Number.isNaN(customPnl)) pnl = customPnl;
+        const brier = outNum !== null ? Math.pow(Number(bet.fair_prob) - outNum, 2) : null;
+
+        $('settleCalcPreview').innerHTML = `
+          <span>CLV%: <strong class="${clv >= 0 ? 'text-emerald' : 'text-crimson'}">${clv !== null ? fmtPct(clv, true) : '--'}</strong></span>
+          <span>Brier: <strong>${brier !== null ? brier.toFixed(4) : '--'}</strong></span>
+          <span>P&amp;L: <strong class="${pnl > 0 ? 'text-emerald' : pnl < 0 ? 'text-crimson' : ''}">${fmtUnits(pnl, true)}</strong></span>
+        `;
+      }
+
+      ['settleStatus', 'settleOdds', 'settleStake', 'settleClosingOdds', 'settleCustomPnl'].forEach((id) => {
+        $(id).addEventListener('input', updateSettlePreview);
+        $(id).addEventListener('change', updateSettlePreview);
+      });
+
+      function openSettleModal(betId) {
+        const bet = ledger.bets.find((b) => b.id === betId);
+        if (!bet) return;
+        $('settleBetId').value = bet.id;
+        $('settleMatchLabel').value = `${bet.home_team} vs ${bet.away_team} — ${bet.selection}`;
+        $('settleStatus').value = bet.status;
+        $('settleScore').value = bet.settlement?.final_score || '';
+        $('settleOdds').value = bet.odds;
+        $('settleStake').value = bet.stake_units;
+        $('settleClosingOdds').value = bet.settlement?.closing_novig_odds || '';
+        $('settleCustomPnl').value = '';
+        $('settleLesson').value = bet.agent_notes?.agent4_audit?.lesson || '';
+        updateSettlePreview();
+        $('modalSettle').classList.add('open');
+      }
+
+      $('formSettle').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = $('settleBetId').value;
+        const bet = ledger.bets.find((b) => b.id === id);
+        if (!bet) return;
+
+        const status = $('settleStatus').value;
+        const odds = parseFloat($('settleOdds').value);
+        const stake = parseFloat($('settleStake').value);
+        const closeOdds = parseFloat($('settleClosingOdds').value);
+        const customPnl = $('settleCustomPnl').value !== '' ? parseFloat($('settleCustomPnl').value) : null;
+
+        bet.status = status;
+        bet.odds = odds;
+        bet.stake_units = stake;
+        bet.updated_eet = new Date().toISOString();
+
+        const isSettled = ['WON', 'LOST', 'VOID'].includes(status);
+        const clv = closeOdds > 1 ? +(((odds / closeOdds) - 1) * 100).toFixed(3) : null;
+        let outNum = null;
+        let pnl = null;
+        if (isSettled) {
+          if (status === 'WON') { outNum = 1.0; pnl = +(stake * (odds - 1)).toFixed(4); }
+          else if (status === 'LOST') { outNum = 0.0; pnl = +(-stake).toFixed(4); }
+          else { outNum = null; pnl = 0.0; }
+          if (customPnl !== null && !Number.isNaN(customPnl)) pnl = customPnl;
+        }
+        const brier = outNum !== null ? +Math.pow(Number(bet.fair_prob) - outNum, 2).toFixed(6) : null;
+
+        bet.settlement = {
+          ...(bet.settlement || {}),
+          settled_eet: isSettled ? (bet.settlement?.settled_eet || new Date().toISOString()) : null,
+          final_score: $('settleScore').value.trim() || null,
+          outcome_numeric: outNum,
+          pnl_units: pnl,
+          closing_novig_odds: closeOdds > 1 ? closeOdds : null,
+          closing_novig_prob: closeOdds > 1 ? +(1 / closeOdds).toFixed(6) : null,
+          clv_pct: clv,
+          brier_score: brier,
+        };
+
+        bet.agent_notes = bet.agent_notes || {};
+        bet.agent_notes.agent4_audit = {
+          closing_novig_odds: closeOdds > 1 ? closeOdds : null,
+          clv_pct: clv,
+          brier_score: brier,
+          lesson: $('settleLesson').value.trim() || null,
+        };
+
+        $('modalSettle').classList.remove('open');
+        saveLocalOverride();
+      });
+
+      // Export CSV
+      $('btnExportCsv').addEventListener('click', () => {
+        const headers = [
+          'id', 'kickoff_eet', 'league', 'home_team', 'away_team', 'bookmaker',
+          'market_type', 'selection', 'odds', 'fair_prob', 'pinnacle_novig_prob',
+          'ev_pct', 'stake_units', 'stake_pct', 'status', 'final_score',
+          'pnl_units', 'closing_novig_odds', 'clv_pct', 'brier_score', 'model_version'
+        ];
+        const rows = (ledger?.bets || []).map((b) => [
+          b.id, b.kickoff_eet, b.league, b.home_team, b.away_team, b.bookmaker,
+          b.market_type, b.selection, b.odds, b.fair_prob, b.pinnacle_novig_prob,
+          b.ev_pct, b.stake_units, b.stake_pct, b.status, b.settlement?.final_score ?? '',
+          b.settlement?.pnl_units ?? '', b.settlement?.closing_novig_odds ?? '',
+          b.settlement?.clv_pct ?? '', b.settlement?.brier_score ?? '', b.model_version
+        ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vigzero_ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Download updated JSON
+      $('btnDownloadJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(ledger, null, 2) + '\n'], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'betting_ledger.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      $('btnDiscardLocal').addEventListener('click', () => {
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+        if (remoteLedgerSnapshot) {
+          ledger = JSON.parse(JSON.stringify(remoteLedgerSnapshot));
+          expandedRows.clear();
+          $('localEditBanner').classList.remove('visible');
+          renderAll();
+        }
+        loadData(true);
+      });
+
+      $('btnRefresh').addEventListener('click', () => loadData(false));
+
+      loadData(false);
+    })();
+  </script>
+</body>
+</html>

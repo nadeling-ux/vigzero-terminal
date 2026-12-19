@@ -1,0 +1,44 @@
+{
+  "terminal": "VIGZERO // SYNDICATE TERMINAL",
+  "model_version": "vigzero_v1.0",
+  "currency": "u",
+  "timezone": "Europe/Sofia",
+  "last_sync_eet": "2026-12-19T03:38:00+02:00",
+  "bankroll": {
+    "starting": 100.0,
+    "current": 100.0,
+    "peak": 100.0,
+    "trough_since_peak": 100.0,
+    "drawdown_pct": 0.0,
+    "circuit_breaker_active": false,
+    "circuit_breaker_recovery_target": null,
+    "active_kelly_multiplier": 0.25,
+    "base_kelly_multiplier": 0.25
+  },
+  "guardrails": {
+    "bet_type": "SINGLES_ONLY",
+    "min_decimal_odds": 1.8,
+    "min_ev_pct_sharp": 2.0,
+    "min_ev_pct_low_liquidity": 3.0,
+    "max_bets_per_fixture": 1,
+    "single_bet_cap_pct": 3.5,
+    "min_bet_pct": 0.5,
+    "daily_exposure_cap_pct": 15.0,
+    "drawdown_breaker_trigger_pct": 15.0,
+    "drawdown_breaker_kelly": 0.125,
+    "drawdown_recovery_ratio": 0.5
+  },
+  "bankroll_history": [
+    {
+      "timestamp_eet": "2026-12-19T03:38:00+02:00",
+      "date": "2026-12-19",
+      "bankroll": 100.0,
+      "peak": 100.0,
+      "cumulative_pnl": 0.0,
+      "cumulative_clv_pct": 0.0,
+      "settled_count": 0,
+      "label": "Genesis"
+    }
+  ],
+  "bets": []
+}

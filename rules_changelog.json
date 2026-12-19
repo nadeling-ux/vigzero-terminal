@@ -1,0 +1,70 @@
+{
+  "current_version": "vigzero_v1.0",
+  "last_audit_eet": "2026-12-19T03:38:00+02:00",
+  "active_rules": {
+    "bet_type": "SINGLES_ONLY",
+    "allowed_markets": [
+      "1X2",
+      "Asian Handicap",
+      "Over/Under"
+    ],
+    "min_decimal_odds": 1.8,
+    "min_ev_pct_sharp": 2.0,
+    "min_ev_pct_low_liquidity": 3.0,
+    "restricted_min_ev_pct": 3.5,
+    "max_bets_per_fixture": 1,
+    "base_kelly_multiplier": 0.25,
+    "max_kelly_multiplier": 0.35,
+    "circuit_breaker_kelly_multiplier": 0.125,
+    "circuit_breaker_drawdown_pct": 15.0,
+    "circuit_breaker_recovery_ratio": 0.5,
+    "single_bet_cap_pct": 3.5,
+    "min_bet_pct": 0.5,
+    "daily_exposure_cap_pct": 15.0,
+    "anti_overfitting": {
+      "min_settled_bets_before_any_change": 20,
+      "min_segment_bets_for_restriction": 20,
+      "negative_clv_restrict_threshold_pct": -0.5,
+      "negative_clv_blacklist_threshold_pct": -1.5,
+      "min_total_bets_for_kelly_upscale": 50,
+      "positive_clv_upscale_threshold_pct": 1.5,
+      "max_brier_for_kelly_upscale": 0.23,
+      "kelly_upscale_step": 0.025
+    },
+    "league_overrides": {},
+    "market_overrides": {
+      "1X2": {
+        "status": "ACTIVE",
+        "min_ev_pct": 2.0
+      },
+      "Asian Handicap": {
+        "status": "ACTIVE",
+        "min_ev_pct": 2.0
+      },
+      "Over/Under": {
+        "status": "ACTIVE",
+        "min_ev_pct": 2.0
+      }
+    },
+    "restricted_leagues": [],
+    "blacklisted_leagues": [],
+    "restricted_markets": [],
+    "blacklisted_markets": []
+  },
+  "changelog": [
+    {
+      "version": "vigzero_v1.0",
+      "timestamp_eet": "2026-12-19T03:38:00+02:00",
+      "author": "Genesis Protocol",
+      "change_type": "INITIALIZATION",
+      "summary": "Initial VIGZERO syndicate model deployed. Quarter-Kelly (0.25x), singles-only (1X2 / Asian Handicap / Over-Under), >=1.80 decimal odds, +2.0% EV sharp / +3.0% EV low-liquidity floor, 3.5% single cap, 15.0% daily exposure cap, 15.0% drawdown 0.125x circuit breaker, and strict 20-bet anti-overfitting CLV/Brier governance.",
+      "metrics_snapshot": {
+        "total_settled": 0,
+        "avg_clv_pct": null,
+        "avg_brier": null,
+        "bankroll": 100.0
+      },
+      "diffs": []
+    }
+  ]
+}

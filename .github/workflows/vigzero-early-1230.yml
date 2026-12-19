@@ -1,0 +1,68 @@
+name: "VIGZERO 12:30 EET — Early Odds Snapshot"
+
+on:
+  schedule:
+    # 12:30 Europe/Sofia = 10:30 UTC (EET winter) / 09:30 UTC (EEST summer)
+    - cron: "30 9 * * *"
+    - cron: "30 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  early-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Europe/Sofia local hour (DST guard)
+        id: tz_guard
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          SOFIA_HOUR=$(TZ="Europe/Sofia" date +%H)
+          echo "Current Europe/Sofia hour: $SOFIA_HOUR"
+          if [ "$SOFIA_HOUR" = "12" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.tz_guard.outputs.run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        if: steps.tz_guard.outputs.run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        if: steps.tz_guard.outputs.run == 'true'
+        run: pip install --quiet -r requirements.txt
+
+      - name: Run Agent 0 Early Snapshot (12:30 EET)
+        if: steps.tz_guard.outputs.run == 'true'
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: |
+          if [ -z "$API_FOOTBALL_KEY" ]; then
+            echo "API_FOOTBALL_KEY secret not set in GitHub Actions; skipping Agent 0 scan."
+            exit 0
+          fi
+          python3 agent0_market_scout.py --mode early
+
+      - name: Commit & push updated snapshots
+        if: steps.tz_guard.outputs.run == 'true'
+        run: |
+          git config user.name "vigzero-syndicate[bot]"
+          git config user.email "vigzero-syndicate[bot]@users.noreply.github.com"
+          git add odds_snapshots.json betting_ledger.json rules_changelog.json
+          if ! git diff --cached --quiet; then
+            git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:30 EET odds snapshot"
+            git push origin main
+          else
+            echo "No ledger or snapshot changes to commit."
+          fi

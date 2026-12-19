@@ -1,0 +1,3 @@
+{
+  "install": "python3 -m pip install --break-system-packages --quiet -r requirements.txt || python3 -m pip install --user --quiet -r requirements.txt"
+}
