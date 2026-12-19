@@ -3,12 +3,12 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-19T15:28:39+02:00",
+  "last_sync_eet": "2026-12-19T18:28:27+02:00",
   "bankroll": {
     "starting": 100.0,
-    "current": 100.0,
-    "peak": 100.0,
-    "trough_since_peak": 100.0,
+    "current": 100.8712,
+    "peak": 100.8712,
+    "trough_since_peak": 100.8712,
     "drawdown_pct": 0.0,
     "circuit_breaker_active": false,
     "circuit_breaker_recovery_target": null,
@@ -38,6 +38,16 @@
       "cumulative_clv_pct": 0.0,
       "settled_count": 0,
       "label": "Genesis"
+    },
+    {
+      "timestamp_eet": "2026-12-19T18:17:34+02:00",
+      "date": "2026-12-19",
+      "bankroll": 100.87,
+      "peak": 100.87,
+      "cumulative_pnl": 0.87,
+      "cumulative_clv_pct": 0.464,
+      "settled_count": 1,
+      "label": "Audit (1 settled)"
     }
   ],
   "bets": [
@@ -76,21 +86,31 @@
       "stake_pct": 0.879,
       "stake_units": 0.88,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "WON",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-19T14:22:47+02:00",
-      "updated_eet": "2026-12-19T14:22:47+02:00",
+      "updated_eet": "2026-12-19T18:17:34+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-19T18:17:34+02:00",
+        "final_score": "1-1",
+        "home_goals_90": 1,
+        "away_goals_90": 1,
+        "outcome_numeric": 1.0,
+        "pnl_units": 0.8712,
+        "closing_novig_odds": 1.9808,
+        "closing_novig_prob": 0.504834,
+        "clv_pct": 0.464,
+        "brier_score": 0.2304,
+        "post_match_xg": {
+          "xg_home": 3.07,
+          "xg_away": 0.7,
+          "big_chances_home": 5,
+          "big_chances_away": 1,
+          "shots_home": 30,
+          "shots_away": 4,
+          "possession_home": 74,
+          "possession_away": 26
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -113,10 +133,20 @@
           "kelly_math": "f*=3.52% × 0.25x = 0.88% (0.88 u)"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 1.9808,
+          "clv_pct": 0.464,
+          "brier_score": 0.2304,
+          "post_match_xg": {
+            "xg_home": 3.07,
+            "xg_away": 0.7,
+            "big_chances_home": 5,
+            "big_chances_away": 1,
+            "shots_home": 30,
+            "shots_away": 4,
+            "possession_home": 74,
+            "possession_away": 26
+          },
+          "lesson": "Positive process (+0.46% No-Vig CLV vs closing 1.98); variance aligned with edge. [Match xG: 3.07 - 0.70]"
         }
       }
     },
@@ -301,22 +331,21 @@
       "fair_prob": 0.3957,
       "ev_pct": 6.443,
       "line_movement": {
-        "early_odds_1230": 2.7,
-        "final_odds_1730": 2.69,
-        "delta_odds": -0.01,
-        "implied_prob_shift_pct": 0.138,
-        "direction": "STABLE",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1230": 2.69,
+        "final_odds_1730": 2.64,
+        "delta_odds": -0.05,
+        "implied_prob_shift_pct": 0.73,
+        "direction": "STABLE"
       },
       "kelly_full_pct": 3.813,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 0.953,
       "stake_units": 0.95,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-19T15:28:39+02:00",
-      "updated_eet": "2026-12-19T15:28:39+02:00",
+      "updated_eet": "2026-12-19T18:28:27+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -346,8 +375,86 @@
         "agent3_risk": {
           "verdict": "APPROVE",
           "contrarian_check": "PASS — Textbook sharp contrarian play backing 16th-place Sparta away at 7th-place Fortuna on a massive 28.3-goal xG inversion (+0.894 xGD/m edge); survives stripping 100% of the injury delta (pure 75/25 blend 1.41 vs 1.4825 still yields +3.3% EV).",
-          "steam_check": "PASS — Sparta 1X2 is STABLE (2.70 -> 2.69, +0.138%) while Fortuna has drifted -2.94%; zero adverse sharp steam and no stale chasing.",
+          "steam_check": "PASS (17:30 CONFIRMED) — Pinnacle moved in our favor (2.69 -> 2.64, +0.73% implied prob shift); upgraded PROVISIONAL -> PENDING.",
           "kelly_math": "f*=3.81% × 0.25x = 0.95% (0.95 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    },
+    {
+      "id": "VZ-20261219-mt_899829494",
+      "fixture_id": "mt_899829494",
+      "kickoff_eet": "2026-12-19T19:30:00+02:00",
+      "date_eet": "2026-12-19",
+      "home_team": "Burgos Club de Fútbol",
+      "away_team": "Girona FC",
+      "league": "LaLiga 2",
+      "country": "Spain",
+      "league_id": "comp_0976",
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "market_key": "1X2::Home",
+      "market_type": "1X2",
+      "side": "Home",
+      "line": null,
+      "selection": "Burgos Club de Fútbol (1X2)",
+      "odds": 3.14,
+      "pinnacle_novig_prob": 0.308291,
+      "pinnacle_novig_odds": 3.2437,
+      "fair_prob": 0.338086,
+      "ev_pct": 6.159,
+      "line_movement": {
+        "early_odds_1230": 3.19,
+        "final_odds_1730": 3.14,
+        "delta_odds": -0.05,
+        "implied_prob_shift_pct": 0.506,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 2.878,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.72,
+      "stake_units": 0.73,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-19T18:28:27+02:00",
+      "updated_eet": "2026-12-19T18:28:27+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Burgos largely healthy (no major recent long-term absences reported); Girona balanced Segunda squad visiting El Plantio.",
+          "tactics": "Tight, evenly matched LaLiga 2 clash (Burgos 1.43 xGF / 1.44 xGA vs Girona 1.58 xGF / 1.66 xGA); Burgos strong home organization at El Plantio.",
+          "motivation": "Final 2026 LaLiga 2 playoff six-pointer (6th vs 4th).",
+          "weather": "Burgos: cold Castilian evening (~2-4C), dry pitch.",
+          "sentiment": "Public brand-name bias favors recently-LaLiga Girona; Pinnacle moved modestly toward Burgos (+0.51%)."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 33.81,
+          "pinnacle_novig_prob_pct": 30.83,
+          "ev_pct": 6.159,
+          "thesis": "Unadjusted 75% Pinnacle No-Vig (30.83%) + 25% Calibrated Dixon-Coles xG (42.75%, lambda 1.50 vs 1.21) yields 33.81% fair prob (+6.16% EV at 3.14). Girona has outperformed xGA by ~11.3 goals (17 GA vs 28.29 xGA), masking an inferior xGD/m (-0.088 vs Burgos -0.014). Burgos holds home edge at El Plantio and received supportive 12:30->17:30 movement (3.19->3.14, +0.51%; Girona drifted 2.47->2.54)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "contrarian_check": "PASS — Fades public brand-name bias on recently-LaLiga 4th-place Girona and their extreme -11.3 GA luck (17 GA vs 28.29 xGA in ~17 matches); backing 6th-place Burgos at +214 (3.14) at El Plantio is genuinely contrarian.",
+          "steam_check": "PASS — Pinnacle moved modestly in our favor from 12:30 to 17:30 (3.19 -> 3.14, +0.506% implied prob shift; Girona drifted 2.47 -> 2.54) ~1 hour pre-kickoff, mitigating thin Segunda injury reporting and ruling out hidden Burgos lineup shock.",
+          "kelly_math": "f*=2.88% × 0.25x = 0.72% (0.73 u)"
         },
         "agent4_audit": {
           "closing_novig_odds": null,
