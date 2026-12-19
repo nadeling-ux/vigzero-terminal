@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-19T14:22:48+02:00",
+  "last_sync_eet": "2026-12-19T15:28:39+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 100.0,
@@ -111,6 +111,243 @@
           "contrarian_check": "PASS — Public lean is on Millwall 1X2 (~49% consensus), not Under 2.5; no public hype or narrative chasing on the total.",
           "steam_check": "PASS — Pinnacle line is STABLE with mild movement in our favor (2.03 -> 1.99, +0.99% implied prob shift); no adverse sharp steam.",
           "kelly_math": "f*=3.52% × 0.25x = 0.88% (0.88 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    },
+    {
+      "id": "VZ-20261219-mt_988329132",
+      "fixture_id": "mt_988329132",
+      "kickoff_eet": "2026-12-19T17:00:00+02:00",
+      "date_eet": "2026-12-19",
+      "home_team": "Reading",
+      "away_team": "Leicester City",
+      "league": "League One",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "market_key": "1X2::Home",
+      "market_type": "1X2",
+      "side": "Home",
+      "line": null,
+      "selection": "Reading (1X2)",
+      "odds": 2.46,
+      "pinnacle_novig_prob": 0.394561,
+      "pinnacle_novig_odds": 2.5345,
+      "fair_prob": 0.4351,
+      "ev_pct": 7.035,
+      "line_movement": {
+        "early_odds_1230": 2.52,
+        "final_odds_1730": 2.46,
+        "delta_odds": -0.06,
+        "implied_prob_shift_pct": 0.968,
+        "direction": "STEAM_FOR",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 4.818,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 1.205,
+      "stake_units": 1.2,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-19T15:28:39+02:00",
+      "updated_eet": "2026-12-19T15:28:39+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Reading strong home unit (8th, 2.15 xGF / 1.13 xGA); Leicester (7th, 1.85 xGF / 1.35 xGA) under fan pressure ('The crowd could turn' previews).",
+          "tactics": "High-quality League One promotion showdown; Reading's elite home shot-creation (+1.02 xGD/m) vs Leicester's possession-heavy squad (+0.50 xGD/m).",
+          "motivation": "Direct top-6 playoff race six-pointer.",
+          "weather": "Berkshire: 9C, patchy rain and brisk wind gusts.",
+          "sentiment": "Public name-brand bias favors Leicester City despite Reading's superior underlying metrics."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 43.51,
+          "pinnacle_novig_prob_pct": 39.46,
+          "ev_pct": 7.035,
+          "thesis": ""
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "contrarian_check": "PASS — Fades legacy Premier League/Championship brand-name bias pricing Leicester as a neutral-field favorite despite Reading's +0.510 xGD/m dominance across 18-19 matches on both sides of the ball.",
+          "steam_check": "PASS — Mild sharp confirmation on Reading (2.52 -> 2.46, +0.968%, well below stale threshold) while sharp money faded Leicester (-2.57% against); confirms no hidden Reading injury shock.",
+          "kelly_math": "f*=4.82% × 0.25x = 1.20% (1.20 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    },
+    {
+      "id": "VZ-20261219-mt_511948966",
+      "fixture_id": "mt_511948966",
+      "kickoff_eet": "2026-12-19T17:00:00+02:00",
+      "date_eet": "2026-12-19",
+      "home_team": "Derby County",
+      "away_team": "Lincoln City",
+      "league": "Championship",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "market_key": "1X2::Away",
+      "market_type": "1X2",
+      "side": "Away",
+      "line": null,
+      "selection": "Lincoln City (1X2)",
+      "odds": 3.12,
+      "pinnacle_novig_prob": 0.310606,
+      "pinnacle_novig_odds": 3.2195,
+      "fair_prob": 0.3419,
+      "ev_pct": 6.673,
+      "line_movement": {
+        "early_odds_1230": 3.09,
+        "final_odds_1730": 3.12,
+        "delta_odds": 0.03,
+        "implied_prob_shift_pct": -0.311,
+        "direction": "STABLE",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 3.148,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.787,
+      "stake_units": 0.79,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-19T15:28:39+02:00",
+      "updated_eet": "2026-12-19T15:28:39+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Derby County (21st) dealing with defensive fragility (1.98 xGA/match); Lincoln City (19th) relatively settled after 2-2 draw with Norwich.",
+          "tactics": "Relegation-zone Championship clash: Derby's leaky backline (1.10 xGF / 1.98 xGA) vs Lincoln's superior structured balance (1.28 xGF / 1.45 xGA).",
+          "motivation": "Massive relegation six-pointer at Pride Park before Christmas.",
+          "weather": "East Midlands: 10C, showery and breezy.",
+          "sentiment": "Balanced local Championship market; slight home-name bias toward Derby at Pride Park."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 34.19,
+          "pinnacle_novig_prob_pct": 31.06,
+          "ev_pct": 6.673,
+          "thesis": ""
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "contrarian_check": "PASS — Quietly contrarian play fading Derby's Pride Park name-brand bias and Lincoln's distorted 19th-place league position (-11.36 combined goals vs xG); zero public hype on Lincoln.",
+          "steam_check": "PASS — Pinnacle line is STABLE (3.09 -> 3.12, -0.311% implied prob shift) while Derby has drifted -1.95%; no reverse sharp steam and no stale chasing.",
+          "kelly_math": "f*=3.15% × 0.25x = 0.79% (0.79 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    },
+    {
+      "id": "VZ-20261219-mt_200855369",
+      "fixture_id": "mt_200855369",
+      "kickoff_eet": "2026-12-19T19:45:00+02:00",
+      "date_eet": "2026-12-19",
+      "home_team": "Fortuna Sittard",
+      "away_team": "Sparta Rotterdam",
+      "league": "Eredivisie",
+      "country": "Netherlands",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "market_key": "1X2::Away",
+      "market_type": "1X2",
+      "side": "Away",
+      "line": null,
+      "selection": "Sparta Rotterdam (1X2)",
+      "odds": 2.69,
+      "pinnacle_novig_prob": 0.361411,
+      "pinnacle_novig_odds": 2.7669,
+      "fair_prob": 0.3957,
+      "ev_pct": 6.443,
+      "line_movement": {
+        "early_odds_1230": 2.7,
+        "final_odds_1730": 2.69,
+        "delta_odds": -0.01,
+        "implied_prob_shift_pct": 0.138,
+        "direction": "STABLE",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 3.813,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.953,
+      "stake_units": 0.95,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-19T15:28:39+02:00",
+      "updated_eet": "2026-12-19T15:28:39+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Fortuna Sittard missing 4 players (after 8 out earlier in December, coach Danny Buijs publicly calling for January reinforcements). Sparta Rotterdam relatively healthy.",
+          "tactics": "Massive underlying xG inversion: 7th-place Fortuna Sittard post bottom-3 metrics (0.96 xGF / 1.86 xGA, -0.90 xGD/m) surviving on extreme finishing/GK variance, while 16th-place Sparta Rotterdam post upper-half attack (1.79 xGF / 1.80 xGA, -0.01 xGD/m).",
+          "motivation": "Final Eredivisie Matchday 17 before winter break; Sparta desperate to climb out of relegation play-off spot.",
+          "weather": "Sittard (Netherlands): 7-8C, cloudy/damp evening.",
+          "sentiment": "Casual bettors fooled by 7th vs 16th league table gap; market barely leaning Sparta."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 39.57,
+          "pinnacle_novig_prob_pct": 36.14,
+          "ev_pct": 6.443,
+          "thesis": ""
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "contrarian_check": "PASS — Textbook sharp contrarian play backing 16th-place Sparta away at 7th-place Fortuna on a massive 28.3-goal xG inversion (+0.894 xGD/m edge); survives stripping 100% of the injury delta (pure 75/25 blend 1.41 vs 1.4825 still yields +3.3% EV).",
+          "steam_check": "PASS — Sparta 1X2 is STABLE (2.70 -> 2.69, +0.138%) while Fortuna has drifted -2.94%; zero adverse sharp steam and no stale chasing.",
+          "kelly_math": "f*=3.81% × 0.25x = 0.95% (0.95 u)"
         },
         "agent4_audit": {
           "closing_novig_odds": null,

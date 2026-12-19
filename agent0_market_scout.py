@@ -257,12 +257,13 @@ def is_excluded_fixture(
     home_team: str,
     away_team: str,
     league_type: str = "",
+    country: str = "",
 ) -> Tuple[bool, Optional[str]]:
     """Return (excluded, reason) for youth, reserves, amateur, women's, or friendly fixtures."""
-    league_text = f"{league_name or ''} {league_type or ''}".strip()
+    league_text = f"{country or ''} {league_name or ''} {league_type or ''}".strip()
     for pattern in _LEAGUE_RE:
         if pattern.search(league_text):
-            return True, f"Excluded league pattern ({pattern.pattern}): {league_name}"
+            return True, f"Excluded league pattern ({pattern.pattern}): {league_text}"
 
     for team in (home_team or "", away_team or ""):
         for pattern in _TEAM_RE:
@@ -496,16 +497,22 @@ class TheStatsApiClient:
         comps = self.get_paginated("football/competitions", per_page=100, max_pages=25)
         return {c["id"]: c for c in comps if c.get("id")}
 
-    def get_daily_matches(self, date_str: str, utc_offset: str, status: Optional[str] = "scheduled") -> List[Dict[str, Any]]:
+    def get_daily_matches(
+        self,
+        date_from: str,
+        utc_offset: str,
+        status: Optional[str] = "scheduled",
+        date_to: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
         params: Dict[str, Any] = {
-            "date_from": date_str,
-            "date_to": date_str,
+            "date_from": date_from,
+            "date_to": date_to or date_from,
             "utc_offset": utc_offset,
             "sort": "utc_date",
         }
         if status:
             params["status"] = status
-        return self.get_paginated("football/matches", params=params, per_page=100, max_pages=20)
+        return self.get_paginated("football/matches", params=params, per_page=100, max_pages=25)
 
     def get_match(self, match_id: str) -> Optional[Dict[str, Any]]:
         payload = self.get(f"football/matches/{match_id}", allow_404=True)
@@ -524,6 +531,14 @@ class TheStatsApiClient:
         payload = self.get(
             f"football/teams/{team_id}/stats",
             params={"season_id": season_id},
+            allow_404=True,
+        )
+        return (payload or {}).get("data")
+
+    def get_team_injuries_suspensions(self, team_id: str) -> Optional[Dict[str, Any]]:
+        payload = self.get(
+            f"football/teams/{team_id}/injuries-suspensions",
+            params={"current": "true"},
             allow_404=True,
         )
         return (payload or {}).get("data")
@@ -886,17 +901,18 @@ def _fetch_recent_team_match_xg(
 def run_slate_scan(
     mode: str,
     date_str: str,
-    include_recent_match_xg: bool = True,
-    max_fixtures: int = 60,
+    include_recent_match_xg: bool = False,
+    max_fixtures: int = 0,
 ) -> Dict[str, Any]:
     """
     Execute either the 12:30 EET ('early') or 17:30 EET ('final') market scan via TheStatsAPI:
-      1. Pulls competition catalog for league metadata & xg_available coverage.
-      2. Pulls daily scheduled matches via date_from/date_to in Europe/Sofia offset.
+      1. Uses 7-day cached competition catalog for league metadata & xg_available coverage.
+      2. Pulls 100% of scheduled matches across the rolling 24-hour window:
+         [date_str 12:00:00 Europe/Sofia, next_day 12:00:00 Europe/Sofia) with ZERO midnight gaps.
       3. Drops youth (U17–U23), reserves, amateur, women's, friendly, and blacklisted matches.
-      4. Pulls Pinnacle odds (sharp fallback) for matches where odds_available is true.
+      4. Pulls Pinnacle odds (sharp fallback) for ALL eligible matches (uncapped when max_fixtures == 0).
       5. Computes Power No-Vig probabilities, snapshots 12:30 baselines, computes 17:30 steam/drift.
-      6. Enriches qualifying fixtures with team season xG & recent match xG where xg_available is true.
+      6. Enriches qualifying fixtures with team season xG (cached 24h on disk) where xg_available is true.
     """
     client = TheStatsApiClient()
     rules_doc = load_json(CHANGELOG_PATH, {})
@@ -908,7 +924,6 @@ def run_slate_scan(
         SNAPSHOTS_PATH,
         {"schema_version": "2.0", "provider": "TheStatsAPI", "timezone": "Europe/Sofia", "last_updated_eet": None, "snapshots": {}},
     )
-    day_snaps = snapshots_doc.setdefault("snapshots", {}).setdefault(date_str, {})
 
     comp_cache_path = REPO_ROOT / "competitions_cache.json"
     comp_cache = load_json(comp_cache_path, {})
@@ -925,8 +940,18 @@ def run_slate_scan(
         comp_map = client.list_competitions()
         save_json(comp_cache_path, {"cached_at_eet": iso_sofia(), "competitions": comp_map})
 
+    # Rolling 24-hour window: [date_str 12:00:00 Sofia, next_day 12:00:00 Sofia)
+    window_start = datetime.fromisoformat(f"{date_str}T12:00:00").replace(tzinfo=SOFIA_TZ)
+    window_end = window_start + timedelta(hours=24)
+    next_date_str = window_end.strftime("%Y-%m-%d")
+
     utc_off = sofia_utc_offset(date_str)
-    matches_raw = client.get_daily_matches(date_str, utc_offset=utc_off, status="scheduled")
+    matches_raw = client.get_daily_matches(
+        date_from=date_str,
+        date_to=next_date_str,
+        utc_offset=utc_off,
+        status="scheduled",
+    )
 
     # Auto-conserve quota on bounded monthly plans (< 1000 req/month)
     monthly_lim = client.rate_limit_info.get("monthly_limit")
@@ -937,6 +962,7 @@ def run_slate_scan(
     now_iso = iso_sofia(now_dt)
 
     excluded_count = 0
+    outside_window_skipped = 0
     started_skipped = 0
     blacklisted_skipped = 0
     no_odds_skipped = 0
@@ -952,6 +978,9 @@ def run_slate_scan(
         kickoff_eet = utc_to_sofia_iso(kickoff_utc)
         try:
             ko_dt = datetime.fromisoformat(kickoff_utc.replace("Z", "+00:00")).astimezone(SOFIA_TZ)
+            if ko_dt < window_start or ko_dt >= window_end:
+                outside_window_skipped += 1
+                continue
             if ko_dt <= now_dt + timedelta(minutes=10):
                 started_skipped += 1
                 continue
@@ -968,7 +997,7 @@ def run_slate_scan(
         home_team = home_team_obj.get("name") or ""
         away_team = away_team_obj.get("name") or ""
 
-        excluded, _reason = is_excluded_fixture(league_name, home_team, away_team, comp_type)
+        excluded, _reason = is_excluded_fixture(league_name, home_team, away_team, comp_type, country=country)
         if excluded:
             excluded_count += 1
             continue
@@ -991,6 +1020,7 @@ def run_slate_scan(
                 "raw": m,
                 "match_id": match_id,
                 "kickoff_eet": kickoff_eet,
+                "kickoff_date_eet": kickoff_eet[:10] if len(kickoff_eet) >= 10 else date_str,
                 "league_name": league_name,
                 "country": country,
                 "comp_id": comp_id,
@@ -1009,7 +1039,7 @@ def run_slate_scan(
             }
         )
 
-    # Prioritize sharp leagues & xG-covered fixtures first before making per-match odds/xG calls
+    # Prioritize sharp leagues & xG-covered fixtures first
     candidates.sort(
         key=lambda c: (
             0 if c["is_sharp_league"] else 1,
@@ -1018,11 +1048,28 @@ def run_slate_scan(
         )
     )
 
+    # Persistent 24-hour team season xG disk cache (reused across 12:30 & 17:30 passes)
+    team_cache_path = RUNTIME_DIR / "team_stats_cache.json"
+    team_cache_doc = load_json(team_cache_path, {"entries": {}})
+    team_cache_entries: Dict[str, Any] = team_cache_doc.get("entries") or {}
+    # Prune entries older than 24 hours
+    fresh_team_cache: Dict[str, Any] = {}
+    for k, v in team_cache_entries.items():
+        ts = v.get("cached_at_eet")
+        if ts:
+            try:
+                if (now_dt - datetime.fromisoformat(ts)).total_seconds() < 86400.0:
+                    fresh_team_cache[k] = v
+            except ValueError:
+                pass
+    team_cache_entries = fresh_team_cache
+
     qualifying_fixtures: List[Dict[str, Any]] = []
-    team_stats_cache: Dict[Tuple[str, str], Optional[Dict[str, Any]]] = {}
     recent_xg_cache: Dict[str, List[Dict[str, Any]]] = {}
 
-    for cand in candidates[:max_fixtures]:
+    target_candidates = candidates if (max_fixtures <= 0) else candidates[:max_fixtures]
+
+    for cand in target_candidates:
         match_id = cand["match_id"]
         odds_data = client.get_match_odds(match_id)
         if not odds_data:
@@ -1050,7 +1097,9 @@ def run_slate_scan(
             )
         )
 
-        # Snapshot storage & line movement computation
+        # Snapshot storage indexed by fixture kickoff date
+        snap_date = cand["kickoff_date_eet"]
+        day_snaps = snapshots_doc.setdefault("snapshots", {}).setdefault(snap_date, {})
         snap_entry = day_snaps.setdefault(
             match_id,
             {
@@ -1102,7 +1151,6 @@ def run_slate_scan(
                 ref_prob = early_ref["novig_prob"] if early_ref else None
                 lm = classify_line_movement(ref_odds, sel["odds"], ref_prob, sel["novig_prob"])
             else:
-                # On early pass, also compute opening -> 12:30 drift when Pinnacle opening price exists
                 open_o = sel.get("opening_odds")
                 if open_o and abs(open_o - sel["odds"]) > 1e-4:
                     lm = classify_line_movement(open_o, sel["odds"], None, None)
@@ -1119,7 +1167,7 @@ def run_slate_scan(
             sel_out["line_movement"] = lm
             enriched_selections.append(sel_out)
 
-        # Pull team season xG & recent match xG when xg_available is true (for Agent 2)
+        # Pull team season xG (with 24h persistent disk cache) when xg_available is true
         xg_context: Dict[str, Any] = {
             "xg_available": cand["xg_available"],
             "home_season": None,
@@ -1131,10 +1179,11 @@ def run_slate_scan(
             for side_key, tid in (("home_season", cand["home_team_id"]), ("away_season", cand["away_team_id"])):
                 if not tid:
                     continue
-                ck = (tid, cand["season_id"])
-                if ck not in team_stats_cache:
-                    team_stats_cache[ck] = client.get_team_season_stats(tid, cand["season_id"])
-                xg_context[side_key] = _summarize_team_xg(team_stats_cache[ck])
+                ck_str = f"{tid}::{cand['season_id']}"
+                if ck_str not in team_cache_entries:
+                    raw_ts = client.get_team_season_stats(tid, cand["season_id"])
+                    team_cache_entries[ck_str] = {"cached_at_eet": now_iso, "data": raw_ts}
+                xg_context[side_key] = _summarize_team_xg(team_cache_entries[ck_str].get("data"))
 
             if include_recent_match_xg and is_pinnacle:
                 if cand["home_team_id"]:
@@ -1152,7 +1201,7 @@ def run_slate_scan(
                 "fixture_id": match_id,
                 "match_id": match_id,
                 "kickoff_eet": cand["kickoff_eet"],
-                "date_eet": date_str,
+                "date_eet": cand["kickoff_date_eet"],
                 "home_team": cand["home_team"],
                 "away_team": cand["away_team"],
                 "home_team_id": cand["home_team_id"],
@@ -1176,6 +1225,8 @@ def run_slate_scan(
             }
         )
 
+    save_json(team_cache_path, {"updated_eet": now_iso, "entries": team_cache_entries})
+
     qualifying_fixtures.sort(
         key=lambda x: (
             0 if x["is_pinnacle"] else 1,
@@ -1193,13 +1244,17 @@ def run_slate_scan(
         "provider": "TheStatsAPI",
         "pass_mode": mode,
         "date_eet": date_str,
+        "window_start_eet": window_start.isoformat(timespec="seconds"),
+        "window_end_eet": window_end.isoformat(timespec="seconds"),
         "generated_eet": now_iso,
         "stats": {
-            "total_api_matches": len(matches_raw),
+            "total_api_matches_2day": len(matches_raw),
+            "outside_24h_window": outside_window_skipped,
             "excluded_non_senior_or_friendly": excluded_count,
             "skipped_already_started": started_skipped,
             "skipped_blacklisted_league": blacklisted_skipped,
             "skipped_no_qualifying_odds": no_odds_skipped,
+            "eligible_window_candidates": len(candidates),
             "qualifying_fixtures": len(qualifying_fixtures),
             "pinnacle_priced_fixtures": sum(1 for f in qualifying_fixtures if f["is_pinnacle"]),
             "xg_enriched_fixtures": sum(1 for f in qualifying_fixtures if f["xg_available"]),
@@ -1379,13 +1434,13 @@ def main() -> int:
     parser.add_argument(
         "--max-fixtures",
         type=int,
-        default=60,
-        help="Maximum qualifying matches to fetch odds/xG for per pass (default: 60).",
+        default=0,
+        help="Maximum qualifying matches to fetch odds/xG for per pass (0 = unlimited full 24h window, default: 0).",
     )
     parser.add_argument(
-        "--no-recent-xg",
+        "--include-recent-xg",
         action="store_true",
-        help="Skip fetching per-match recent xG history (keeps team season xG).",
+        help="Also fetch per-match recent xG history (team season xG is always fetched when xg_available is true).",
     )
     args = parser.parse_args()
 
@@ -1414,7 +1469,7 @@ def main() -> int:
         slate = run_slate_scan(
             args.mode,
             args.date,
-            include_recent_match_xg=not args.no_recent_xg,
+            include_recent_match_xg=args.include_recent_xg,
             max_fixtures=args.max_fixtures,
         )
         print(json.dumps(slate["stats"], indent=2))

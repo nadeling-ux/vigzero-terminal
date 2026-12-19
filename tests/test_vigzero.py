@@ -64,6 +64,9 @@ class TestAgent0MarketScout(unittest.TestCase):
         for lg, h, a in excluded_cases:
             flag, _ = a0.is_excluded_fixture(lg, h, a)
             self.assertTrue(flag, f"Should exclude: {lg} | {h} vs {a}")
+        # Country-tagged amateur divisions (e.g. England Amateur -> National League South)
+        flag_am, _ = a0.is_excluded_fixture("National League South", "Torquay", "Truro", country="England Amateur")
+        self.assertTrue(flag_am, "Should exclude England Amateur country tag")
 
         kept_cases = [
             ("Premier League", "Arsenal", "Chelsea"),
