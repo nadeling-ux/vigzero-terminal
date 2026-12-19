@@ -1,13 +1,27 @@
 #!/usr/bin/env python3
 """
-VIGZERO // SYNDICATE TERMINAL — Agent 0: Market & Line-Movement Scout
-=====================================================================
-Pulls 100% of daily senior soccer fixtures and sharp bookmaker odds
-(Pinnacle priority with sharp fallback) from API-Football v3, enforces
-exclusion filters (youth, reserves, amateur, women's, friendlies),
-computes power No-Vig probabilities, snapshots 12:30 EET lines in
-odds_snapshots.json, calculates 17:30 EET steam/drift, and fetches
-final 90-minute scores + closing Pinnacle No-Vig odds for settlement.
+VIGZERO // SYNDICATE TERMINAL — Agent 0: Market, Line-Movement & xG Scout
+=========================================================================
+Powered by TheStatsAPI (https://api.thestatsapi.com/api).
+Authentication: Authorization: Bearer $THESTATSAPI_API_KEY
+
+Capabilities:
+  - Pulls daily senior soccer matches via GET /football/matches (date_from/date_to
+    with Europe/Sofia utc_offset).
+  - Enforces strict exclusion filters (youth U17–U23, reserves, amateur, women's,
+    and friendly matches).
+  - Fetches Pinnacle pre-match & closing odds (with sharp fallback: Betfair Exchange,
+    Bet365, Paddy Power, BetMGM UK) for allowed single markets ONLY:
+      * 1X2 (match_odds)
+      * Asian Handicap (asian_handicap)
+      * Over/Under (total_goals)
+  - Computes Power No-Vig implied probabilities and filters selections to >= 1.80.
+  - Enriches qualifying fixtures with team season xG & recent match xG whenever
+    xg_available is true (for Agent 2 pricing).
+  - Saves 12:30 EET baseline snapshots in odds_snapshots.json and calculates exact
+    12:30 -> 17:30 Pinnacle line movement (steam / drift).
+  - Fetches 90-minute regulation final scores, closing Pinnacle No-Vig odds, and
+    post-match xG (when xg_available is true) for Agent 4 grading & CLV audit.
 
 Usage:
   python3 agent0_market_scout.py --mode early [--date YYYY-MM-DD]
@@ -39,40 +53,26 @@ SNAPSHOTS_PATH = REPO_ROOT / "odds_snapshots.json"
 CHANGELOG_PATH = REPO_ROOT / "rules_changelog.json"
 RUNTIME_DIR = REPO_ROOT / "runtime"
 
-# API-Football v3 endpoints & bookmaker IDs
-DEFAULT_API_BASE = "https://v3.football.api-sports.io"
-PINNACLE_BOOKMAKER_ID = 4
+DEFAULT_API_BASE = "https://api.thestatsapi.com/api"
+ODDS_BOOKMAKERS_QUERY = "pinnacle,betfair-exchange,bet365,paddy-power,betmgm-uk"
 
-# Ordered bookmaker preference (Pinnacle strictly first; sharp fallbacks next)
+# Bookmaker priority order (Pinnacle strictly first; sharp exchange/books fallback)
 BOOKMAKER_PRIORITY = [
     ("pinnacle", True),
-    ("sbobet", False),
-    ("marathonbet", False),
+    ("betfair exchange", False),
+    ("betfair-exchange", False),
     ("bet365", False),
-    ("1xbet", False),
-    ("betfair", False),
-    ("william hill", False),
-    ("unibet", False),
-    ("bwin", False),
-    ("888sport", False),
-    ("nordicbet", False),
+    ("paddy power", False),
+    ("paddy-power", False),
+    ("betmgm uk", False),
+    ("betmgm-uk", False),
 ]
-
-# Allowed single markets only (parlays/props strictly forbidden)
-TARGET_MARKET_MAP = {
-    1: "1X2",
-    "match winner": "1X2",
-    4: "Asian Handicap",
-    "asian handicap": "Asian Handicap",
-    5: "Over/Under",
-    "goals over/under": "Over/Under",
-}
 
 MIN_DECIMAL_ODDS = 1.80
 
 # Exclusion patterns (case-insensitive)
 LEAGUE_EXCLUSION_PATTERNS = [
-    # Youth (U15-U23, academies, juniors)
+    # Youth (U14-U23, academies, juniors)
     r"\bu[- ]?(?:1[4-9]|2[0-3])\b",
     r"\bunder[- ]?(?:1[4-9]|2[0-3])\b",
     r"\bsub[- ]?(?:1[4-9]|2[0-3])\b",
@@ -141,38 +141,67 @@ TEAM_EXCLUSION_PATTERNS = [
 _LEAGUE_RE = [re.compile(p, re.IGNORECASE) for p in LEAGUE_EXCLUSION_PATTERNS]
 _TEAM_RE = [re.compile(p, re.IGNORECASE) for p in TEAM_EXCLUSION_PATTERNS]
 
-# High-liquidity senior competitions (when paired with Pinnacle pricing)
-SHARP_LEAGUE_IDS = {
-    2, 3, 848,  # UCL, UEL, UECL
-    39, 40, 41, 42, 45, 48,  # England Premier, Championship, L1, L2, FA Cup, EFL Cup
-    140, 141, 143,  # Spain La Liga, Segunda, Copa del Rey
-    135, 136, 137,  # Italy Serie A, Serie B, Coppa Italia
-    78, 79, 81,  # Germany Bundesliga, 2. Bundesliga, DFB Pokal
-    61, 62, 66,  # France Ligue 1, Ligue 2, Coupe de France
-    88, 89,  # Netherlands Eredivisie, Eerste Divisie
-    94,  # Portugal Primeira Liga
-    144,  # Belgium Pro League
-    203,  # Turkey Super Lig
-    179,  # Scotland Premiership
-    253,  # USA MLS
-    71, 72,  # Brazil Serie A/B
-    128,  # Argentina Liga Profesional
-    262,  # Mexico Liga MX
-    98,  # Japan J1 League
-    292,  # South Korea K League 1
-    188,  # Australia A-League
-    207,  # Switzerland Super League
-    218,  # Austria Bundesliga
-    119,  # Denmark Superliga
-    103,  # Norway Eliteserien
-    113,  # Sweden Allsvenskan
-    197,  # Greece Super League
-    106,  # Poland Ekstraklasa
-    345,  # Czech First League
-    172,  # Bulgaria First League
-    283,  # Romania Liga I
-    210,  # Croatia HNL
-    1, 4, 5, 9, 32, 34,  # Major Senior Internationals (WC, Euro, Nations League, Copa America, Qualifiers)
+# High-liquidity senior competitions (matched by normalized competition name)
+SHARP_COMPETITION_NAMES = {
+    "premier league",
+    "championship",
+    "league one",
+    "league two",
+    "fa cup",
+    "efl cup",
+    "carabao cup",
+    "laliga",
+    "la liga",
+    "laliga2",
+    "la liga 2",
+    "segunda division",
+    "copa del rey",
+    "serie a",
+    "serie b",
+    "coppa italia",
+    "bundesliga",
+    "2. bundesliga",
+    "dfb-pokal",
+    "dfb pokal",
+    "ligue 1",
+    "ligue 2",
+    "coupe de france",
+    "eredivisie",
+    "eerste divisie",
+    "primeira liga",
+    "liga portugal",
+    "pro league",
+    "jupiler pro league",
+    "super lig",
+    "süper lig",
+    "premiership",
+    "scottish premiership",
+    "uefa champions league",
+    "champions league",
+    "uefa europa league",
+    "europa league",
+    "uefa conference league",
+    "uefa europa conference league",
+    "fifa world cup",
+    "uefa euro",
+    "uefa nations league",
+    "copa america",
+    "major league soccer",
+    "mls",
+    "brasileirao serie a",
+    "serie a",
+    "liga profesional",
+    "liga mx",
+    "j1 league",
+    "k league 1",
+    "a-league",
+    "super league",
+    "superliga",
+    "eliteserien",
+    "allsvenskan",
+    "ekstraklasa",
+    "first league",
+    "parva liga",
 }
 
 
@@ -182,6 +211,29 @@ def now_sofia() -> datetime:
 
 def iso_sofia(dt: Optional[datetime] = None) -> str:
     return (dt or now_sofia()).isoformat(timespec="seconds")
+
+
+def sofia_utc_offset(date_str: Optional[str] = None) -> str:
+    """Return Europe/Sofia UTC offset string ('+02:00' or '+03:00') for the given date."""
+    if date_str:
+        dt = datetime.fromisoformat(f"{date_str}T12:00:00").replace(tzinfo=SOFIA_TZ)
+    else:
+        dt = now_sofia()
+    offset = dt.utcoffset() or timedelta(hours=2)
+    total_mins = int(offset.total_seconds() // 60)
+    sign = "+" if total_mins >= 0 else "-"
+    total_mins = abs(total_mins)
+    return f"{sign}{total_mins // 60:02d}:{total_mins % 60:02d}"
+
+
+def utc_to_sofia_iso(utc_iso: str) -> str:
+    if not utc_iso:
+        return ""
+    try:
+        dt = datetime.fromisoformat(utc_iso.replace("Z", "+00:00"))
+        return dt.astimezone(SOFIA_TZ).isoformat(timespec="seconds")
+    except ValueError:
+        return utc_iso
 
 
 def load_json(path: Path, default: Any) -> Any:
@@ -223,9 +275,8 @@ def is_excluded_fixture(
 def compute_novig_probabilities(odds_map: Dict[str, float]) -> Tuple[Dict[str, float], float]:
     """
     Compute exact No-Vig implied probabilities using the Power De-Vig method
-    (solves sum((1 / o_i)^k) = 1 via bisection), which accurately accounts for
-    favorite-longshot bias in soccer markets. Falls back to multiplicative
-    normalization if raw implied sum <= 1.0 or degenerate.
+    (solves sum((1 / o_i)^k) = 1 via bisection), accurately accounting for
+    favorite-longshot bias in soccer markets.
 
     Returns:
       (novig_probs_dict, margin_pct)
@@ -239,11 +290,9 @@ def compute_novig_probabilities(odds_map: Dict[str, float]) -> Tuple[Dict[str, f
     margin_pct = round((total_raw - 1.0) * 100.0, 3)
 
     if total_raw <= 1.000001:
-        # Zero-vig or arb book: simple normalization
         probs = {k: round(q / total_raw, 6) for k, q in raw.items()}
         return probs, margin_pct
 
-    # Solve f(k) = sum(q_i ** k) - 1 = 0 on k in [1.0, 20.0]
     lo, hi = 1.0, 20.0
     for _ in range(60):
         mid = 0.5 * (lo + hi)
@@ -268,7 +317,7 @@ def classify_line_movement(
     early_prob: Optional[float],
     final_prob: Optional[float],
 ) -> Dict[str, Any]:
-    """Compute exact steam/drift metrics between 12:30 EET and 17:30 EET snapshots."""
+    """Compute exact steam/drift metrics between 12:30 EET (or opening) and 17:30 EET snapshots."""
     if not early_odds or not final_odds:
         return {
             "early_odds_1230": early_odds,
@@ -304,165 +353,186 @@ def classify_line_movement(
     }
 
 
-class ApiFootballFatalError(RuntimeError):
-    """Non-retryable API-Football error (invalid token, suspended account, daily quota reached)."""
+class TheStatsApiFatalError(RuntimeError):
+    """Non-retryable TheStatsAPI error (invalid key, revoked account, monthly quota exceeded)."""
 
 
-class ApiFootballClient:
-    """Thin resilient client for API-Football v3 (API-Sports direct or RapidAPI)."""
+class TheStatsApiClient:
+    """
+    Resilient client for TheStatsAPI (https://api.thestatsapi.com/api).
+    Handles Bearer auth, pagination, and both X-RateLimit-* and X-Monthly-Quota-* headers.
+    """
 
-    def __init__(self, api_key: Optional[str] = None) -> None:
-        self.api_key = (api_key or os.environ.get("API_FOOTBALL_KEY", "")).strip()
-        self.rapidapi_host = os.environ.get("API_FOOTBALL_HOST", "").strip()
-        if self.rapidapi_host:
-            self.base_url = f"https://{self.rapidapi_host}/v3"
-            self.headers = {
-                "x-rapidapi-key": self.api_key,
-                "x-rapidapi-host": self.rapidapi_host,
-            }
-        else:
-            self.base_url = os.environ.get("API_FOOTBALL_BASE_URL", DEFAULT_API_BASE).rstrip("/")
-            self.headers = {"x-apisports-key": self.api_key}
+    def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None) -> None:
+        self.api_key = (api_key or os.environ.get("THESTATSAPI_API_KEY", "")).strip()
+        self.base_url = (base_url or os.environ.get("THESTATSAPI_BASE_URL", DEFAULT_API_BASE)).rstrip("/")
         self.session = requests.Session()
-        self.session.headers.update(self.headers)
-        self.min_interval_sec: float = 0.25
-        self._last_request_ts: float = 0.0
+        if self.api_key:
+            self.session.headers.update({"Authorization": f"Bearer {self.api_key}"})
+        self.session.headers.update({"Accept": "application/json"})
+        self.rate_limit_info: Dict[str, Any] = {}
+        self.calls_made: int = 0
 
     def ensure_key(self) -> None:
         if not self.api_key:
-            raise ApiFootballFatalError(
-                "API_FOOTBALL_KEY environment variable is not set. "
-                "Configure API_FOOTBALL_KEY before running live API-Football queries."
+            raise TheStatsApiFatalError(
+                "THESTATSAPI_API_KEY environment variable is not set. "
+                "Configure THESTATSAPI_API_KEY before running live TheStatsAPI queries."
             )
 
-    def _pace(self) -> None:
-        elapsed = time.monotonic() - self._last_request_ts
-        if self._last_request_ts > 0 and elapsed < self.min_interval_sec:
-            time.sleep(self.min_interval_sec - elapsed)
+    def _capture_headers(self, headers: Any) -> None:
+        def _int_hdr(name: str) -> Optional[int]:
+            val = headers.get(name)
+            try:
+                return int(val) if val is not None else None
+            except ValueError:
+                return None
 
-    def get(self, endpoint: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        self.rate_limit_info = {
+            "minute_limit": _int_hdr("X-RateLimit-Limit"),
+            "minute_remaining": _int_hdr("X-RateLimit-Remaining"),
+            "minute_reset": _int_hdr("X-RateLimit-Reset"),
+            "monthly_limit": _int_hdr("X-Monthly-Quota-Limit"),
+            "monthly_remaining": _int_hdr("X-Monthly-Quota-Remaining"),
+            "monthly_reset": _int_hdr("X-Monthly-Quota-Reset"),
+        }
+
+    def health(self) -> Dict[str, Any]:
+        resp = self.session.get(f"{self.base_url}/health", timeout=15)
+        resp.raise_for_status()
+        return resp.json()
+
+    def get(
+        self,
+        endpoint: str,
+        params: Optional[Dict[str, Any]] = None,
+        allow_404: bool = False,
+        allow_409: bool = False,
+    ) -> Optional[Dict[str, Any]]:
         self.ensure_key()
         url = f"{self.base_url}/{endpoint.lstrip('/')}"
         last_err: Optional[Exception] = None
+
         for attempt in range(3):
-            self._pace()
-            self._last_request_ts = time.monotonic()
+            # Pre-emptively pause if previous response reported 0 remaining in current minute window
+            rem_min = self.rate_limit_info.get("minute_remaining")
+            reset_ts = self.rate_limit_info.get("minute_reset")
+            if rem_min is not None and rem_min <= 0 and reset_ts:
+                wait_s = max(1.0, min(65.0, float(reset_ts) - time.time() + 1.0))
+                time.sleep(wait_s)
+
             try:
                 resp = self.session.get(url, params=params or {}, timeout=25)
-                # Respect per-minute rate-limit headers from API-Sports
-                rem_min = resp.headers.get("x-ratelimit-remaining")
-                if rem_min is not None and rem_min.isdigit() and int(rem_min) <= 1:
-                    time.sleep(62.0)
+                self.calls_made += 1
+                self._capture_headers(resp.headers)
+
+                if resp.status_code == 404 and allow_404:
+                    return None
+                if resp.status_code == 409 and allow_409:
+                    return None
+
+                if resp.status_code in (401, 403):
+                    raise TheStatsApiFatalError(f"HTTP {resp.status_code} on {endpoint}: {resp.text[:300]}")
 
                 if resp.status_code == 429:
-                    time.sleep(62.0)
+                    code = ""
+                    try:
+                        code = (resp.json().get("error") or {}).get("code", "")
+                    except Exception:
+                        pass
+                    if code == "USAGE_LIMIT_EXCEEDED":
+                        raise TheStatsApiFatalError(f"TheStatsAPI monthly quota exhausted: {resp.text[:250]}")
+                    retry_after = resp.headers.get("Retry-After")
+                    wait_s = float(retry_after) if (retry_after and retry_after.replace(".", "", 1).isdigit()) else 60.0
+                    time.sleep(min(65.0, max(1.0, wait_s)))
                     continue
-                if resp.status_code in (401, 403):
-                    raise ApiFootballFatalError(f"HTTP {resp.status_code} on {endpoint}: {resp.text[:300]}")
-                resp.raise_for_status()
-                payload = resp.json()
-                errors = payload.get("errors")
-                if errors:
-                    err_keys = set(errors.keys()) if isinstance(errors, dict) else set()
-                    if "rateLimit" in err_keys:
-                        time.sleep(62.0)
-                        continue
-                    fatal_keys = {"token", "access", "requests", "plan", "subscription"}
-                    if err_keys & fatal_keys:
-                        raise ApiFootballFatalError(f"API-Football fatal error on {endpoint}: {errors}")
-                    raise RuntimeError(f"API-Football error on {endpoint}: {errors}")
-                return payload
-            except ApiFootballFatalError:
+
+                if resp.status_code >= 400:
+                    raise RuntimeError(f"HTTP {resp.status_code} on {endpoint}: {resp.text[:300]}")
+
+                return resp.json()
+            except TheStatsApiFatalError:
                 raise
             except Exception as exc:
                 last_err = exc
                 if attempt < 2:
-                    time.sleep(2.0 * (attempt + 1))
-        raise RuntimeError(f"API-Football request failed for {endpoint}: {last_err}")
+                    time.sleep(1.5 * (attempt + 1))
 
-    def get_paginated(self, endpoint: str, params: Dict[str, Any], max_pages: int = 25) -> List[Dict[str, Any]]:
+        raise RuntimeError(f"TheStatsAPI request failed for {endpoint}: {last_err}")
+
+    def get_paginated(
+        self,
+        endpoint: str,
+        params: Optional[Dict[str, Any]] = None,
+        per_page: int = 100,
+        max_pages: int = 30,
+    ) -> List[Dict[str, Any]]:
         results: List[Dict[str, Any]] = []
         page = 1
         while page <= max_pages:
-            page_params = dict(params)
-            page_params["page"] = page
-            payload = self.get(endpoint, page_params)
-            chunk = payload.get("response", []) or []
+            p = dict(params or {})
+            p["page"] = page
+            p["per_page"] = per_page
+            payload = self.get(endpoint, p)
+            if not payload:
+                break
+            chunk = payload.get("data") or []
             results.extend(chunk)
-            paging = payload.get("paging", {}) or {}
-            total_pages = int(paging.get("total", 1) or 1)
+            meta = payload.get("meta") or {}
+            total_pages = int(meta.get("total_pages") or 1)
             if page >= total_pages:
                 break
             page += 1
         return results
 
-    def status(self) -> Dict[str, Any]:
-        return self.get("status")
+    def list_competitions(self) -> Dict[str, Dict[str, Any]]:
+        comps = self.get_paginated("football/competitions", per_page=100, max_pages=25)
+        return {c["id"]: c for c in comps if c.get("id")}
 
-    def get_daily_fixtures(self, date_str: str) -> List[Dict[str, Any]]:
-        payload = self.get("fixtures", {"date": date_str, "timezone": "Europe/Sofia"})
-        return payload.get("response", []) or []
-
-    def get_fixtures_by_ids(self, fixture_ids: List[int]) -> List[Dict[str, Any]]:
-        out: List[Dict[str, Any]] = []
-        # API-Football supports up to 20 hyphen-separated fixture IDs per call
-        for i in range(0, len(fixture_ids), 20):
-            batch = fixture_ids[i : i + 20]
-            ids_param = "-".join(str(x) for x in batch)
-            payload = self.get("fixtures", {"ids": ids_param, "timezone": "Europe/Sofia"})
-            out.extend(payload.get("response", []) or [])
-        return out
-
-    def get_daily_odds(self, date_str: str, bookmaker_id: Optional[int] = None, max_pages: int = 30) -> List[Dict[str, Any]]:
-        params: Dict[str, Any] = {"date": date_str, "timezone": "Europe/Sofia"}
-        if bookmaker_id is not None:
-            params["bookmaker"] = bookmaker_id
-        return self.get_paginated("odds", params, max_pages=max_pages)
-
-    def get_league_daily_odds(
-        self,
-        date_str: str,
-        league_id: int,
-        season: int,
-        bookmaker_id: Optional[int] = PINNACLE_BOOKMAKER_ID,
-    ) -> List[Dict[str, Any]]:
+    def get_daily_matches(self, date_str: str, utc_offset: str, status: Optional[str] = "scheduled") -> List[Dict[str, Any]]:
         params: Dict[str, Any] = {
-            "date": date_str,
-            "timezone": "Europe/Sofia",
-            "league": league_id,
-            "season": season,
+            "date_from": date_str,
+            "date_to": date_str,
+            "utc_offset": utc_offset,
+            "sort": "utc_date",
         }
-        if bookmaker_id is not None:
-            params["bookmaker"] = bookmaker_id
-        payload = self.get("odds", params)
-        return payload.get("response", []) or []
+        if status:
+            params["status"] = status
+        return self.get_paginated("football/matches", params=params, per_page=100, max_pages=20)
 
-    def get_fixture_odds(self, fixture_id: int) -> List[Dict[str, Any]]:
-        payload = self.get("odds", {"fixture": fixture_id})
-        return payload.get("response", []) or []
+    def get_match(self, match_id: str) -> Optional[Dict[str, Any]]:
+        payload = self.get(f"football/matches/{match_id}", allow_404=True)
+        return (payload or {}).get("data")
 
+    def get_match_odds(self, match_id: str, bookmaker: str = ODDS_BOOKMAKERS_QUERY) -> Optional[Dict[str, Any]]:
+        params = {"bookmaker": bookmaker} if bookmaker else None
+        payload = self.get(f"football/matches/{match_id}/odds", params=params, allow_404=True)
+        return (payload or {}).get("data")
 
-def select_best_bookmaker(bookmakers: List[Dict[str, Any]]) -> Tuple[Optional[Dict[str, Any]], bool]:
-    """Select Pinnacle if present, otherwise pick the sharpest available fallback."""
-    if not bookmakers:
-        return None, False
+    def get_match_stats(self, match_id: str) -> Optional[Dict[str, Any]]:
+        payload = self.get(f"football/matches/{match_id}/stats", allow_404=True, allow_409=True)
+        return (payload or {}).get("data")
 
-    by_name = {(b.get("name") or "").strip().lower(): b for b in bookmakers}
-    # Check exact ID 4 first for Pinnacle
-    for bm in bookmakers:
-        if bm.get("id") == PINNACLE_BOOKMAKER_ID or (bm.get("name") or "").strip().lower() == "pinnacle":
-            return bm, True
+    def get_team_season_stats(self, team_id: str, season_id: str) -> Optional[Dict[str, Any]]:
+        payload = self.get(
+            f"football/teams/{team_id}/stats",
+            params={"season_id": season_id},
+            allow_404=True,
+        )
+        return (payload or {}).get("data")
 
-    for name_key, is_pin in BOOKMAKER_PRIORITY:
-        if name_key in by_name:
-            return by_name[name_key], is_pin
-
-    # Fallback: first bookmaker with at least one target market
-    for bm in bookmakers:
-        for bet in bm.get("bets", []) or []:
-            if bet.get("id") in TARGET_MARKET_MAP or (bet.get("name") or "").strip().lower() in TARGET_MARKET_MAP:
-                return bm, False
-    return None, False
+    def get_team_recent_finished_matches(self, team_id: str, limit: int = 5) -> List[Dict[str, Any]]:
+        payload = self.get(
+            "football/matches",
+            params={
+                "team_id": team_id,
+                "status": "finished",
+                "sort": "-utc_date",
+                "per_page": limit,
+            },
+            allow_404=True,
+        )
+        return (payload or {}).get("data") or []
 
 
 def _parse_float(value: Any) -> Optional[float]:
@@ -473,36 +543,60 @@ def _parse_float(value: Any) -> Optional[float]:
         return None
 
 
-def _parse_ah_value(label: str) -> Optional[Tuple[str, float]]:
-    """Parse API-Football Asian Handicap labels like 'Home -0.5' or 'Away +0.25'."""
-    m = re.match(r"^\s*(Home|Away)\s*([+-]?\d+(?:\.\d+)?)\s*$", str(label), re.IGNORECASE)
-    if not m:
+def _parse_line(value: Any) -> Optional[float]:
+    try:
+        v = float(str(value).strip())
+        return round(v, 2) if math.isfinite(v) else None
+    except (TypeError, ValueError):
         return None
-    side = m.group(1).capitalize()
-    line = float(m.group(2))
-    return side, line
 
 
-def _parse_ou_value(label: str) -> Optional[Tuple[str, float]]:
-    """Parse API-Football Over/Under labels like 'Over 2.5' or 'Under 2.25'."""
-    m = re.match(r"^\s*(Over|Under)\s*(\d+(?:\.\d+)?)\s*$", str(label), re.IGNORECASE)
-    if not m:
-        return None
-    side = m.group(1).capitalize()
-    line = float(m.group(2))
-    return side, line
+def _extract_price(odds_val: Any, prefer: str = "last_seen") -> Optional[float]:
+    if not isinstance(odds_val, dict):
+        return _parse_float(odds_val)
+    if prefer == "opening":
+        return _parse_float(odds_val.get("opening")) or _parse_float(odds_val.get("last_seen"))
+    return _parse_float(odds_val.get("last_seen")) or _parse_float(odds_val.get("opening"))
+
+
+def select_best_bookmaker(bookmakers: List[Dict[str, Any]]) -> Tuple[Optional[Dict[str, Any]], bool]:
+    """Select Pinnacle if present, otherwise pick the sharpest available fallback."""
+    if not bookmakers:
+        return None, False
+
+    by_name: Dict[str, Dict[str, Any]] = {}
+    for bm in bookmakers:
+        name_low = (bm.get("bookmaker") or bm.get("name") or "").strip().lower()
+        if name_low:
+            by_name[name_low] = bm
+
+    for key, is_pin in BOOKMAKER_PRIORITY:
+        if key in by_name:
+            bm = by_name[key]
+            mkts = bm.get("markets") or {}
+            if mkts.get("match_odds") or mkts.get("asian_handicap") or mkts.get("total_goals"):
+                return bm, is_pin
+
+    for bm in bookmakers:
+        mkts = bm.get("markets") or {}
+        if mkts.get("match_odds") or mkts.get("asian_handicap") or mkts.get("total_goals"):
+            name_low = (bm.get("bookmaker") or "").strip().lower()
+            return bm, (name_low == "pinnacle")
+    return None, False
 
 
 def extract_markets_from_bookmaker(
-    bookmaker: Dict[str, Any],
+    bookmaker_entry: Dict[str, Any],
     home_team: str,
     away_team: str,
+    price_field: str = "last_seen",
 ) -> Dict[str, Any]:
     """
-    Parse 1X2, Asian Handicap, and Over/Under markets from a single bookmaker entry,
-    compute exact Power No-Vig probabilities for every complete market/line, and
-    return both full market tables and qualifying >= 1.80 single selections.
+    Parse 1X2 (match_odds), Asian Handicap (asian_handicap), and Over/Under (total_goals)
+    from a TheStatsAPI bookmaker entry, compute exact Power No-Vig probabilities for every
+    complete market/line, and return both full markets and qualifying >= 1.80 singles.
     """
+    raw_markets = bookmaker_entry.get("markets") or {}
     markets: Dict[str, Any] = {
         "1X2": {},
         "Asian Handicap": {},
@@ -510,160 +604,165 @@ def extract_markets_from_bookmaker(
     }
     qualifying_selections: List[Dict[str, Any]] = []
 
-    for bet in bookmaker.get("bets", []) or []:
-        bet_id = bet.get("id")
-        bet_name = (bet.get("name") or "").strip().lower()
-        canonical = TARGET_MARKET_MAP.get(bet_id) or TARGET_MARKET_MAP.get(bet_name)
-        if not canonical:
-            continue
+    # 1. 1X2 (match_odds)
+    m_1x2 = raw_markets.get("match_odds") or {}
+    if isinstance(m_1x2, dict):
+        h_odd = _extract_price(m_1x2.get("home"), prefer=price_field)
+        d_odd = _extract_price(m_1x2.get("draw"), prefer=price_field)
+        a_odd = _extract_price(m_1x2.get("away"), prefer=price_field)
+        if h_odd and d_odd and a_odd:
+            raw_1x2 = {"Home": h_odd, "Draw": d_odd, "Away": a_odd}
+            open_1x2 = {
+                "Home": _extract_price(m_1x2.get("home"), prefer="opening"),
+                "Draw": _extract_price(m_1x2.get("draw"), prefer="opening"),
+                "Away": _extract_price(m_1x2.get("away"), prefer="opening"),
+            }
+            probs, margin_pct = compute_novig_probabilities(raw_1x2)
+            markets["1X2"] = {
+                "odds": raw_1x2,
+                "opening_odds": open_1x2,
+                "novig_probs": probs,
+                "margin_pct": margin_pct,
+            }
+            for side in ("Home", "Draw", "Away"):
+                odd = raw_1x2[side]
+                prob = probs[side]
+                if odd >= MIN_DECIMAL_ODDS:
+                    sel_label = (
+                        f"{home_team} (1X2)"
+                        if side == "Home"
+                        else (f"{away_team} (1X2)" if side == "Away" else "Draw (1X2)")
+                    )
+                    qualifying_selections.append(
+                        {
+                            "market_key": f"1X2::{side}",
+                            "market_type": "1X2",
+                            "side": side,
+                            "line": None,
+                            "selection": sel_label,
+                            "odds": round(odd, 4),
+                            "opening_odds": open_1x2.get(side),
+                            "novig_prob": prob,
+                            "novig_odds": round(1.0 / prob, 4),
+                            "margin_pct": margin_pct,
+                        }
+                    )
 
-        values = bet.get("values", []) or []
+    # 2. Asian Handicap (asian_handicap: {home: {line: OddsValue}, away: {line: OddsValue}})
+    m_ah = raw_markets.get("asian_handicap") or {}
+    if isinstance(m_ah, dict):
+        home_lines: Dict[float, Tuple[float, Optional[float]]] = {}
+        away_lines: Dict[float, Tuple[float, Optional[float]]] = {}
 
-        if canonical == "1X2":
-            raw_1x2: Dict[str, float] = {}
-            for item in values:
-                val = str(item.get("value") or "").strip()
-                odd = _parse_float(item.get("odd"))
-                if val in ("Home", "Draw", "Away") and odd:
-                    raw_1x2[val] = odd
-            if len(raw_1x2) == 3:
-                probs, margin_pct = compute_novig_probabilities(raw_1x2)
-                markets["1X2"] = {
-                    "odds": raw_1x2,
-                    "novig_probs": probs,
-                    "margin_pct": margin_pct,
-                }
-                for side in ("Home", "Draw", "Away"):
-                    odd = raw_1x2[side]
+        for line_str, ov in (m_ah.get("home") or {}).items():
+            lf = _parse_line(line_str)
+            odd = _extract_price(ov, prefer=price_field)
+            if lf is not None and odd:
+                home_lines[lf] = (odd, _extract_price(ov, prefer="opening"))
+
+        for line_str, ov in (m_ah.get("away") or {}).items():
+            lf = _parse_line(line_str)
+            odd = _extract_price(ov, prefer=price_field)
+            if lf is not None and odd:
+                away_lines[lf] = (odd, _extract_price(ov, prefer="opening"))
+
+        for h_line, (h_odd, h_open) in sorted(home_lines.items()):
+            a_line = round(-h_line, 2)
+            if a_line == -0.0:
+                a_line = 0.0
+            a_pair = away_lines.get(a_line)
+            if not a_pair:
+                continue
+            a_odd, a_open = a_pair
+            if abs(h_line) > 2.5:
+                continue
+
+            line_key = f"{h_line:+.2f}".rstrip("0").rstrip(".") if h_line != 0 else "0"
+            probs, margin_pct = compute_novig_probabilities({"Home": h_odd, "Away": a_odd})
+            markets["Asian Handicap"][line_key] = {
+                "home_line": h_line,
+                "away_line": a_line,
+                "odds": {"Home": h_odd, "Away": a_odd},
+                "opening_odds": {"Home": h_open, "Away": a_open},
+                "novig_probs": probs,
+                "margin_pct": margin_pct,
+            }
+            for side, s_line, s_odd, s_open, team_name in (
+                ("Home", h_line, h_odd, h_open, home_team),
+                ("Away", a_line, a_odd, a_open, away_team),
+            ):
+                if s_odd >= MIN_DECIMAL_ODDS:
                     prob = probs[side]
-                    if odd >= MIN_DECIMAL_ODDS:
-                        sel_label = (
-                            f"{home_team} (1X2)"
-                            if side == "Home"
-                            else (f"{away_team} (1X2)" if side == "Away" else "Draw (1X2)")
-                        )
-                        qualifying_selections.append(
-                            {
-                                "market_key": f"1X2::{side}",
-                                "market_type": "1X2",
-                                "side": side,
-                                "line": None,
-                                "selection": sel_label,
-                                "odds": round(odd, 4),
-                                "novig_prob": prob,
-                                "novig_odds": round(1.0 / prob, 4),
-                                "margin_pct": margin_pct,
-                            }
-                        )
+                    fmt_line = f"{s_line:+.2f}".rstrip("0").rstrip(".") if s_line != 0 else "0.0"
+                    qualifying_selections.append(
+                        {
+                            "market_key": f"AH::{side}::{s_line}",
+                            "market_type": "Asian Handicap",
+                            "side": side,
+                            "line": s_line,
+                            "selection": f"{team_name} {fmt_line} AH",
+                            "odds": round(s_odd, 4),
+                            "opening_odds": s_open,
+                            "novig_prob": prob,
+                            "novig_odds": round(1.0 / prob, 4),
+                            "margin_pct": margin_pct,
+                        }
+                    )
 
-        elif canonical == "Asian Handicap":
-            home_lines: Dict[float, float] = {}
-            away_lines: Dict[float, float] = {}
-            for item in values:
-                parsed = _parse_ah_value(item.get("value", ""))
-                odd = _parse_float(item.get("odd"))
-                if not parsed or not odd:
-                    continue
-                side, line = parsed
-                if side == "Home":
-                    home_lines[line] = odd
-                else:
-                    away_lines[line] = odd
+    # 3. Over/Under (total_goals: {line: {over: OddsValue, under: OddsValue}})
+    m_ou = raw_markets.get("total_goals") or {}
+    if isinstance(m_ou, dict):
+        parsed_ou: Dict[float, Tuple[float, float, Optional[float], Optional[float]]] = {}
+        for line_str, pair in m_ou.items():
+            lf = _parse_line(line_str)
+            if lf is None or not isinstance(pair, dict):
+                continue
+            o_odd = _extract_price(pair.get("over"), prefer=price_field)
+            u_odd = _extract_price(pair.get("under"), prefer=price_field)
+            if o_odd and u_odd:
+                o_open = _extract_price(pair.get("over"), prefer="opening")
+                u_open = _extract_price(pair.get("under"), prefer="opening")
+                parsed_ou[lf] = (o_odd, u_odd, o_open, u_open)
 
-            for h_line, h_odd in sorted(home_lines.items()):
-                a_line = round(-h_line, 2)
-                a_odd = away_lines.get(a_line)
-                if a_odd is None and a_line == -0.0:
-                    a_odd = away_lines.get(0.0)
-                if not a_odd:
-                    continue
-                # Keep core soccer handicap band (-2.5 to +2.5)
-                if abs(h_line) > 2.5:
-                    continue
-                line_key = f"{h_line:+.2f}".rstrip("0").rstrip(".") if h_line != 0 else "0"
-                probs, margin_pct = compute_novig_probabilities({"Home": h_odd, "Away": a_odd})
-                markets["Asian Handicap"][line_key] = {
-                    "home_line": h_line,
-                    "away_line": a_line,
-                    "odds": {"Home": h_odd, "Away": a_odd},
-                    "novig_probs": probs,
-                    "margin_pct": margin_pct,
-                }
-                for side, s_line, s_odd, team_name in (
-                    ("Home", h_line, h_odd, home_team),
-                    ("Away", a_line, a_odd, away_team),
-                ):
-                    if s_odd >= MIN_DECIMAL_ODDS:
-                        prob = probs[side]
-                        fmt_line = f"{s_line:+.2f}".rstrip("0").rstrip(".") if s_line != 0 else "0.0"
-                        qualifying_selections.append(
-                            {
-                                "market_key": f"AH::{side}::{s_line}",
-                                "market_type": "Asian Handicap",
-                                "side": side,
-                                "line": s_line,
-                                "selection": f"{team_name} {fmt_line} AH",
-                                "odds": round(s_odd, 4),
-                                "novig_prob": prob,
-                                "novig_odds": round(1.0 / prob, 4),
-                                "margin_pct": margin_pct,
-                            }
-                        )
-
-        elif canonical == "Over/Under":
-            over_lines: Dict[float, float] = {}
-            under_lines: Dict[float, float] = {}
-            for item in values:
-                parsed = _parse_ou_value(item.get("value", ""))
-                odd = _parse_float(item.get("odd"))
-                if not parsed or not odd:
-                    continue
-                side, line = parsed
-                if side == "Over":
-                    over_lines[line] = odd
-                else:
-                    under_lines[line] = odd
-
-            for line in sorted(set(over_lines.keys()) & set(under_lines.keys())):
-                if line < 1.5 or line > 4.0:
-                    continue
-                o_odd = over_lines[line]
-                u_odd = under_lines[line]
-                probs, margin_pct = compute_novig_probabilities({"Over": o_odd, "Under": u_odd})
-                line_key = f"{line:.2f}".rstrip("0").rstrip(".")
-                markets["Over/Under"][line_key] = {
-                    "line": line,
-                    "odds": {"Over": o_odd, "Under": u_odd},
-                    "novig_probs": probs,
-                    "margin_pct": margin_pct,
-                }
-                for side, s_odd in (("Over", o_odd), ("Under", u_odd)):
-                    if s_odd >= MIN_DECIMAL_ODDS:
-                        prob = probs[side]
-                        qualifying_selections.append(
-                            {
-                                "market_key": f"OU::{side}::{line}",
-                                "market_type": "Over/Under",
-                                "side": side,
-                                "line": line,
-                                "selection": f"{side} {line_key} Goals",
-                                "odds": round(s_odd, 4),
-                                "novig_prob": prob,
-                                "novig_odds": round(1.0 / prob, 4),
-                                "margin_pct": margin_pct,
-                            }
-                        )
+        for line, (o_odd, u_odd, o_open, u_open) in sorted(parsed_ou.items()):
+            if line < 1.5 or line > 4.0:
+                continue
+            probs, margin_pct = compute_novig_probabilities({"Over": o_odd, "Under": u_odd})
+            line_key = f"{line:.2f}".rstrip("0").rstrip(".")
+            markets["Over/Under"][line_key] = {
+                "line": line,
+                "odds": {"Over": o_odd, "Under": u_odd},
+                "opening_odds": {"Over": o_open, "Under": u_open},
+                "novig_probs": probs,
+                "margin_pct": margin_pct,
+            }
+            for side, s_odd, s_open in (("Over", o_odd, o_open), ("Under", u_odd, u_open)):
+                if s_odd >= MIN_DECIMAL_ODDS:
+                    prob = probs[side]
+                    qualifying_selections.append(
+                        {
+                            "market_key": f"OU::{side}::{line}",
+                            "market_type": "Over/Under",
+                            "side": side,
+                            "line": line,
+                            "selection": f"{side} {line_key} Goals",
+                            "odds": round(s_odd, 4),
+                            "opening_odds": s_open,
+                            "novig_prob": prob,
+                            "novig_odds": round(1.0 / prob, 4),
+                            "margin_pct": margin_pct,
+                        }
+                    )
 
     return {
-        "bookmaker": bookmaker.get("name", "Unknown"),
-        "bookmaker_id": bookmaker.get("id"),
+        "bookmaker": bookmaker_entry.get("bookmaker") or bookmaker_entry.get("name") or "Unknown",
         "markets": markets,
         "qualifying_selections": qualifying_selections,
     }
 
 
 def determine_liquidity_tier(
-    league_id: Optional[int],
+    league_name: str,
     is_pinnacle: bool,
     markets: Dict[str, Any],
 ) -> str:
@@ -672,26 +771,127 @@ def determine_liquidity_tier(
         return "low_liquidity"
     m_1x2 = markets.get("1X2") or {}
     margin = m_1x2.get("margin_pct")
-    if league_id in SHARP_LEAGUE_IDS and (margin is None or margin <= 5.5):
+    if (league_name or "").strip().lower() in SHARP_COMPETITION_NAMES and (margin is None or margin <= 5.5):
         return "sharp"
     if margin is not None and margin <= 4.2:
         return "sharp"
     return "low_liquidity"
 
 
-def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
+def _summarize_team_xg(team_stats: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    if not team_stats:
+        return None
+    mp = int(team_stats.get("matches_played") or 0)
+    xg_m = int(team_stats.get("xg_matches") or 0)
+    xg_for = team_stats.get("expected_goals_for")
+    xg_ag = team_stats.get("expected_goals_against")
+    gf = int(team_stats.get("goals_for") or 0)
+    ga = int(team_stats.get("goals_against") or 0)
+
+    xg_for_p90 = round(float(xg_for) / xg_m, 3) if (xg_for is not None and xg_m > 0) else None
+    xg_ag_p90 = round(float(xg_ag) / xg_m, 3) if (xg_ag is not None and xg_m > 0) else None
+    xgd_p90 = round(xg_for_p90 - xg_ag_p90, 3) if (xg_for_p90 is not None and xg_ag_p90 is not None) else None
+
+    return {
+        "matches_played": mp,
+        "position": team_stats.get("position"),
+        "points": team_stats.get("points"),
+        "form": team_stats.get("form"),
+        "goals_for": gf,
+        "goals_against": ga,
+        "xg_matches": xg_m,
+        "expected_goals_for": xg_for,
+        "expected_goals_against": xg_ag,
+        "xg_for_per_match": xg_for_p90,
+        "xg_against_per_match": xg_ag_p90,
+        "xgd_per_match": xgd_p90,
+        "goals_minus_xg_for": round(gf - float(xg_for), 2) if (xg_for is not None and xg_m == mp and mp > 0) else None,
+    }
+
+
+def extract_match_xg_from_stats(stats_data: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Extract full-time match xG, big chances, shots, and possession from /matches/{id}/stats."""
+    if not stats_data:
+        return None
+    ov = stats_data.get("overview") or {}
+    xg = (ov.get("expected_goals") or {}).get("all") or {}
+    if xg.get("home") is None and xg.get("away") is None:
+        return None
+    bc = (ov.get("big_chances") or {}).get("all") or {}
+    shots = (ov.get("total_shots") or {}).get("all") or {}
+    poss = (ov.get("ball_possession") or {}).get("all") or {}
+    return {
+        "xg_home": xg.get("home"),
+        "xg_away": xg.get("away"),
+        "big_chances_home": bc.get("home"),
+        "big_chances_away": bc.get("away"),
+        "shots_home": shots.get("home"),
+        "shots_away": shots.get("away"),
+        "possession_home": poss.get("home"),
+        "possession_away": poss.get("away"),
+    }
+
+
+def _fetch_recent_team_match_xg(
+    client: TheStatsApiClient,
+    team_id: str,
+    cache: Dict[str, List[Dict[str, Any]]],
+    max_matches: int = 3,
+) -> List[Dict[str, Any]]:
+    """Fetch up to `max_matches` recent finished matches with match-level xG for a team."""
+    if team_id in cache:
+        return cache[team_id]
+
+    out: List[Dict[str, Any]] = []
+    recent = client.get_team_recent_finished_matches(team_id, limit=5)
+    for m in recent:
+        if len(out) >= max_matches:
+            break
+        if not m.get("xg_available"):
+            continue
+        mid = m.get("id")
+        if not mid:
+            continue
+        m_stats = client.get_match_stats(mid)
+        xg_info = extract_match_xg_from_stats(m_stats)
+        if not xg_info:
+            continue
+        is_home = (m.get("home_team") or {}).get("id") == team_id
+        score = m.get("score") or {}
+        reg = score.get("regulation") or score
+        out.append(
+            {
+                "match_id": mid,
+                "date": (m.get("utc_date") or "")[:10],
+                "opponent": (m.get("away_team") if is_home else m.get("home_team") or {}).get("name"),
+                "venue": "H" if is_home else "A",
+                "goals_for": reg.get("home") if is_home else reg.get("away"),
+                "goals_against": reg.get("away") if is_home else reg.get("home"),
+                "xg_for": xg_info["xg_home"] if is_home else xg_info["xg_away"],
+                "xg_against": xg_info["xg_away"] if is_home else xg_info["xg_home"],
+            }
+        )
+
+    cache[team_id] = out
+    return out
+
+
+def run_slate_scan(
+    mode: str,
+    date_str: str,
+    include_recent_match_xg: bool = True,
+    max_fixtures: int = 60,
+) -> Dict[str, Any]:
     """
-    Execute either the 12:30 EET ('early') or 17:30 EET ('final') market scan.
-    - Fetches 100% of daily fixtures (1 API call).
-    - Excludes youth, reserves, amateur, women's, and friendly matches.
-    - Automatically adapts odds fetching to API-Football daily quota:
-        * High-quota plans (>= 500/day): full global Pinnacle + fallback pagination.
-        * Free/low-quota plans (< 500/day): league-targeted Pinnacle fetch across
-          all active sharp & top senior leagues so both 12:30 and 17:30 passes +
-          settlement fit cleanly inside the 100 requests/day budget.
-    - Computes Power No-Vig probabilities and saves/compares snapshots in odds_snapshots.json.
+    Execute either the 12:30 EET ('early') or 17:30 EET ('final') market scan via TheStatsAPI:
+      1. Pulls competition catalog for league metadata & xg_available coverage.
+      2. Pulls daily scheduled matches via date_from/date_to in Europe/Sofia offset.
+      3. Drops youth (U17–U23), reserves, amateur, women's, friendly, and blacklisted matches.
+      4. Pulls Pinnacle odds (sharp fallback) for matches where odds_available is true.
+      5. Computes Power No-Vig probabilities, snapshots 12:30 baselines, computes 17:30 steam/drift.
+      6. Enriches qualifying fixtures with team season xG & recent match xG where xg_available is true.
     """
-    client = ApiFootballClient()
+    client = TheStatsApiClient()
     rules_doc = load_json(CHANGELOG_PATH, {})
     active_rules = rules_doc.get("active_rules", {})
     blacklisted_leagues = {x.lower() for x in active_rules.get("blacklisted_leagues", [])}
@@ -699,60 +899,50 @@ def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
 
     snapshots_doc = load_json(
         SNAPSHOTS_PATH,
-        {"schema_version": "1.0", "timezone": "Europe/Sofia", "last_updated_eet": None, "snapshots": {}},
+        {"schema_version": "2.0", "provider": "TheStatsAPI", "timezone": "Europe/Sofia", "last_updated_eet": None, "snapshots": {}},
     )
     day_snaps = snapshots_doc.setdefault("snapshots", {}).setdefault(date_str, {})
 
-    # Check daily API quota (free endpoint)
-    limit_day = 100
-    remaining_quota = 100
-    st_resp = (client.status().get("response") or {}).get("requests") or {}
-    limit_day = int(st_resp.get("limit_day") or 100)
-    used_day = int(st_resp.get("current") or 0)
-    remaining_quota = max(0, limit_day - used_day)
-    # Free tier enforces 10 requests/minute -> strictly pace at 6.5s between calls
-    if limit_day <= 200:
-        client.min_interval_sec = 6.5
+    comp_map = client.list_competitions()
+    utc_off = sofia_utc_offset(date_str)
+    matches_raw = client.get_daily_matches(date_str, utc_offset=utc_off, status="scheduled")
 
-    fixtures_raw = client.get_daily_fixtures(date_str)
     now_dt = now_sofia()
     now_iso = iso_sofia(now_dt)
 
-    # Pre-filter fixtures BEFORE pulling odds so we never waste quota on excluded/started matches
-    eligible_items: List[Dict[str, Any]] = []
     excluded_count = 0
     started_skipped = 0
     blacklisted_skipped = 0
-    league_buckets: Dict[Tuple[int, int], List[Dict[str, Any]]] = {}
+    no_odds_skipped = 0
 
-    for item in fixtures_raw:
-        fx = item.get("fixture") or {}
-        lg = item.get("league") or {}
-        teams = item.get("teams") or {}
+    candidates: List[Dict[str, Any]] = []
 
-        status_short = (fx.get("status") or {}).get("short", "")
-        if status_short not in ("NS", "TBD"):
-            started_skipped += 1
+    for m in matches_raw:
+        match_id = str(m.get("id") or "")
+        if not match_id:
             continue
 
-        kickoff_iso = fx.get("date", "")
+        kickoff_utc = m.get("utc_date") or ""
+        kickoff_eet = utc_to_sofia_iso(kickoff_utc)
         try:
-            ko_dt = datetime.fromisoformat(kickoff_iso)
+            ko_dt = datetime.fromisoformat(kickoff_utc.replace("Z", "+00:00")).astimezone(SOFIA_TZ)
             if ko_dt <= now_dt + timedelta(minutes=10):
                 started_skipped += 1
                 continue
         except ValueError:
             pass
 
-        league_name = lg.get("name") or ""
-        country = lg.get("country") or ""
-        league_id = lg.get("id")
-        season = lg.get("season")
-        league_type = lg.get("type") or ""
-        home_team = (teams.get("home") or {}).get("name") or ""
-        away_team = (teams.get("away") or {}).get("name") or ""
+        comp_id = m.get("competition_id") or ""
+        comp = comp_map.get(comp_id) or {}
+        league_name = comp.get("name") or m.get("competition_name") or comp_id
+        country = comp.get("country") or ""
+        comp_type = comp.get("type") or ""
+        home_team_obj = m.get("home_team") or {}
+        away_team_obj = m.get("away_team") or {}
+        home_team = home_team_obj.get("name") or ""
+        away_team = away_team_obj.get("name") or ""
 
-        excluded, _reason = is_excluded_fixture(league_name, home_team, away_team, league_type)
+        excluded, _reason = is_excluded_fixture(league_name, home_team, away_team, comp_type)
         if excluded:
             excluded_count += 1
             continue
@@ -762,96 +952,71 @@ def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
             blacklisted_skipped += 1
             continue
 
-        eligible_items.append(item)
-        if league_id and season:
-            league_buckets.setdefault((int(league_id), int(season)), []).append(item)
+        if not m.get("odds_available", True):
+            no_odds_skipped += 1
+            continue
 
-    odds_by_fixture: Dict[int, List[Dict[str, Any]]] = {}
-    api_odds_calls = 0
+        comp_xg = bool(comp.get("xg_available"))
+        match_xg = bool(m.get("xg_available"))
+        is_sharp_league = (league_name or "").strip().lower() in SHARP_COMPETITION_NAMES
 
-    if limit_day >= 500:
-        # Full global pagination for paid API-Football tiers
-        pinnacle_odds_raw = client.get_daily_odds(date_str, bookmaker_id=PINNACLE_BOOKMAKER_ID, max_pages=60)
-        for entry in pinnacle_odds_raw:
-            fid = (entry.get("fixture") or {}).get("id")
-            if fid:
-                odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
-
-        all_odds_raw = client.get_daily_odds(date_str, bookmaker_id=None, max_pages=60)
-        for entry in all_odds_raw:
-            fid = (entry.get("fixture") or {}).get("id")
-            if fid and int(fid) not in odds_by_fixture:
-                odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
-    else:
-        # Quota-smart mode (Free 100 req/day, 10 req/min): prioritize all SHARP_LEAGUE_IDS first,
-        # then top remaining senior leagues, keeping budget <= 20 calls per pass.
-        budget = min(20, max(6, (remaining_quota // 2) - 4))
-        ordered_leagues = sorted(
-            league_buckets.items(),
-            key=lambda kv: (
-                0 if kv[0][0] in SHARP_LEAGUE_IDS else 1,
-                -len(kv[1]),
-            ),
+        candidates.append(
+            {
+                "raw": m,
+                "match_id": match_id,
+                "kickoff_eet": kickoff_eet,
+                "league_name": league_name,
+                "country": country,
+                "comp_id": comp_id,
+                "season_id": m.get("season_id") or "",
+                "home_team_id": home_team_obj.get("id") or "",
+                "away_team_id": away_team_obj.get("id") or "",
+                "home_team": home_team,
+                "away_team": away_team,
+                "xg_available": match_xg or comp_xg,
+                "match_xg_available": match_xg,
+                "is_sharp_league": is_sharp_league,
+                "is_restricted": (
+                    league_name.lower() in restricted_leagues
+                    or league_key_full.lower() in restricted_leagues
+                ),
+            }
         )
-        for (lid, season), _bucket in ordered_leagues:
-            if api_odds_calls >= budget:
-                break
-            try:
-                entries = client.get_league_daily_odds(date_str, lid, season, bookmaker_id=PINNACLE_BOOKMAKER_ID)
-                api_odds_calls += 1
-                for entry in entries:
-                    fid = (entry.get("fixture") or {}).get("id")
-                    if fid:
-                        odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
-                # Sharp fallback (Bet365 ID 8) for major sharp leagues if Pinnacle absent
-                if not entries and lid in SHARP_LEAGUE_IDS and api_odds_calls < budget:
-                    fb_entries = client.get_league_daily_odds(date_str, lid, season, bookmaker_id=8)
-                    api_odds_calls += 1
-                    for entry in fb_entries:
-                        fid = (entry.get("fixture") or {}).get("id")
-                        if fid and int(fid) not in odds_by_fixture:
-                            odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
-            except ApiFootballFatalError:
-                raise
-            except Exception:
-                continue
+
+    # Prioritize sharp leagues & xG-covered fixtures first before making per-match odds/xG calls
+    candidates.sort(
+        key=lambda c: (
+            0 if c["is_sharp_league"] else 1,
+            0 if c["xg_available"] else 1,
+            c["kickoff_eet"],
+        )
+    )
 
     qualifying_fixtures: List[Dict[str, Any]] = []
-    no_odds_skipped = 0
+    team_stats_cache: Dict[Tuple[str, str], Optional[Dict[str, Any]]] = {}
+    recent_xg_cache: Dict[str, List[Dict[str, Any]]] = {}
 
-    for item in eligible_items:
-        fx = item.get("fixture") or {}
-        lg = item.get("league") or {}
-        teams = item.get("teams") or {}
+    for cand in candidates[:max_fixtures]:
+        match_id = cand["match_id"]
+        odds_data = client.get_match_odds(match_id)
+        if not odds_data:
+            no_odds_skipped += 1
+            continue
 
-        fixture_id = int(fx.get("id", 0) or 0)
-        kickoff_iso = fx.get("date", "")
-        league_name = lg.get("name") or ""
-        country = lg.get("country") or ""
-        league_id = lg.get("id")
-        home_team = (teams.get("home") or {}).get("name") or ""
-        away_team = (teams.get("away") or {}).get("name") or ""
-        league_key_full = f"{country}: {league_name}".strip(": ")
-
-        bookmakers = odds_by_fixture.get(fixture_id, [])
-        best_bm, is_pinnacle = select_best_bookmaker(bookmakers)
+        best_bm, is_pinnacle = select_best_bookmaker(odds_data.get("bookmakers") or [])
         if not best_bm:
             no_odds_skipped += 1
             continue
 
-        parsed = extract_markets_from_bookmaker(best_bm, home_team, away_team)
+        parsed = extract_markets_from_bookmaker(best_bm, cand["home_team"], cand["away_team"], price_field="last_seen")
         if not parsed["qualifying_selections"]:
             no_odds_skipped += 1
             continue
 
-        liquidity_tier = determine_liquidity_tier(league_id, is_pinnacle, parsed["markets"])
-        is_restricted = (
-            league_name.lower() in restricted_leagues
-            or league_key_full.lower() in restricted_leagues
-        )
+        liquidity_tier = determine_liquidity_tier(cand["league_name"], is_pinnacle, parsed["markets"])
         min_ev_required = (
             float(active_rules.get("restricted_min_ev_pct", 3.5))
-            if is_restricted
+            if cand["is_restricted"]
             else (
                 float(active_rules.get("min_ev_pct_sharp", 2.0))
                 if liquidity_tier == "sharp"
@@ -861,21 +1026,23 @@ def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
 
         # Snapshot storage & line movement computation
         snap_entry = day_snaps.setdefault(
-            str(fixture_id),
+            match_id,
             {
-                "fixture_id": fixture_id,
-                "kickoff_eet": kickoff_iso,
-                "home_team": home_team,
-                "away_team": away_team,
-                "league": league_name,
-                "country": country,
-                "league_id": league_id,
+                "fixture_id": match_id,
+                "kickoff_eet": cand["kickoff_eet"],
+                "home_team": cand["home_team"],
+                "away_team": cand["away_team"],
+                "league": cand["league_name"],
+                "country": cand["country"],
+                "competition_id": cand["comp_id"],
+                "season_id": cand["season_id"],
             },
         )
 
         selection_index = {
             sel["market_key"]: {
                 "odds": sel["odds"],
+                "opening_odds": sel.get("opening_odds"),
                 "novig_prob": sel["novig_prob"],
                 "novig_odds": sel["novig_odds"],
             }
@@ -905,70 +1072,113 @@ def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
             mk = sel["market_key"]
             early_ref = early_sels.get(mk)
             if mode == "final":
-                lm = classify_line_movement(
-                    early_ref["odds"] if early_ref else None,
-                    sel["odds"],
-                    early_ref["novig_prob"] if early_ref else None,
-                    sel["novig_prob"],
-                )
+                ref_odds = early_ref["odds"] if early_ref else sel.get("opening_odds")
+                ref_prob = early_ref["novig_prob"] if early_ref else None
+                lm = classify_line_movement(ref_odds, sel["odds"], ref_prob, sel["novig_prob"])
             else:
-                lm = {
-                    "early_odds_1230": sel["odds"],
-                    "final_odds_1730": None,
-                    "delta_odds": 0.0,
-                    "implied_prob_shift_pct": 0.0,
-                    "direction": "BASELINE_1230",
-                }
+                # On early pass, also compute opening -> 12:30 drift when Pinnacle opening price exists
+                open_o = sel.get("opening_odds")
+                if open_o and abs(open_o - sel["odds"]) > 1e-4:
+                    lm = classify_line_movement(open_o, sel["odds"], None, None)
+                    lm["baseline_source"] = "pinnacle_opening"
+                else:
+                    lm = {
+                        "early_odds_1230": sel["odds"],
+                        "final_odds_1730": None,
+                        "delta_odds": 0.0,
+                        "implied_prob_shift_pct": 0.0,
+                        "direction": "BASELINE_1230",
+                    }
             sel_out = dict(sel)
             sel_out["line_movement"] = lm
             enriched_selections.append(sel_out)
 
+        # Pull team season xG & recent match xG when xg_available is true (for Agent 2)
+        xg_context: Dict[str, Any] = {
+            "xg_available": cand["xg_available"],
+            "home_season": None,
+            "away_season": None,
+            "home_recent_matches": [],
+            "away_recent_matches": [],
+        }
+        if cand["xg_available"] and cand["season_id"]:
+            for side_key, tid in (("home_season", cand["home_team_id"]), ("away_season", cand["away_team_id"])):
+                if not tid:
+                    continue
+                ck = (tid, cand["season_id"])
+                if ck not in team_stats_cache:
+                    team_stats_cache[ck] = client.get_team_season_stats(tid, cand["season_id"])
+                xg_context[side_key] = _summarize_team_xg(team_stats_cache[ck])
+
+            if include_recent_match_xg and is_pinnacle:
+                if cand["home_team_id"]:
+                    xg_context["home_recent_matches"] = _fetch_recent_team_match_xg(
+                        client, cand["home_team_id"], recent_xg_cache, max_matches=3
+                    )
+                if cand["away_team_id"]:
+                    xg_context["away_recent_matches"] = _fetch_recent_team_match_xg(
+                        client, cand["away_team_id"], recent_xg_cache, max_matches=3
+                    )
+
+        raw_m = cand["raw"]
         qualifying_fixtures.append(
             {
-                "fixture_id": fixture_id,
-                "kickoff_eet": kickoff_iso,
+                "fixture_id": match_id,
+                "match_id": match_id,
+                "kickoff_eet": cand["kickoff_eet"],
                 "date_eet": date_str,
-                "home_team": home_team,
-                "away_team": away_team,
-                "league": league_name,
-                "country": country,
-                "league_id": league_id,
+                "home_team": cand["home_team"],
+                "away_team": cand["away_team"],
+                "home_team_id": cand["home_team_id"],
+                "away_team_id": cand["away_team_id"],
+                "league": cand["league_name"],
+                "country": cand["country"],
+                "competition_id": cand["comp_id"],
+                "season_id": cand["season_id"],
+                "is_neutral": raw_m.get("is_neutral"),
+                "home_manager": (raw_m.get("home_manager") or {}).get("name"),
+                "away_manager": (raw_m.get("away_manager") or {}).get("name"),
                 "bookmaker": parsed["bookmaker"],
                 "is_pinnacle": is_pinnacle,
                 "liquidity_tier": liquidity_tier,
-                "league_status": "RESTRICTED" if is_restricted else "ACTIVE",
+                "league_status": "RESTRICTED" if cand["is_restricted"] else "ACTIVE",
                 "min_ev_required_pct": min_ev_required,
+                "xg_available": cand["xg_available"],
+                "xg_context": xg_context,
                 "markets": parsed["markets"],
                 "qualifying_selections": enriched_selections,
             }
         )
 
-    # Sort priority: Pinnacle sharp first, then kickoff time
     qualifying_fixtures.sort(
         key=lambda x: (
             0 if x["is_pinnacle"] else 1,
             0 if x["liquidity_tier"] == "sharp" else 1,
+            0 if x["xg_available"] else 1,
             x["kickoff_eet"],
         )
     )
 
+    snapshots_doc["provider"] = "TheStatsAPI"
     snapshots_doc["last_updated_eet"] = now_iso
     save_json(SNAPSHOTS_PATH, snapshots_doc)
 
     slate = {
+        "provider": "TheStatsAPI",
         "pass_mode": mode,
         "date_eet": date_str,
         "generated_eet": now_iso,
         "stats": {
-            "total_api_fixtures": len(fixtures_raw),
+            "total_api_matches": len(matches_raw),
             "excluded_non_senior_or_friendly": excluded_count,
             "skipped_already_started": started_skipped,
             "skipped_blacklisted_league": blacklisted_skipped,
             "skipped_no_qualifying_odds": no_odds_skipped,
             "qualifying_fixtures": len(qualifying_fixtures),
             "pinnacle_priced_fixtures": sum(1 for f in qualifying_fixtures if f["is_pinnacle"]),
-            "api_odds_calls_used": api_odds_calls,
-            "api_plan_daily_limit": limit_day,
+            "xg_enriched_fixtures": sum(1 for f in qualifying_fixtures if f["xg_available"]),
+            "api_calls_used": client.calls_made,
+            "rate_limit": client.rate_limit_info,
         },
         "fixtures": qualifying_fixtures,
     }
@@ -978,99 +1188,84 @@ def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
     return slate
 
 
-def _lookup_closing_novig(
+def _lookup_closing_novig_from_odds(
     bet: Dict[str, Any],
-    snapshots_doc: Dict[str, Any],
-    client: Optional[ApiFootballClient] = None,
+    odds_data: Optional[Dict[str, Any]],
 ) -> Tuple[Optional[float], Optional[float]]:
-    """
-    Locate closing Pinnacle No-Vig odds & probability for a bet from
-    odds_snapshots.json (preferring final_1730 over early_1230), or query
-    API-Football as fallback.
-    """
-    fid_str = str(bet.get("fixture_id", ""))
+    """Extract closing Pinnacle No-Vig odds & prob from TheStatsAPI /matches/{id}/odds response."""
+    if not odds_data:
+        return None, None
+    best_bm, _is_pin = select_best_bookmaker(odds_data.get("bookmakers") or [])
+    if not best_bm:
+        return None, None
+
+    parsed = extract_markets_from_bookmaker(
+        best_bm, bet.get("home_team", ""), bet.get("away_team", ""), price_field="last_seen"
+    )
+    mkts = parsed["markets"]
+    m_type = bet.get("market_type")
+    side = bet.get("side")
+    line = bet.get("line")
+
+    if m_type == "1X2":
+        p = ((mkts.get("1X2") or {}).get("novig_probs") or {}).get(side)
+        if p:
+            return round(1.0 / p, 4), p
+    elif m_type == "Asian Handicap" and line is not None:
+        lf = float(line)
+        for line_obj in (mkts.get("Asian Handicap") or {}).values():
+            if side == "Home" and abs(float(line_obj.get("home_line", 999)) - lf) < 1e-6:
+                p = line_obj["novig_probs"]["Home"]
+                return round(1.0 / p, 4), p
+            if side == "Away" and abs(float(line_obj.get("away_line", 999)) - lf) < 1e-6:
+                p = line_obj["novig_probs"]["Away"]
+                return round(1.0 / p, 4), p
+    elif m_type == "Over/Under" and line is not None:
+        lf = float(line)
+        for line_obj in (mkts.get("Over/Under") or {}).values():
+            if abs(float(line_obj.get("line", 999)) - lf) < 1e-6:
+                p = (line_obj.get("novig_probs") or {}).get(side)
+                if p:
+                    return round(1.0 / p, 4), p
+    return None, None
+
+
+def _lookup_snapshot_novig(bet: Dict[str, Any], snapshots_doc: Dict[str, Any]) -> Tuple[Optional[float], Optional[float]]:
+    mid = str(bet.get("fixture_id") or bet.get("match_id") or "")
     date_eet = bet.get("date_eet", "")
     market_key = bet.get("market_key")
     snaps = snapshots_doc.get("snapshots", {})
-
-    day_entry = (snaps.get(date_eet) or {}).get(fid_str)
+    day_entry = (snaps.get(date_eet) or {}).get(mid)
     if not day_entry:
-        # Search across all dates in snapshots
         for d_map in snaps.values():
-            if isinstance(d_map, dict) and fid_str in d_map:
-                day_entry = d_map[fid_str]
+            if isinstance(d_map, dict) and mid in d_map:
+                day_entry = d_map[mid]
                 break
-
     if day_entry:
         for slot in ("closing", "final_1730", "early_1230"):
-            slot_data = day_entry.get(slot)
-            if not slot_data:
-                continue
-            sels = slot_data.get("selections", {})
+            slot_data = day_entry.get(slot) or {}
+            sels = slot_data.get("selections") or {}
             if market_key and market_key in sels:
                 ref = sels[market_key]
                 return ref.get("novig_odds"), ref.get("novig_prob")
-            # Fallback match via market_type + side + line inside markets dict
-            m_type = bet.get("market_type")
-            side = bet.get("side")
-            line = bet.get("line")
-            mkts = slot_data.get("markets", {})
-            if m_type == "1X2" and side in (mkts.get("1X2", {}).get("novig_probs") or {}):
-                p = mkts["1X2"]["novig_probs"][side]
-                return round(1.0 / p, 4), p
-            if m_type == "Asian Handicap" and line is not None:
-                for line_obj in (mkts.get("Asian Handicap") or {}).values():
-                    if side == "Home" and line_obj.get("home_line") == line:
-                        p = line_obj["novig_probs"]["Home"]
-                        return round(1.0 / p, 4), p
-                    if side == "Away" and line_obj.get("away_line") == line:
-                        p = line_obj["novig_probs"]["Away"]
-                        return round(1.0 / p, 4), p
-            if m_type == "Over/Under" and line is not None:
-                for line_obj in (mkts.get("Over/Under") or {}).values():
-                    if line_obj.get("line") == line and side in (line_obj.get("novig_probs") or {}):
-                        p = line_obj["novig_probs"][side]
-                        return round(1.0 / p, 4), p
-
-    # Live API fallback if no snapshot match
-    if client and bet.get("fixture_id"):
-        try:
-            odds_resp = client.get_fixture_odds(int(bet["fixture_id"]))
-            if odds_resp:
-                bm, _is_pin = select_best_bookmaker(odds_resp[0].get("bookmakers", []) or [])
-                if bm:
-                    parsed = extract_markets_from_bookmaker(
-                        bm, bet.get("home_team", ""), bet.get("away_team", "")
-                    )
-                    for sel in parsed["qualifying_selections"]:
-                        if market_key and sel["market_key"] == market_key:
-                            return sel["novig_odds"], sel["novig_prob"]
-                        if (
-                            sel["market_type"] == bet.get("market_type")
-                            and sel["side"] == bet.get("side")
-                            and sel["line"] == bet.get("line")
-                        ):
-                            return sel["novig_odds"], sel["novig_prob"]
-        except Exception:
-            pass
-
     return bet.get("pinnacle_novig_odds"), bet.get("pinnacle_novig_prob")
 
 
 def run_settlement_fetch() -> Dict[str, Any]:
     """
-    Fetch final 90-minute scores and closing Pinnacle No-Vig odds for all
-    PENDING / PROVISIONAL bets whose matches have finished or been postponed.
+    Fetch 90-minute regulation final scores, closing Pinnacle No-Vig odds, and
+    post-match xG (when xg_available is true) for all open PENDING/PROVISIONAL singles.
     """
     ledger = load_json(LEDGER_PATH, {"bets": []})
     snapshots_doc = load_json(SNAPSHOTS_PATH, {"snapshots": {}})
     open_bets = [
         b for b in ledger.get("bets", [])
-        if b.get("status") in ("PENDING", "PROVISIONAL") and b.get("fixture_id")
+        if b.get("status") in ("PENDING", "PROVISIONAL") and (b.get("fixture_id") or b.get("match_id"))
     ]
 
     if not open_bets:
         out = {
+            "provider": "TheStatsAPI",
             "generated_eet": iso_sofia(),
             "open_bets_checked": 0,
             "ready_to_settle": [],
@@ -1078,47 +1273,62 @@ def run_settlement_fetch() -> Dict[str, Any]:
         save_json(RUNTIME_DIR / "settlement_input.json", out)
         return out
 
-    client = ApiFootballClient()
-    fixture_ids = sorted({int(b["fixture_id"]) for b in open_bets})
-    fixtures_data = client.get_fixtures_by_ids(fixture_ids)
-    fx_map = {int((f.get("fixture") or {}).get("id", 0)): f for f in fixtures_data}
-
+    client = TheStatsApiClient()
     ready: List[Dict[str, Any]] = []
-    finished_codes = {"FT", "AET", "PEN"}
-    void_codes = {"PST", "CANC", "ABD", "AWD", "WO"}
+
+    status_map = {
+        "finished": "FT",
+        "postponed": "PST",
+        "cancelled": "CANC",
+    }
 
     for bet in open_bets:
-        fid = int(bet["fixture_id"])
-        fx_item = fx_map.get(fid)
-        if not fx_item:
+        mid = str(bet.get("fixture_id") or bet.get("match_id"))
+        match_data = client.get_match(mid)
+        if not match_data:
             continue
-        fx_status = ((fx_item.get("fixture") or {}).get("status") or {}).get("short", "")
-        if fx_status not in finished_codes and fx_status not in void_codes:
+        raw_status = (match_data.get("status") or "").lower()
+        if raw_status not in status_map:
             continue
 
-        score = fx_item.get("score") or {}
-        ft = score.get("fulltime") or {}
-        goals = fx_item.get("goals") or {}
-        # Soccer 1X2 / AH / Totals settle on 90-minute regular time + stoppage time
-        h_90 = ft.get("home") if ft.get("home") is not None else goals.get("home")
-        a_90 = ft.get("away") if ft.get("away") is not None else goals.get("away")
+        mapped_status = status_map[raw_status]
+        score = match_data.get("score") or {}
+        reg = score.get("regulation") or {}
+        # Soccer 1X2 / Asian Handicap / Over-Under settle strictly on 90-minute regulation score
+        h_90 = reg.get("home") if reg.get("home") is not None else score.get("home")
+        a_90 = reg.get("away") if reg.get("away") is not None else score.get("away")
 
-        closing_odds, closing_prob = _lookup_closing_novig(bet, snapshots_doc, client=client)
+        # Fetch true closing Pinnacle odds from TheStatsAPI (last_seen on finished match = closing line)
+        closing_odds: Optional[float] = None
+        closing_prob: Optional[float] = None
+        if match_data.get("odds_available", True):
+            odds_data = client.get_match_odds(mid)
+            closing_odds, closing_prob = _lookup_closing_novig_from_odds(bet, odds_data)
+        if closing_odds is None:
+            closing_odds, closing_prob = _lookup_snapshot_novig(bet, snapshots_doc)
+
+        # Fetch post-match xG if xg_available is true
+        post_xg = None
+        if raw_status == "finished" and match_data.get("xg_available"):
+            m_stats = client.get_match_stats(mid)
+            post_xg = extract_match_xg_from_stats(m_stats)
 
         ready.append(
             {
                 "bet_id": bet["id"],
-                "fixture_id": fid,
-                "match_status": fx_status,
+                "fixture_id": mid,
+                "match_status": mapped_status,
                 "home_goals_90": h_90,
                 "away_goals_90": a_90,
-                "final_score": f"{h_90}-{a_90}" if (h_90 is not None and a_90 is not None) else fx_status,
+                "final_score": f"{h_90}-{a_90}" if (h_90 is not None and a_90 is not None) else mapped_status,
                 "closing_novig_odds": closing_odds,
                 "closing_novig_prob": closing_prob,
+                "post_match_xg": post_xg,
             }
         )
 
     out = {
+        "provider": "TheStatsAPI",
         "generated_eet": iso_sofia(),
         "open_bets_checked": len(open_bets),
         "ready_to_settle": ready,
@@ -1128,34 +1338,46 @@ def run_settlement_fetch() -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="VIGZERO Agent 0 — Market & Line-Movement Scout")
+    parser = argparse.ArgumentParser(description="VIGZERO Agent 0 — TheStatsAPI Market, Steam & xG Scout")
     parser.add_argument(
         "--mode",
         choices=["early", "final", "settle", "healthcheck"],
         required=True,
-        help="Execution mode: early (12:30 EET), final (17:30 EET), settle (fetch final scores/closing odds), healthcheck",
+        help="Execution mode: early (12:30 EET), final (17:30 EET), settle (90m scores & closing Pinnacle odds), healthcheck",
     )
     parser.add_argument(
         "--date",
         default=now_sofia().strftime("%Y-%m-%d"),
         help="Target date in YYYY-MM-DD (Europe/Sofia timezone). Defaults to today.",
     )
+    parser.add_argument(
+        "--max-fixtures",
+        type=int,
+        default=60,
+        help="Maximum qualifying matches to fetch odds/xG for per pass (default: 60).",
+    )
+    parser.add_argument(
+        "--no-recent-xg",
+        action="store_true",
+        help="Skip fetching per-match recent xG history (keeps team season xG).",
+    )
     args = parser.parse_args()
 
     if args.mode == "healthcheck":
-        client = ApiFootballClient()
+        client = TheStatsApiClient()
+        health = client.health()
         if not client.api_key:
-            print(json.dumps({"ok": False, "reason": "API_FOOTBALL_KEY_UNSET"}, indent=2))
+            print(json.dumps({"ok": False, "health": health, "reason": "THESTATSAPI_API_KEY_UNSET"}, indent=2))
             return 2
-        status = client.status()
-        resp = status.get("response") or {}
+        probe = client.get("football/competitions", {"per_page": 1})
         print(
             json.dumps(
                 {
                     "ok": True,
-                    "account": (resp.get("account") or {}).get("email"),
-                    "plan": (resp.get("subscription") or {}).get("plan"),
-                    "requests": resp.get("requests"),
+                    "provider": "TheStatsAPI",
+                    "health": health,
+                    "competitions_total": ((probe or {}).get("meta") or {}).get("total"),
+                    "rate_limit": client.rate_limit_info,
                 },
                 indent=2,
             )
@@ -1163,7 +1385,12 @@ def main() -> int:
         return 0
 
     if args.mode in ("early", "final"):
-        slate = run_slate_scan(args.mode, args.date)
+        slate = run_slate_scan(
+            args.mode,
+            args.date,
+            include_recent_match_xg=not args.no_recent_xg,
+            max_fixtures=args.max_fixtures,
+        )
         print(json.dumps(slate["stats"], indent=2))
         return 0
 

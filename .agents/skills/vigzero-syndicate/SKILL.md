@@ -27,7 +27,7 @@ Never commit `.env`, API keys, or files under `runtime/`. Only commit `betting_l
    - Require a concise 5-point brief per fixture: `(1) Team News`, `(2) Tactics`, `(3) Motivation & Schedule Spot`, `(4) Weather`, `(5) Public Sentiment`.
    - Write output to `runtime/agent1_briefs.json`.
 3. Spawn **Agent 2 (Sharp Pricing & +EV Analyst)** via a **fresh** `invoke_subagent` (clean context):
-   - Give it ONLY `runtime/slate_early.json`, `runtime/agent1_briefs.json`, and `rules_changelog.json`.
+   - Give it ONLY `runtime/slate_early.json` (Pinnacle No-Vig odds, line movement, and TheStatsAPI team/match `xg_context` when `xg_available` is true), `runtime/agent1_briefs.json`, and `rules_changelog.json`.
    - Require explicit `fair_prob` (`0.00–1.00`), `EV% = (decimal_odds * fair_prob) - 1`, and a concise pricing thesis for every single `>= +2.0%` EV (`+3.0%` low-liq / `+3.5%` restricted).
    - Write proposals to `runtime/agent2_proposals.json`.
 4. Spawn **Agent 3 (Syndicate Risk Manager & Devil's Advocate)** via a **fresh blank-context** `invoke_subagent`:

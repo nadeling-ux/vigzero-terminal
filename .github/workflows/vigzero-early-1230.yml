@@ -46,10 +46,10 @@ jobs:
       - name: Run Agent 0 Early Snapshot (12:30 EET)
         if: steps.tz_guard.outputs.run == 'true'
         env:
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          THESTATSAPI_API_KEY: ${{ secrets.THESTATSAPI_API_KEY }}
         run: |
-          if [ -z "$API_FOOTBALL_KEY" ]; then
-            echo "API_FOOTBALL_KEY secret not set in GitHub Actions; skipping Agent 0 scan."
+          if [ -z "$THESTATSAPI_API_KEY" ]; then
+            echo "THESTATSAPI_API_KEY secret not set in GitHub Actions; skipping Agent 0 scan."
             exit 0
           fi
           python3 agent0_market_scout.py --mode early

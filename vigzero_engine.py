@@ -219,11 +219,11 @@ def evaluate_and_size_slate(
     model_version = rules_doc.get("current_version", ledger.get("model_version", "vigzero_v1.0"))
 
     # Existing open fixtures (cannot place 2 bets on same fixture_id unless upgrading PROVISIONAL -> PENDING on final pass)
-    existing_open_by_fixture: Dict[int, Dict[str, Any]] = {}
+    existing_open_by_fixture: Dict[str, Dict[str, Any]] = {}
     existing_open_by_date: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for b in ledger.get("bets", []):
         if b.get("status") in ("PENDING", "PROVISIONAL"):
-            fid = int(b.get("fixture_id", 0) or 0)
+            fid = str(b.get("fixture_id") or b.get("match_id") or "").strip()
             if fid:
                 existing_open_by_fixture[fid] = b
             existing_open_by_date[b.get("date_eet", "")].append(b)
@@ -235,7 +235,7 @@ def evaluate_and_size_slate(
         reverse=True,
     )
 
-    seen_fixtures: set[int] = set()
+    seen_fixtures: set[str] = set()
     candidates: List[Dict[str, Any]] = []
     rejected: List[Dict[str, Any]] = []
 
@@ -243,7 +243,7 @@ def evaluate_and_size_slate(
         reasons: List[str] = []
         bet_type = str(prop.get("bet_type", "SINGLE")).upper()
         market_type = str(prop.get("market_type", ""))
-        fixture_id = int(prop.get("fixture_id", 0) or 0)
+        fixture_id = str(prop.get("fixture_id") or prop.get("match_id") or "").strip()
         odds = float(prop.get("odds", 0.0) or 0.0)
         fair_prob = float(prop.get("fair_prob", 0.0) or 0.0)
         pinnacle_prob = float(prop.get("pinnacle_novig_prob", 0.0) or 0.0)
@@ -420,11 +420,11 @@ def evaluate_and_size_slate(
 
     for d_str, day_cands in by_date.items():
         # Existing locked (PENDING) bets on the same day that aren't being replaced
-        replacing_fids = {c["fixture_id"] for c in day_cands}
+        replacing_fids = {str(c["fixture_id"]) for c in day_cands}
         locked_pct = sum(
             float(b.get("stake_pct", 0.0))
             for b in existing_open_by_date.get(d_str, [])
-            if int(b.get("fixture_id", 0) or 0) not in replacing_fids
+            if str(b.get("fixture_id") or b.get("match_id") or "") not in replacing_fids
         )
         new_pct = sum(c["stake_pct"] for c in day_cands)
         total_pct = locked_pct + new_pct
@@ -452,18 +452,18 @@ def commit_approved_bets(
     """Merge approved bets into ledger (updating PROVISIONAL bets on final pass)."""
     by_id = {b["id"]: i for i, b in enumerate(ledger["bets"])}
     by_fid_open = {
-        int(b["fixture_id"]): i
+        str(b.get("fixture_id") or b.get("match_id")): i
         for i, b in enumerate(ledger["bets"])
-        if b.get("status") in ("PENDING", "PROVISIONAL") and b.get("fixture_id")
+        if b.get("status") in ("PENDING", "PROVISIONAL") and (b.get("fixture_id") or b.get("match_id"))
     }
 
     for bet in approved_bets:
-        fid = int(bet.get("fixture_id", 0) or 0)
+        fid = str(bet.get("fixture_id") or bet.get("match_id") or "").strip()
         if bet["id"] in by_id:
             idx = by_id[bet["id"]]
             bet["created_eet"] = ledger["bets"][idx].get("created_eet", bet["created_eet"])
             ledger["bets"][idx] = bet
-        elif fid in by_fid_open:
+        elif fid and fid in by_fid_open:
             idx = by_fid_open[fid]
             bet["created_eet"] = ledger["bets"][idx].get("created_eet", bet["created_eet"])
             ledger["bets"][idx] = bet
@@ -692,6 +692,7 @@ def run_agent4_audit(
 
         bet["status"] = status
         bet["updated_eet"] = now_iso
+        post_xg = item.get("post_match_xg")
         bet["settlement"] = {
             "settled_eet": now_iso,
             "final_score": item.get("final_score"),
@@ -703,7 +704,12 @@ def run_agent4_audit(
             "closing_novig_prob": closing_prob,
             "clv_pct": clv_pct,
             "brier_score": brier,
+            "post_match_xg": post_xg,
         }
+
+        xg_suffix = ""
+        if isinstance(post_xg, dict) and post_xg.get("xg_home") is not None and post_xg.get("xg_away") is not None:
+            xg_suffix = f" [Match xG: {post_xg['xg_home']:.2f} - {post_xg['xg_away']:.2f}]"
 
         lesson = item.get("lesson")
         if not lesson:
@@ -713,19 +719,22 @@ def run_agent4_audit(
                 lesson = (
                     f"Positive process (+{clv_pct:.2f}% No-Vig CLV vs closing {closing_odds:.2f}); "
                     + ("variance aligned with edge." if status == "WON" else "short-term variance against positive CLV process.")
+                    + xg_suffix
                 )
             elif clv_pct is not None:
                 lesson = (
                     f"Negative closing line value ({clv_pct:.2f}% CLV vs closing {closing_odds:.2f}); "
                     + "review pre-match pricing assumptions."
+                    + xg_suffix
                 )
             else:
-                lesson = "Settled without Pinnacle closing quote; track liquidity coverage."
+                lesson = "Settled without Pinnacle closing quote; track liquidity coverage." + xg_suffix
 
         bet.setdefault("agent_notes", {})["agent4_audit"] = {
             "closing_novig_odds": closing_odds,
             "clv_pct": clv_pct,
             "brier_score": brier,
+            "post_match_xg": post_xg,
             "lesson": lesson,
         }
 

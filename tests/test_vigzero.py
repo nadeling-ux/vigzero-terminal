@@ -96,6 +96,100 @@ class TestAgent0MarketScout(unittest.TestCase):
         lm_stable = a0.classify_line_movement(2.05, 2.06, 0.488, 0.485)
         self.assertEqual(lm_stable["direction"], "STABLE")
 
+    def test_thestatsapi_odds_and_closing_novig_parsing(self) -> None:
+        sample_odds = {
+            "match_id": "mt_838955483",
+            "bookmakers": [
+                {
+                    "bookmaker": "Bet365",
+                    "markets": {
+                        "match_odds": {
+                            "home": {"opening": "2.00", "last_seen": "2.05"},
+                            "draw": {"opening": "3.40", "last_seen": "3.40"},
+                            "away": {"opening": "3.70", "last_seen": "3.60"},
+                        }
+                    },
+                },
+                {
+                    "bookmaker": "Pinnacle",
+                    "markets": {
+                        "match_odds": {
+                            "home": {"opening": "2.120", "last_seen": "2.040"},
+                            "draw": {"opening": "3.500", "last_seen": "3.550"},
+                            "away": {"opening": "3.700", "last_seen": "3.850"},
+                        },
+                        "asian_handicap": {
+                            "home": {
+                                "-0.5": {"opening": "2.100", "last_seen": "2.020"},
+                                "+0.0": {"opening": "1.520", "last_seen": "1.480"},
+                            },
+                            "away": {
+                                "+0.5": {"opening": "1.830", "last_seen": "1.900"},
+                                "+0.0": {"opening": "2.620", "last_seen": "2.740"},
+                            },
+                        },
+                        "total_goals": {
+                            "2.5": {
+                                "over": {"opening": "1.880", "last_seen": "1.940"},
+                                "under": {"opening": "2.020", "last_seen": "1.960"},
+                            }
+                        },
+                    },
+                },
+            ],
+        }
+        best_bm, is_pin = a0.select_best_bookmaker(sample_odds["bookmakers"])
+        self.assertTrue(is_pin)
+        self.assertEqual(best_bm["bookmaker"], "Pinnacle")
+
+        parsed = a0.extract_markets_from_bookmaker(best_bm, "Arsenal", "Chelsea")
+        self.assertIn("1X2", parsed["markets"])
+        self.assertIn("-0.5", parsed["markets"]["Asian Handicap"])
+        self.assertIn("0", parsed["markets"]["Asian Handicap"])
+        self.assertIn("2.5", parsed["markets"]["Over/Under"])
+        # All qualifying selections must be >= 1.80
+        self.assertTrue(all(s["odds"] >= 1.80 for s in parsed["qualifying_selections"]))
+
+        # Verify closing No-Vig extraction for AH -0.5 Home
+        close_odds, close_prob = a0._lookup_closing_novig_from_odds(
+            {"home_team": "Arsenal", "away_team": "Chelsea", "market_type": "Asian Handicap", "side": "Home", "line": -0.5},
+            sample_odds,
+        )
+        self.assertIsNotNone(close_odds)
+        self.assertIsNotNone(close_prob)
+        self.assertAlmostEqual(close_odds, 1.0 / close_prob, places=3)
+
+    def test_thestatsapi_xg_extraction(self) -> None:
+        team_xg = a0._summarize_team_xg(
+            {
+                "matches_played": 16,
+                "position": 1,
+                "points": 38,
+                "form": "WWDWW",
+                "goals_for": 34,
+                "goals_against": 12,
+                "expected_goals_for": 30.4,
+                "expected_goals_against": 14.4,
+                "xg_matches": 16,
+            }
+        )
+        self.assertAlmostEqual(team_xg["xg_for_per_match"], 1.9, places=2)
+        self.assertAlmostEqual(team_xg["xg_against_per_match"], 0.9, places=2)
+        self.assertAlmostEqual(team_xg["xgd_per_match"], 1.0, places=2)
+
+        match_xg = a0.extract_match_xg_from_stats(
+            {
+                "overview": {
+                    "expected_goals": {"all": {"home": 2.15, "away": 0.84}},
+                    "big_chances": {"all": {"home": 4, "away": 1}},
+                    "total_shots": {"all": {"home": 18, "away": 7}},
+                    "ball_possession": {"all": {"home": 61, "away": 39}},
+                }
+            }
+        )
+        self.assertEqual(match_xg["xg_home"], 2.15)
+        self.assertEqual(match_xg["xg_away"], 0.84)
+
 
 class TestQuantRiskAndAuditEngine(unittest.TestCase):
     def test_guardrails_singles_odds_ev_correlation_and_kelly(self) -> None:
@@ -104,7 +198,7 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         proposals = [
             # Valid Pinnacle single (+5.0% EV, odds 2.10, fair 0.50 -> f*=0.04545, 0.25x=1.136%)
             {
-                "fixture_id": 1001,
+                "fixture_id": "mt_1001",
                 "kickoff_eet": "2026-12-19T19:00:00+02:00",
                 "date_eet": "2026-12-19",
                 "home_team": "Arsenal",
@@ -123,7 +217,7 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
             },
             # Same fixture_id -> MUST be rejected by 1-bet-per-match correlation rule
             {
-                "fixture_id": 1001,
+                "fixture_id": "mt_1001",
                 "kickoff_eet": "2026-12-19T19:00:00+02:00",
                 "date_eet": "2026-12-19",
                 "home_team": "Arsenal",
@@ -217,8 +311,8 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertEqual(len(approved), 2)
         self.assertEqual(len(rejected), 5)
         fids = {b["fixture_id"] for b in approved}
-        self.assertEqual(fids, {1001, 1006})
-        bet_1006 = next(b for b in approved if b["fixture_id"] == 1006)
+        self.assertEqual(fids, {"mt_1001", "1006"})
+        bet_1006 = next(b for b in approved if b["fixture_id"] == "1006")
         self.assertAlmostEqual(bet_1006["kelly_multiplier_used"], 0.125, places=4)
 
     def test_daily_15_pct_exposure_scaling_and_single_cap(self) -> None:
