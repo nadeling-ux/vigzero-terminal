@@ -211,6 +211,34 @@ class TestAgent0MarketScout(unittest.TestCase):
         self.assertEqual(match_xg["xg_home"], 2.15)
         self.assertEqual(match_xg["xg_away"], 0.84)
 
+    def test_dst_safe_scan_window_and_noon_overlap(self) -> None:
+        from datetime import timezone
+
+        # Normal winter day (EET +02:00): 12:00 -> 12:30 next day (24.5 real UTC hours)
+        s_win, e_win = a0.compute_scan_window("2026-12-19", overlap_minutes=30)
+        self.assertEqual(s_win.isoformat(timespec="seconds"), "2026-12-19T12:00:00+02:00")
+        self.assertEqual(e_win.isoformat(timespec="seconds"), "2026-12-20T12:30:00+02:00")
+        self.assertAlmostEqual((e_win.astimezone(timezone.utc) - s_win.astimezone(timezone.utc)).total_seconds() / 3600.0, 24.5, places=4)
+
+        # Spring forward DST (2026-03-28 -> 2026-03-29): clocks jump 03:00 -> 04:00 (23.5 real UTC hours, exact 12:30 wall clock)
+        s_spr, e_spr = a0.compute_scan_window("2026-03-28", overlap_minutes=30)
+        self.assertEqual(s_spr.isoformat(timespec="seconds"), "2026-03-28T12:00:00+02:00")
+        self.assertEqual(e_spr.isoformat(timespec="seconds"), "2026-03-29T12:30:00+03:00")
+        self.assertAlmostEqual((e_spr.astimezone(timezone.utc) - s_spr.astimezone(timezone.utc)).total_seconds() / 3600.0, 23.5, places=4)
+
+        # Autumn fall-back DST (2026-10-24 -> 2026-10-25): clocks repeat 03:00 -> 04:00 (25.5 real UTC hours, exact 12:30 wall clock)
+        s_aut, e_aut = a0.compute_scan_window("2026-10-24", overlap_minutes=30)
+        self.assertEqual(s_aut.isoformat(timespec="seconds"), "2026-10-24T12:00:00+03:00")
+        self.assertEqual(e_aut.isoformat(timespec="seconds"), "2026-10-25T12:30:00+02:00")
+        self.assertAlmostEqual((e_aut.astimezone(timezone.utc) - s_aut.astimezone(timezone.utc)).total_seconds() / 3600.0, 25.5, places=4)
+
+        # Seam fixture kicking off at 12:05 next day MUST be covered by Day 1's window (even after UTC conversion)
+        seam_ko = a0.datetime.fromisoformat("2026-12-20T10:05:00+00:00").astimezone(a0.SOFIA_TZ)
+        self.assertTrue(s_win <= seam_ko < e_win)
+        # Fall-back 11:30 EET (09:30 UTC) next day MUST be inside Day 1's window
+        aut_ko = a0.datetime.fromisoformat("2026-10-25T09:30:00+00:00").astimezone(a0.SOFIA_TZ)
+        self.assertTrue(s_aut <= aut_ko < e_aut)
+
 
 class TestQuantRiskAndAuditEngine(unittest.TestCase):
     def test_guardrails_singles_odds_ev_correlation_and_kelly(self) -> None:

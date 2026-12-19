@@ -236,6 +236,23 @@ def utc_to_sofia_iso(utc_iso: str) -> str:
         return utc_iso
 
 
+def compute_scan_window(date_str: str, overlap_minutes: int = 30) -> Tuple[datetime, datetime]:
+    """
+    Compute the DST-safe Europe/Sofia wall-clock scan window:
+      [date_str 12:00:00 Europe/Sofia, next_day (12:00 + overlap_minutes) Europe/Sofia)
+
+    Using explicit local wall-clock dates (instead of +24h) prevents a 1-hour blind spot on
+    autumn DST fall-back days, and the 30-minute overlap past tomorrow's 12:00 guarantees
+    that fixtures kicking off at 12:00–12:29 tomorrow are never dropped by cloud-schedule
+    jitter (0–15 min) or the 10-minute pre-kickoff lock.
+    """
+    start_dt = datetime.fromisoformat(f"{date_str}T12:00:00").replace(tzinfo=SOFIA_TZ)
+    next_date = (start_dt.date() + timedelta(days=1)).isoformat()
+    end_noon = datetime.fromisoformat(f"{next_date}T12:00:00").replace(tzinfo=SOFIA_TZ)
+    end_dt = end_noon + timedelta(minutes=overlap_minutes)
+    return start_dt, end_dt
+
+
 def load_json(path: Path, default: Any) -> Any:
     if not path.exists():
         return default
@@ -473,10 +490,12 @@ class TheStatsApiClient:
         endpoint: str,
         params: Optional[Dict[str, Any]] = None,
         per_page: int = 100,
-        max_pages: int = 30,
+        max_pages: int = 50,
     ) -> List[Dict[str, Any]]:
         results: List[Dict[str, Any]] = []
         page = 1
+        total_pages = 1
+        pages_fetched = 0
         while page <= max_pages:
             p = dict(params or {})
             p["page"] = page
@@ -484,6 +503,7 @@ class TheStatsApiClient:
             payload = self.get(endpoint, p)
             if not payload:
                 break
+            pages_fetched += 1
             chunk = payload.get("data") or []
             results.extend(chunk)
             meta = payload.get("meta") or {}
@@ -491,6 +511,12 @@ class TheStatsApiClient:
             if page >= total_pages:
                 break
             page += 1
+        self.last_pagination_meta = {
+            "endpoint": endpoint,
+            "pages_fetched": pages_fetched,
+            "total_pages": total_pages,
+            "complete": pages_fetched >= total_pages,
+        }
         return results
 
     def list_competitions(self) -> Dict[str, Dict[str, Any]]:
@@ -512,7 +538,7 @@ class TheStatsApiClient:
         }
         if status:
             params["status"] = status
-        return self.get_paginated("football/matches", params=params, per_page=100, max_pages=25)
+        return self.get_paginated("football/matches", params=params, per_page=100, max_pages=50)
 
     def get_match(self, match_id: str) -> Optional[Dict[str, Any]]:
         payload = self.get(f"football/matches/{match_id}", allow_404=True)
@@ -940,9 +966,10 @@ def run_slate_scan(
         comp_map = client.list_competitions()
         save_json(comp_cache_path, {"cached_at_eet": iso_sofia(), "competitions": comp_map})
 
-    # Rolling 24-hour window: [date_str 12:00:00 Sofia, next_day 12:00:00 Sofia)
-    window_start = datetime.fromisoformat(f"{date_str}T12:00:00").replace(tzinfo=SOFIA_TZ)
-    window_end = window_start + timedelta(hours=24)
+    # DST-safe rolling 24h window with 30-minute seam overlap:
+    # [date_str 12:00:00 Sofia, next_day 12:30:00 Sofia) so cloud-schedule jitter (0–15 min)
+    # and the 10-min pre-kickoff lock NEVER drop 12:00–12:29 next-day kickoffs.
+    window_start, window_end = compute_scan_window(date_str, overlap_minutes=30)
     next_date_str = window_end.strftime("%Y-%m-%d")
 
     utc_off = sofia_utc_offset(date_str)
@@ -952,6 +979,7 @@ def run_slate_scan(
         utc_offset=utc_off,
         status="scheduled",
     )
+    pagination_meta = dict(getattr(client, "last_pagination_meta", {}) or {})
 
     # Auto-conserve quota on bounded monthly plans (< 1000 req/month)
     monthly_lim = client.rate_limit_info.get("monthly_limit")
@@ -966,13 +994,16 @@ def run_slate_scan(
     started_skipped = 0
     blacklisted_skipped = 0
     no_odds_skipped = 0
+    per_fixture_errors: List[Dict[str, str]] = []
+    seen_match_ids: set[str] = set()
 
     candidates: List[Dict[str, Any]] = []
 
     for m in matches_raw:
         match_id = str(m.get("id") or "")
-        if not match_id:
+        if not match_id or match_id in seen_match_ids:
             continue
+        seen_match_ids.add(match_id)
 
         kickoff_utc = m.get("utc_date") or ""
         kickoff_eet = utc_to_sofia_iso(kickoff_utc)
@@ -1071,7 +1102,13 @@ def run_slate_scan(
 
     for cand in target_candidates:
         match_id = cand["match_id"]
-        odds_data = client.get_match_odds(match_id)
+        try:
+            odds_data = client.get_match_odds(match_id)
+        except TheStatsApiFatalError:
+            raise
+        except Exception as exc:
+            per_fixture_errors.append({"match_id": match_id, "stage": "odds", "error": str(exc)[:200]})
+            continue
         if not odds_data:
             no_odds_skipped += 1
             continue
@@ -1181,8 +1218,14 @@ def run_slate_scan(
                     continue
                 ck_str = f"{tid}::{cand['season_id']}"
                 if ck_str not in team_cache_entries:
-                    raw_ts = client.get_team_season_stats(tid, cand["season_id"])
-                    team_cache_entries[ck_str] = {"cached_at_eet": now_iso, "data": raw_ts}
+                    try:
+                        raw_ts = client.get_team_season_stats(tid, cand["season_id"])
+                        team_cache_entries[ck_str] = {"cached_at_eet": now_iso, "data": raw_ts}
+                    except TheStatsApiFatalError:
+                        raise
+                    except Exception as exc:
+                        per_fixture_errors.append({"match_id": match_id, "stage": f"xg_{side_key}", "error": str(exc)[:200]})
+                        continue
                 xg_context[side_key] = _summarize_team_xg(team_cache_entries[ck_str].get("data"))
 
             if include_recent_match_xg and is_pinnacle:
@@ -1249,11 +1292,15 @@ def run_slate_scan(
         "generated_eet": now_iso,
         "stats": {
             "total_api_matches_2day": len(matches_raw),
+            "unique_api_matches_2day": len(seen_match_ids),
+            "pagination": pagination_meta,
             "outside_24h_window": outside_window_skipped,
             "excluded_non_senior_or_friendly": excluded_count,
             "skipped_already_started": started_skipped,
             "skipped_blacklisted_league": blacklisted_skipped,
             "skipped_no_qualifying_odds": no_odds_skipped,
+            "per_fixture_errors_count": len(per_fixture_errors),
+            "per_fixture_errors": per_fixture_errors[:10],
             "eligible_window_candidates": len(candidates),
             "qualifying_fixtures": len(qualifying_fixtures),
             "pinnacle_priced_fixtures": sum(1 for f in qualifying_fixtures if f["is_pinnacle"]),
