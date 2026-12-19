@@ -304,6 +304,10 @@ def classify_line_movement(
     }
 
 
+class ApiFootballFatalError(RuntimeError):
+    """Non-retryable API-Football error (invalid token, suspended account, daily quota reached)."""
+
+
 class ApiFootballClient:
     """Thin resilient client for API-Football v3 (API-Sports direct or RapidAPI)."""
 
@@ -321,36 +325,59 @@ class ApiFootballClient:
             self.headers = {"x-apisports-key": self.api_key}
         self.session = requests.Session()
         self.session.headers.update(self.headers)
+        self.min_interval_sec: float = 0.25
+        self._last_request_ts: float = 0.0
 
     def ensure_key(self) -> None:
         if not self.api_key:
-            raise RuntimeError(
+            raise ApiFootballFatalError(
                 "API_FOOTBALL_KEY environment variable is not set. "
                 "Configure API_FOOTBALL_KEY before running live API-Football queries."
             )
+
+    def _pace(self) -> None:
+        elapsed = time.monotonic() - self._last_request_ts
+        if self._last_request_ts > 0 and elapsed < self.min_interval_sec:
+            time.sleep(self.min_interval_sec - elapsed)
 
     def get(self, endpoint: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         self.ensure_key()
         url = f"{self.base_url}/{endpoint.lstrip('/')}"
         last_err: Optional[Exception] = None
         for attempt in range(3):
+            self._pace()
+            self._last_request_ts = time.monotonic()
             try:
                 resp = self.session.get(url, params=params or {}, timeout=25)
+                # Respect per-minute rate-limit headers from API-Sports
+                rem_min = resp.headers.get("x-ratelimit-remaining")
+                if rem_min is not None and rem_min.isdigit() and int(rem_min) <= 1:
+                    time.sleep(62.0)
+
                 if resp.status_code == 429:
-                    time.sleep(2.5 * (attempt + 1))
+                    time.sleep(62.0)
                     continue
+                if resp.status_code in (401, 403):
+                    raise ApiFootballFatalError(f"HTTP {resp.status_code} on {endpoint}: {resp.text[:300]}")
                 resp.raise_for_status()
                 payload = resp.json()
                 errors = payload.get("errors")
-                if errors and isinstance(errors, dict) and errors:
-                    raise RuntimeError(f"API-Football error on {endpoint}: {errors}")
-                if errors and isinstance(errors, list) and errors:
+                if errors:
+                    err_keys = set(errors.keys()) if isinstance(errors, dict) else set()
+                    if "rateLimit" in err_keys:
+                        time.sleep(62.0)
+                        continue
+                    fatal_keys = {"token", "access", "requests", "plan", "subscription"}
+                    if err_keys & fatal_keys:
+                        raise ApiFootballFatalError(f"API-Football fatal error on {endpoint}: {errors}")
                     raise RuntimeError(f"API-Football error on {endpoint}: {errors}")
                 return payload
+            except ApiFootballFatalError:
+                raise
             except Exception as exc:
                 last_err = exc
                 if attempt < 2:
-                    time.sleep(1.5 * (attempt + 1))
+                    time.sleep(2.0 * (attempt + 1))
         raise RuntimeError(f"API-Football request failed for {endpoint}: {last_err}")
 
     def get_paginated(self, endpoint: str, params: Dict[str, Any], max_pages: int = 25) -> List[Dict[str, Any]]:
@@ -367,7 +394,6 @@ class ApiFootballClient:
             if page >= total_pages:
                 break
             page += 1
-            time.sleep(0.25)
         return results
 
     def status(self) -> Dict[str, Any]:
@@ -385,14 +411,31 @@ class ApiFootballClient:
             ids_param = "-".join(str(x) for x in batch)
             payload = self.get("fixtures", {"ids": ids_param, "timezone": "Europe/Sofia"})
             out.extend(payload.get("response", []) or [])
-            time.sleep(0.2)
         return out
 
-    def get_daily_odds(self, date_str: str, bookmaker_id: Optional[int] = None) -> List[Dict[str, Any]]:
+    def get_daily_odds(self, date_str: str, bookmaker_id: Optional[int] = None, max_pages: int = 30) -> List[Dict[str, Any]]:
         params: Dict[str, Any] = {"date": date_str, "timezone": "Europe/Sofia"}
         if bookmaker_id is not None:
             params["bookmaker"] = bookmaker_id
-        return self.get_paginated("odds", params, max_pages=30)
+        return self.get_paginated("odds", params, max_pages=max_pages)
+
+    def get_league_daily_odds(
+        self,
+        date_str: str,
+        league_id: int,
+        season: int,
+        bookmaker_id: Optional[int] = PINNACLE_BOOKMAKER_ID,
+    ) -> List[Dict[str, Any]]:
+        params: Dict[str, Any] = {
+            "date": date_str,
+            "timezone": "Europe/Sofia",
+            "league": league_id,
+            "season": season,
+        }
+        if bookmaker_id is not None:
+            params["bookmaker"] = bookmaker_id
+        payload = self.get("odds", params)
+        return payload.get("response", []) or []
 
     def get_fixture_odds(self, fixture_id: int) -> List[Dict[str, Any]]:
         payload = self.get("odds", {"fixture": fixture_id})
@@ -639,10 +682,14 @@ def determine_liquidity_tier(
 def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
     """
     Execute either the 12:30 EET ('early') or 17:30 EET ('final') market scan.
-    - Fetches 100% of daily fixtures.
+    - Fetches 100% of daily fixtures (1 API call).
     - Excludes youth, reserves, amateur, women's, and friendly matches.
-    - Fetches Pinnacle odds (with fallback to sharpest available bookmaker).
-    - Computes No-Vig probabilities and saves/compares snapshots in odds_snapshots.json.
+    - Automatically adapts odds fetching to API-Football daily quota:
+        * High-quota plans (>= 500/day): full global Pinnacle + fallback pagination.
+        * Free/low-quota plans (< 500/day): league-targeted Pinnacle fetch across
+          all active sharp & top senior leagues so both 12:30 and 17:30 passes +
+          settlement fit cleanly inside the 100 requests/day budget.
+    - Computes Power No-Vig probabilities and saves/compares snapshots in odds_snapshots.json.
     """
     client = ApiFootballClient()
     rules_doc = load_json(CHANGELOG_PATH, {})
@@ -656,37 +703,33 @@ def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
     )
     day_snaps = snapshots_doc.setdefault("snapshots", {}).setdefault(date_str, {})
 
+    # Check daily API quota (free endpoint)
+    limit_day = 100
+    remaining_quota = 100
+    st_resp = (client.status().get("response") or {}).get("requests") or {}
+    limit_day = int(st_resp.get("limit_day") or 100)
+    used_day = int(st_resp.get("current") or 0)
+    remaining_quota = max(0, limit_day - used_day)
+    # Free tier enforces 10 requests/minute -> strictly pace at 6.5s between calls
+    if limit_day <= 200:
+        client.min_interval_sec = 6.5
+
     fixtures_raw = client.get_daily_fixtures(date_str)
-    # Fetch Pinnacle odds first (fast & targeted), then full odds fallback for fixtures missing Pinnacle
-    pinnacle_odds_raw = client.get_daily_odds(date_str, bookmaker_id=PINNACLE_BOOKMAKER_ID)
-    odds_by_fixture: Dict[int, List[Dict[str, Any]]] = {}
-    for entry in pinnacle_odds_raw:
-        fid = (entry.get("fixture") or {}).get("id")
-        if fid:
-            odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
-
-    # Pull fallback odds for matches lacking Pinnacle
-    all_odds_raw = client.get_daily_odds(date_str, bookmaker_id=None)
-    for entry in all_odds_raw:
-        fid = (entry.get("fixture") or {}).get("id")
-        if fid and int(fid) not in odds_by_fixture:
-            odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
-
     now_dt = now_sofia()
     now_iso = iso_sofia(now_dt)
 
-    qualifying_fixtures: List[Dict[str, Any]] = []
+    # Pre-filter fixtures BEFORE pulling odds so we never waste quota on excluded/started matches
+    eligible_items: List[Dict[str, Any]] = []
     excluded_count = 0
     started_skipped = 0
-    no_odds_skipped = 0
     blacklisted_skipped = 0
+    league_buckets: Dict[Tuple[int, int], List[Dict[str, Any]]] = {}
 
     for item in fixtures_raw:
         fx = item.get("fixture") or {}
         lg = item.get("league") or {}
         teams = item.get("teams") or {}
 
-        fixture_id = int(fx.get("id", 0) or 0)
         status_short = (fx.get("status") or {}).get("short", "")
         if status_short not in ("NS", "TBD"):
             started_skipped += 1
@@ -704,6 +747,7 @@ def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
         league_name = lg.get("name") or ""
         country = lg.get("country") or ""
         league_id = lg.get("id")
+        season = lg.get("season")
         league_type = lg.get("type") or ""
         home_team = (teams.get("home") or {}).get("name") or ""
         away_team = (teams.get("away") or {}).get("name") or ""
@@ -717,6 +761,77 @@ def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
         if league_name.lower() in blacklisted_leagues or league_key_full.lower() in blacklisted_leagues:
             blacklisted_skipped += 1
             continue
+
+        eligible_items.append(item)
+        if league_id and season:
+            league_buckets.setdefault((int(league_id), int(season)), []).append(item)
+
+    odds_by_fixture: Dict[int, List[Dict[str, Any]]] = {}
+    api_odds_calls = 0
+
+    if limit_day >= 500:
+        # Full global pagination for paid API-Football tiers
+        pinnacle_odds_raw = client.get_daily_odds(date_str, bookmaker_id=PINNACLE_BOOKMAKER_ID, max_pages=60)
+        for entry in pinnacle_odds_raw:
+            fid = (entry.get("fixture") or {}).get("id")
+            if fid:
+                odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
+
+        all_odds_raw = client.get_daily_odds(date_str, bookmaker_id=None, max_pages=60)
+        for entry in all_odds_raw:
+            fid = (entry.get("fixture") or {}).get("id")
+            if fid and int(fid) not in odds_by_fixture:
+                odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
+    else:
+        # Quota-smart mode (Free 100 req/day, 10 req/min): prioritize all SHARP_LEAGUE_IDS first,
+        # then top remaining senior leagues, keeping budget <= 20 calls per pass.
+        budget = min(20, max(6, (remaining_quota // 2) - 4))
+        ordered_leagues = sorted(
+            league_buckets.items(),
+            key=lambda kv: (
+                0 if kv[0][0] in SHARP_LEAGUE_IDS else 1,
+                -len(kv[1]),
+            ),
+        )
+        for (lid, season), _bucket in ordered_leagues:
+            if api_odds_calls >= budget:
+                break
+            try:
+                entries = client.get_league_daily_odds(date_str, lid, season, bookmaker_id=PINNACLE_BOOKMAKER_ID)
+                api_odds_calls += 1
+                for entry in entries:
+                    fid = (entry.get("fixture") or {}).get("id")
+                    if fid:
+                        odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
+                # Sharp fallback (Bet365 ID 8) for major sharp leagues if Pinnacle absent
+                if not entries and lid in SHARP_LEAGUE_IDS and api_odds_calls < budget:
+                    fb_entries = client.get_league_daily_odds(date_str, lid, season, bookmaker_id=8)
+                    api_odds_calls += 1
+                    for entry in fb_entries:
+                        fid = (entry.get("fixture") or {}).get("id")
+                        if fid and int(fid) not in odds_by_fixture:
+                            odds_by_fixture[int(fid)] = entry.get("bookmakers", []) or []
+            except ApiFootballFatalError:
+                raise
+            except Exception:
+                continue
+
+    qualifying_fixtures: List[Dict[str, Any]] = []
+    no_odds_skipped = 0
+
+    for item in eligible_items:
+        fx = item.get("fixture") or {}
+        lg = item.get("league") or {}
+        teams = item.get("teams") or {}
+
+        fixture_id = int(fx.get("id", 0) or 0)
+        kickoff_iso = fx.get("date", "")
+        league_name = lg.get("name") or ""
+        country = lg.get("country") or ""
+        league_id = lg.get("id")
+        home_team = (teams.get("home") or {}).get("name") or ""
+        away_team = (teams.get("away") or {}).get("name") or ""
+        league_key_full = f"{country}: {league_name}".strip(": ")
 
         bookmakers = odds_by_fixture.get(fixture_id, [])
         best_bm, is_pinnacle = select_best_bookmaker(bookmakers)
@@ -852,6 +967,8 @@ def run_slate_scan(mode: str, date_str: str) -> Dict[str, Any]:
             "skipped_no_qualifying_odds": no_odds_skipped,
             "qualifying_fixtures": len(qualifying_fixtures),
             "pinnacle_priced_fixtures": sum(1 for f in qualifying_fixtures if f["is_pinnacle"]),
+            "api_odds_calls_used": api_odds_calls,
+            "api_plan_daily_limit": limit_day,
         },
         "fixtures": qualifying_fixtures,
     }
