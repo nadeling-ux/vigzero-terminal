@@ -1,17 +1,17 @@
-name: "VIGZERO 17:30 EET — Quant Audit & Final Line Movement"
+name: "VIGZERO 12:00 EET — Early Odds Snapshot"
 
 on:
   schedule:
-    # 17:30 Europe/Sofia = 15:30 UTC (EET winter) / 14:30 UTC (EEST summer)
-    - cron: "30 14 * * *"
-    - cron: "30 15 * * *"
+    # 12:00 Europe/Sofia = 10:00 UTC (EET winter) / 09:00 UTC (EEST summer)
+    - cron: "0 9 * * *"
+    - cron: "0 10 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  final-audit-and-scan:
+  early-snapshot:
     runs-on: ubuntu-latest
     steps:
       - name: Check Europe/Sofia local hour (DST guard)
@@ -23,7 +23,7 @@ jobs:
           fi
           SOFIA_HOUR=$(TZ="Europe/Sofia" date +%H)
           echo "Current Europe/Sofia hour: $SOFIA_HOUR"
-          if [ "$SOFIA_HOUR" = "17" ]; then
+          if [ "$SOFIA_HOUR" = "12" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -43,27 +43,25 @@ jobs:
         if: steps.tz_guard.outputs.run == 'true'
         run: pip install --quiet -r requirements.txt
 
-      - name: Run Agent 0 Settlement + Agent 4 Quant Audit + Final Line Scan
+      - name: Run Agent 0 Early Snapshot (12:00 EET)
         if: steps.tz_guard.outputs.run == 'true'
         env:
           THESTATSAPI_API_KEY: ${{ secrets.THESTATSAPI_API_KEY }}
         run: |
           if [ -z "$THESTATSAPI_API_KEY" ]; then
-            echo "THESTATSAPI_API_KEY secret not set in GitHub Actions; skipping run."
+            echo "THESTATSAPI_API_KEY secret not set in GitHub Actions; skipping Agent 0 scan."
             exit 0
           fi
-          python3 agent0_market_scout.py --mode settle
-          python3 vigzero_engine.py audit --settlements runtime/settlement_input.json --commit
-          python3 agent0_market_scout.py --mode final
+          python3 agent0_market_scout.py --mode early
 
-      - name: Commit & push updated ledger, snapshots, and changelog
+      - name: Commit & push updated snapshots
         if: steps.tz_guard.outputs.run == 'true'
         run: |
           git config user.name "vigzero-syndicate[bot]"
           git config user.email "vigzero-syndicate[bot]@users.noreply.github.com"
-          git add betting_ledger.json odds_snapshots.json rules_changelog.json
+          git add odds_snapshots.json betting_ledger.json rules_changelog.json
           if ! git diff --cached --quiet; then
-            git commit -m "syndicate(final): $(TZ=Europe/Sofia date +%Y-%m-%d) 17:30 EET audit & steam snapshot"
+            git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:00 EET odds snapshot"
             git push origin main
           else
             echo "No ledger or snapshot changes to commit."

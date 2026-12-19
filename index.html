@@ -1001,7 +1001,7 @@
       </div>
       <div class="meta-strip">
         <span class="meta-label">Schedule (Europe/Sofia):</span>
-        <span class="mono" style="font-size:11.5px;color:#d1d5db;">12:30 Early Scan &bull; 17:30 Audit &amp; Final Steam</span>
+        <span class="mono" style="font-size:11.5px;color:#d1d5db;">12:00 Early Scan &bull; 18:00 Audit &amp; Final Steam</span>
       </div>
     </nav>
 
@@ -1190,8 +1190,8 @@
           <div class="form-group">
             <label>Bookmaker &amp; Status</label>
             <select id="addStatus">
-              <option value="PENDING">PENDING (17:30 Confirmed)</option>
-              <option value="PROVISIONAL">PROVISIONAL (12:30 Early)</option>
+              <option value="PENDING">PENDING (18:00 Confirmed)</option>
+              <option value="PROVISIONAL">PROVISIONAL (12:00 Early)</option>
             </select>
           </div>
           <div class="form-group form-full">
@@ -1348,16 +1348,18 @@
       }
 
       function steamBadge(lm) {
-        if (!lm || lm.implied_prob_shift_pct === null || lm.implied_prob_shift_pct === undefined) {
-          return '<span class="steam-tag steam-flat">&bull; 12:30 base</span>';
+        if (!lm || lm.implied_prob_shift_pct === null || lm.implied_prob_shift_pct === undefined || lm.direction === 'BASELINE_1200' || lm.direction === 'BASELINE_1230') {
+          return '<span class="steam-tag steam-flat">&bull; 12:00 base</span>';
         }
         const shift = Number(lm.implied_prob_shift_pct);
         const dir = lm.direction || '';
+        const earlyOdds = lm.early_odds_1200 ?? lm.early_odds_1230 ?? '--';
+        const finalOdds = lm.final_odds_1800 ?? lm.final_odds_1730 ?? '--';
         if (dir.includes('STEAM_FOR') || shift >= 1.2) {
-          return `<span class="steam-tag steam-for" title="Sharp steam in our favor (${lm.early_odds_1230} → ${lm.final_odds_1730})">&uarr; +${Math.abs(shift).toFixed(1)}%</span>`;
+          return `<span class="steam-tag steam-for" title="Sharp steam in our favor (${earlyOdds} → ${finalOdds})">&uarr; +${Math.abs(shift).toFixed(1)}%</span>`;
         }
         if (dir.includes('STEAM_AGAINST') || shift <= -1.2) {
-          return `<span class="steam-tag steam-against" title="Steam against (${lm.early_odds_1230} → ${lm.final_odds_1730})">&darr; ${shift.toFixed(1)}%</span>`;
+          return `<span class="steam-tag steam-against" title="Steam against (${earlyOdds} → ${finalOdds})">&darr; ${shift.toFixed(1)}%</span>`;
         }
         return `<span class="steam-tag steam-flat" title="Stable line (${shift >= 0 ? '+' : ''}${shift.toFixed(1)}%)">&rarr; ${shift >= 0 ? '+' : ''}${shift.toFixed(1)}%</span>`;
       }
@@ -1546,8 +1548,8 @@
             ? 'No settled singles matching current filters'
             : 'No active provisional or pending singles on today\'s slate';
           const desc = isHistory
-            ? 'Completed singles are automatically graded at 17:30 EET by Agent 4 with closing Pinnacle No-Vig CLV% and Brier calibration.'
-            : 'Agent 0 scans 100% of daily senior fixtures at 12:30 EET (Early Snapshot) and 17:30 EET (Final Lineup & Steam). Only verified +EV singles (>= 1.80) passing Agent 3 risk guardrails appear here.';
+            ? 'Completed singles are automatically graded at 18:00 EET by Agent 4 with closing Pinnacle No-Vig CLV% and Brier calibration.'
+            : 'Agent 0 scans 100% of daily senior fixtures at 12:00 EET (Early Snapshot) and 18:00 EET (Final Lineup & Steam). Only verified +EV singles (>= 1.80) passing Agent 3 risk guardrails appear here.';
           return `<tr><td colspan="6"><div class="empty-state"><div class="empty-title">${title}</div><div class="empty-desc">${desc}</div></div></td></tr>`;
         }
 
@@ -2054,7 +2056,7 @@
           pinnacle_novig_odds: +(1 / pinProb).toFixed(4),
           fair_prob: fairProb,
           ev_pct: evPct,
-          line_movement: { early_odds_1230: odds, final_odds_1730: odds, delta_odds: 0, implied_prob_shift_pct: 0, direction: 'STABLE' },
+          line_movement: { early_odds_1200: odds, final_odds_1800: odds, delta_odds: 0, implied_prob_shift_pct: 0, direction: 'STABLE' },
           kelly_full_pct: +(fStar * 100).toFixed(3),
           kelly_multiplier_used: mult,
           stake_pct: stakePct,

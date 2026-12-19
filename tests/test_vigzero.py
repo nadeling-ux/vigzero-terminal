@@ -94,10 +94,28 @@ class TestAgent0MarketScout(unittest.TestCase):
     def test_line_movement_classification(self) -> None:
         lm_for = a0.classify_line_movement(2.15, 2.00, 0.465, 0.500)
         self.assertEqual(lm_for["direction"], "HEAVY_STEAM_FOR")
+        self.assertAlmostEqual(lm_for["early_odds_1200"], 2.15)
+        self.assertAlmostEqual(lm_for["final_odds_1800"], 2.00)
         lm_against = a0.classify_line_movement(2.00, 2.18, 0.500, 0.458)
         self.assertEqual(lm_against["direction"], "HEAVY_STEAM_AGAINST")
         lm_stable = a0.classify_line_movement(2.05, 2.06, 0.488, 0.485)
         self.assertEqual(lm_stable["direction"], "STABLE")
+
+        # Verify settlement snapshot fallback supports both 12:00/18:00 and legacy 12:30/17:30 slots
+        snaps = {
+            "snapshots": {
+                "2026-12-19": {
+                    "mt_legacy": {"final_1730": {"selections": {"1X2|Home": {"novig_odds": 2.04, "novig_prob": 0.4902}}}},
+                    "mt_new": {"final_1800": {"selections": {"1X2|Home": {"novig_odds": 1.98, "novig_prob": 0.5051}}}},
+                }
+            }
+        }
+        o_leg, p_leg = a0._lookup_snapshot_novig({"fixture_id": "mt_legacy", "date_eet": "2026-12-19", "market_key": "1X2|Home"}, snaps)
+        self.assertAlmostEqual(o_leg, 2.04)
+        self.assertAlmostEqual(p_leg, 0.4902)
+        o_new, p_new = a0._lookup_snapshot_novig({"fixture_id": "mt_new", "date_eet": "2026-12-19", "market_key": "1X2|Home"}, snaps)
+        self.assertAlmostEqual(o_new, 1.98)
+        self.assertAlmostEqual(p_new, 0.5051)
 
     def test_thestatsapi_odds_and_closing_novig_parsing(self) -> None:
         sample_odds = {

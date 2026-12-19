@@ -18,8 +18,8 @@ Capabilities:
   - Computes Power No-Vig implied probabilities and filters selections to >= 1.80.
   - Enriches qualifying fixtures with team season xG & recent match xG whenever
     xg_available is true (for Agent 2 pricing).
-  - Saves 12:30 EET baseline snapshots in odds_snapshots.json and calculates exact
-    12:30 -> 17:30 Pinnacle line movement (steam / drift).
+  - Saves 12:00 EET baseline snapshots in odds_snapshots.json and calculates exact
+    12:00 -> 18:00 Pinnacle line movement (steam / drift).
   - Fetches 90-minute regulation final scores, closing Pinnacle No-Vig odds, and
     post-match xG (when xg_available is true) for Agent 4 grading & CLV audit.
 
@@ -318,11 +318,11 @@ def classify_line_movement(
     early_prob: Optional[float],
     final_prob: Optional[float],
 ) -> Dict[str, Any]:
-    """Compute exact steam/drift metrics between 12:30 EET (or opening) and 17:30 EET snapshots."""
+    """Compute exact steam/drift metrics between 12:00 EET (or opening) and 18:00 EET snapshots."""
     if not early_odds or not final_odds:
         return {
-            "early_odds_1230": early_odds,
-            "final_odds_1730": final_odds,
+            "early_odds_1200": early_odds,
+            "final_odds_1800": final_odds,
             "delta_odds": None,
             "implied_prob_shift_pct": None,
             "direction": "NO_EARLY_SNAPSHOT",
@@ -346,8 +346,8 @@ def classify_line_movement(
         direction = "STABLE"
 
     return {
-        "early_odds_1230": round(early_odds, 4),
-        "final_odds_1730": round(final_odds, 4),
+        "early_odds_1200": round(early_odds, 4),
+        "final_odds_1800": round(final_odds, 4),
         "delta_odds": delta_odds,
         "implied_prob_shift_pct": shift_pct,
         "direction": direction,
@@ -905,13 +905,13 @@ def run_slate_scan(
     max_fixtures: int = 0,
 ) -> Dict[str, Any]:
     """
-    Execute either the 12:30 EET ('early') or 17:30 EET ('final') market scan via TheStatsAPI:
+    Execute either the 12:00 EET ('early') or 18:00 EET ('final') market scan via TheStatsAPI:
       1. Uses 7-day cached competition catalog for league metadata & xg_available coverage.
       2. Pulls 100% of scheduled matches across the rolling 24-hour window:
          [date_str 12:00:00 Europe/Sofia, next_day 12:00:00 Europe/Sofia) with ZERO midnight gaps.
       3. Drops youth (U17–U23), reserves, amateur, women's, friendly, and blacklisted matches.
       4. Pulls Pinnacle odds (sharp fallback) for ALL eligible matches (uncapped when max_fixtures == 0).
-      5. Computes Power No-Vig probabilities, snapshots 12:30 baselines, computes 17:30 steam/drift.
+      5. Computes Power No-Vig probabilities, snapshots 12:00 baselines, computes 18:00 steam/drift.
       6. Enriches qualifying fixtures with team season xG (cached 24h on disk) where xg_available is true.
     """
     client = TheStatsApiClient()
@@ -1048,7 +1048,7 @@ def run_slate_scan(
         )
     )
 
-    # Persistent 24-hour team season xG disk cache (reused across 12:30 & 17:30 passes)
+    # Persistent 24-hour team season xG disk cache (reused across 12:00 & 18:00 passes)
     team_cache_path = RUNTIME_DIR / "team_stats_cache.json"
     team_cache_doc = load_json(team_cache_path, {"entries": {}})
     team_cache_entries: Dict[str, Any] = team_cache_doc.get("entries") or {}
@@ -1125,7 +1125,7 @@ def run_slate_scan(
         }
 
         if mode == "early":
-            snap_entry["early_1230"] = {
+            snap_entry["early_1200"] = {
                 "captured_eet": now_iso,
                 "bookmaker": parsed["bookmaker"],
                 "is_pinnacle": is_pinnacle,
@@ -1133,7 +1133,7 @@ def run_slate_scan(
                 "selections": selection_index,
             }
         else:
-            snap_entry["final_1730"] = {
+            snap_entry["final_1800"] = {
                 "captured_eet": now_iso,
                 "bookmaker": parsed["bookmaker"],
                 "is_pinnacle": is_pinnacle,
@@ -1141,7 +1141,7 @@ def run_slate_scan(
                 "selections": selection_index,
             }
 
-        early_sels = (snap_entry.get("early_1230") or {}).get("selections", {})
+        early_sels = (snap_entry.get("early_1200") or snap_entry.get("early_1230") or {}).get("selections", {})
         enriched_selections: List[Dict[str, Any]] = []
         for sel in parsed["qualifying_selections"]:
             mk = sel["market_key"]
@@ -1157,11 +1157,11 @@ def run_slate_scan(
                     lm["baseline_source"] = "pinnacle_opening"
                 else:
                     lm = {
-                        "early_odds_1230": sel["odds"],
-                        "final_odds_1730": None,
+                        "early_odds_1200": sel["odds"],
+                        "final_odds_1800": None,
                         "delta_odds": 0.0,
                         "implied_prob_shift_pct": 0.0,
-                        "direction": "BASELINE_1230",
+                        "direction": "BASELINE_1200",
                     }
             sel_out = dict(sel)
             sel_out["line_movement"] = lm
@@ -1323,7 +1323,7 @@ def _lookup_snapshot_novig(bet: Dict[str, Any], snapshots_doc: Dict[str, Any]) -
                 day_entry = d_map[mid]
                 break
     if day_entry:
-        for slot in ("closing", "final_1730", "early_1230"):
+        for slot in ("closing", "final_1800", "final_1730", "early_1200", "early_1230"):
             slot_data = day_entry.get(slot) or {}
             sels = slot_data.get("selections") or {}
             if market_key and market_key in sels:
@@ -1424,7 +1424,7 @@ def main() -> int:
         "--mode",
         choices=["early", "final", "settle", "healthcheck"],
         required=True,
-        help="Execution mode: early (12:30 EET), final (17:30 EET), settle (90m scores & closing Pinnacle odds), healthcheck",
+        help="Execution mode: early (12:00 EET), final (18:00 EET), settle (90m scores & closing Pinnacle odds), healthcheck",
     )
     parser.add_argument(
         "--date",

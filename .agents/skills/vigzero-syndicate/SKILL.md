@@ -1,6 +1,6 @@
 ---
 name: vigzero-syndicate
-description: Executes the isolated 5-agent VIGZERO sharp soccer betting syndicate (12:30 Early Slate Scan & 17:30 Quant Audit + Final Steam Scan), enforces deterministic Kelly/CLV guardrails, and pushes updated JSON ledgers to main.
+description: Executes the isolated 5-agent VIGZERO sharp soccer betting syndicate (12:00 Early Slate Scan & 18:00 Quant Audit + Final Steam Scan), enforces deterministic Kelly/CLV guardrails, and pushes updated JSON ledgers to main.
 ---
 # VIGZERO // 5-Agent Sharp Soccer Syndicate Workflow
 
@@ -16,7 +16,7 @@ Never commit `.env`, API keys, or files under `runtime/`. Only commit `betting_l
 - **Staking**: Quarter Kelly (`0.25x`, or `0.125x` if Drawdown Circuit Breaker is active at `>= 15%` below `peak_bankroll` until 50% recovered). Cap single bet at `3.5%`, skip `< 0.5%`, scale proportionally if daily open risk exceeds `15.0%`.
 - **Exclusions**: Drop all youth (U17–U23), reserves, amateur, women's, and friendly matches.
 
-## 12:30 Daily Procedure (`early` pass)
+## 12:00 Daily Procedure (`early` pass)
 1. Run **Agent 0**:
    ```bash
    python3 agent0_market_scout.py --mode early
@@ -41,10 +41,10 @@ Never commit `.env`, API keys, or files under `runtime/`. Only commit `betting_l
 6. Commit & push updated JSON files:
    ```bash
    git add betting_ledger.json odds_snapshots.json rules_changelog.json
-   git diff --cached --quiet || (git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:30 EET scan" && git push origin main)
+   git diff --cached --quiet || (git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:00 EET scan" && git push origin main)
    ```
 
-## 17:30 Daily Procedure (`final` pass)
+## 18:00 Daily Procedure (`final` pass)
 1. Run **Agent 0 (Settlement)** & **Agent 4 (Quant Auditor)**:
    ```bash
    python3 agent0_market_scout.py --mode settle
@@ -57,8 +57,8 @@ Never commit `.env`, API keys, or files under `runtime/`. Only commit `betting_l
    ```
 3. Run isolated **Agent 1 → Agent 2 (Clean Context) → Agent 3 (Blank Context)** on `runtime/slate_final.json`:
    - Agent 1 refreshes late lineup confirmations / injury scratches / weather shifts.
-   - Agent 2 re-prices with updated Pinnacle No-Vig odds & 12:30→17:30 line movement.
-   - Agent 3 enforces Contrarian Sentiment check AND Pinnacle Reverse-Steam check (if sharp money steamed heavily against our side `<= -2.5%` implied prob shift between 12:30 and 17:30 without public news, veto or halve stake).
+   - Agent 2 re-prices with updated Pinnacle No-Vig odds & 12:00→18:00 line movement.
+   - Agent 3 enforces Contrarian Sentiment check AND Pinnacle Reverse-Steam check (if sharp money steamed heavily against our side `<= -2.5%` implied prob shift between 12:00 and 18:00 without public news, veto or halve stake).
    - Remove any `PROVISIONAL` bets from today that failed final lineup/steam confirmation before committing confirmed `PENDING` bets.
 4. Run deterministic sizing & commit:
    ```bash
@@ -67,5 +67,5 @@ Never commit `.env`, API keys, or files under `runtime/`. Only commit `betting_l
 5. Commit & push updated JSON files:
    ```bash
    git add betting_ledger.json odds_snapshots.json rules_changelog.json
-   git diff --cached --quiet || (git commit -m "syndicate(final): $(TZ=Europe/Sofia date +%Y-%m-%d) 17:30 EET audit & slate" && git push origin main)
+   git diff --cached --quiet || (git commit -m "syndicate(final): $(TZ=Europe/Sofia date +%Y-%m-%d) 18:00 EET audit & slate" && git push origin main)
    ```

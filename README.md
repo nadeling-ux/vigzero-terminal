@@ -14,15 +14,15 @@ Institutional 5-agent sharp soccer betting syndicate, No-Vig CLV auditor, and li
 | File | Purpose |
 |---|---|
 | `index.html` | Single-file institutional dark terminal (Chart.js CDN, 5 KPI cards, 3 tabs, 6-column ledger table, hidden 4-card expandable agent notes drawer, CSV export, cache-busted JSON loading) |
-| `agent0_market_scout.py` | **Agent 0**: TheStatsAPI client (`Authorization: Bearer $THESTATSAPI_API_KEY`), exclusion filters, Pinnacle priority + sharp fallback, Power No-Vig de-vigging, team/match xG enrichment (`xg_available`), 12:30/17:30 line-movement steam/drift, 90-minute settlement & closing Pinnacle odds fetcher |
+| `agent0_market_scout.py` | **Agent 0**: TheStatsAPI client (`Authorization: Bearer $THESTATSAPI_KEY`), exclusion filters, Pinnacle priority + sharp fallback, Power No-Vig de-vigging, team/match xG enrichment (`xg_available`), 12:00/18:00 line-movement steam/drift, 90-minute settlement & closing Pinnacle odds fetcher |
 | `vigzero_engine.py` | Deterministic quant engine for **Agent 3** (Kelly sizing, caps, correlation firewall, steam/contrarian checks, drawdown breaker) and **Agent 4** (W/L/V & quarter-line AH/OU grading, No-Vig CLV%, Brier Score, >=20-bet anti-overfitting self-improvement) |
 | `betting_ledger.json` | Live bankroll, active pending slate, settled archive, and equity history (initialized at `100.00 u`) |
-| `odds_snapshots.json` | 12:30 EET baseline odds & 17:30 EET comparison snapshots |
+| `odds_snapshots.json` | 12:00 EET baseline odds & 18:00 EET comparison snapshots |
 | `rules_changelog.json` | Active model parameters (`vigzero_v1.0`) and Agent 4 versioned self-improvement changelog |
 | `agents/SYNDICATE_RUNBOOK.md` | Full 5-agent cognitive isolation specification |
 | `.agents/skills/vigzero-syndicate/SKILL.md` | Reusable Antigravity repo skill for unattended cloud runs |
-| `automations/` | Ready-to-schedule `12:30` and `17:30` (`Europe/Sofia`) Antigravity automation prompts |
-| `.github/workflows/` | Scheduled GitHub Actions workflows (`12:30` & `17:30` `Europe/Sofia` with DST guards) |
+| `automations/` | Ready-to-schedule `12:00` and `18:00` (`Europe/Sofia`) Antigravity automation prompts |
+| `.github/workflows/` | Scheduled GitHub Actions workflows (`12:00` & `18:00` `Europe/Sofia` with DST guards) |
 | `tests/test_vigzero.py` | Unit and integration verification suite |
 
 ## Quick Test

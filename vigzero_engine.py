@@ -283,7 +283,7 @@ def evaluate_and_size_slate(
         if risk_input.get("contrarian_veto") is True:
             reasons.append("CONTRARIAN_PUBLIC_HYPE_VETO")
 
-        # Pinnacle reverse-steam check (12:30 -> 17:30)
+        # Pinnacle reverse-steam check (12:00 -> 18:00)
         lm = prop.get("line_movement") or {}
         shift_pct = lm.get("implied_prob_shift_pct")
         steam_modifier = 1.0
