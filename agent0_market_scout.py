@@ -364,7 +364,14 @@ class TheStatsApiClient:
     """
 
     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None) -> None:
-        self.api_key = (api_key or os.environ.get("THESTATSAPI_API_KEY", "")).strip()
+        raw_key = (
+            api_key
+            or os.environ.get("THESTATSAPI_KEY", "")
+            or os.environ.get("THESTATSAPI_API_KEY", "")
+        ).strip().strip('"').strip("'")
+        if raw_key.lower().startswith("bearer "):
+            raw_key = raw_key[7:].strip()
+        self.api_key = raw_key
         self.base_url = (base_url or os.environ.get("THESTATSAPI_BASE_URL", DEFAULT_API_BASE)).rstrip("/")
         self.session = requests.Session()
         if self.api_key:
@@ -903,9 +910,28 @@ def run_slate_scan(
     )
     day_snaps = snapshots_doc.setdefault("snapshots", {}).setdefault(date_str, {})
 
-    comp_map = client.list_competitions()
+    comp_cache_path = REPO_ROOT / "competitions_cache.json"
+    comp_cache = load_json(comp_cache_path, {})
+    comp_map: Dict[str, Dict[str, Any]] = {}
+    cached_at = comp_cache.get("cached_at_eet")
+    if cached_at and comp_cache.get("competitions"):
+        try:
+            age_days = (now_sofia() - datetime.fromisoformat(cached_at)).total_seconds() / 86400.0
+            if age_days < 7.0:
+                comp_map = comp_cache["competitions"]
+        except ValueError:
+            pass
+    if not comp_map:
+        comp_map = client.list_competitions()
+        save_json(comp_cache_path, {"cached_at_eet": iso_sofia(), "competitions": comp_map})
+
     utc_off = sofia_utc_offset(date_str)
     matches_raw = client.get_daily_matches(date_str, utc_offset=utc_off, status="scheduled")
+
+    # Auto-conserve quota on bounded monthly plans (< 1000 req/month)
+    monthly_lim = client.rate_limit_info.get("monthly_limit")
+    if monthly_lim is not None and 0 < monthly_lim < 1000:
+        include_recent_match_xg = False
 
     now_dt = now_sofia()
     now_iso = iso_sofia(now_dt)

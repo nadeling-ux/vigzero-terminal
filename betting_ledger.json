@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-19T03:38:00+02:00",
+  "last_sync_eet": "2026-12-19T14:22:48+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 100.0,
@@ -40,5 +40,85 @@
       "label": "Genesis"
     }
   ],
-  "bets": []
+  "bets": [
+    {
+      "id": "VZ-20261219-mt_155869848",
+      "fixture_id": "mt_155869848",
+      "kickoff_eet": "2026-12-19T14:30:00+02:00",
+      "date_eet": "2026-12-19",
+      "home_team": "Millwall",
+      "away_team": "Charlton Athletic",
+      "league": "Championship",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "market_key": "OU::Under::2.5",
+      "market_type": "Over/Under",
+      "side": "Under",
+      "line": 2.5,
+      "selection": "Under 2.5 Goals",
+      "odds": 1.99,
+      "pinnacle_novig_prob": 0.486795,
+      "pinnacle_novig_odds": 2.0543,
+      "fair_prob": 0.52,
+      "ev_pct": 3.48,
+      "line_movement": {
+        "early_odds_1230": 2.03,
+        "final_odds_1730": 1.99,
+        "delta_odds": -0.04,
+        "implied_prob_shift_pct": 0.99,
+        "direction": "STABLE",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 3.515,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.879,
+      "stake_units": 0.88,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-19T14:22:47+02:00",
+      "updated_eet": "2026-12-19T14:22:47+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Charlton depleted by 6 injuries: Collins Sichenje, Harvey Knibbs, Nathaniel Chalobah, Rob Apter, Sonny Carey, Will Mannion out. Millwall missing Josh Coburn, Massimo Luongo, Daniel Kelly, Filip Marschall; Arconte & Dykes start.",
+          "tactics": "Physical South London derby at The Den; Millwall strong direct physicality and set pieces (1.71 xGF) against a blunt, injury-hit Charlton attack (1.02 xGF) overly reliant on Karlan Grant.",
+          "motivation": "South London derby intensity; Millwall riding a 3-game unbeaten clean-sheet run defending home fortress.",
+          "weather": "London: 8-9C, patchy rain (72%), gusty winds up to 59 km/h — favors Millwall's direct set-piece style over technical passing.",
+          "sentiment": "Moderate public lean toward Millwall home win (~49% consensus) given Charlton's poor away scoring."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 52.0,
+          "pinnacle_novig_prob_pct": 48.68,
+          "ev_pct": 3.48,
+          "thesis": "Calibrated season xG projects just 2.36 total goals (Millwall 1.71 xGF/1.41 xGA vs Charlton's blunt 1.02 xGF/1.39 xGA), as Millwall's 35 actual GA vs 29.5 xGA inflated the opener despite 3 consecutive clean sheets. With Charlton missing 6 players, Millwall without striker Josh Coburn, and 59 km/h wind gusts plus rain at The Den, Under 2.5 @ 1.99 aligns with sharp Pinnacle steam against Over (-3.48%) and carries +3.48% EV."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "contrarian_check": "PASS — Public lean is on Millwall 1X2 (~49% consensus), not Under 2.5; no public hype or narrative chasing on the total.",
+          "steam_check": "PASS — Pinnacle line is STABLE with mild movement in our favor (2.03 -> 1.99, +0.99% implied prob shift); no adverse sharp steam.",
+          "kelly_math": "f*=3.52% × 0.25x = 0.88% (0.88 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    }
+  ]
 }
