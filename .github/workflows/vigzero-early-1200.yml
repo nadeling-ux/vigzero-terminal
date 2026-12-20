@@ -70,10 +70,18 @@ jobs:
           git add betting_ledger.json odds_snapshots.json rules_changelog.json
           if ! git diff --cached --quiet; then
             git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:00 EET background scan"
+            PUSHED=false
             for i in 1 2 3; do
-              git pull --rebase origin main && git push origin main && break
+              if git pull --rebase origin main && git push origin main; then
+                PUSHED=true
+                break
+              fi
               sleep 5
             done
+            if [ "$PUSHED" != "true" ]; then
+              echo "::error::Failed to push early ledger update after 3 retries."
+              exit 1
+            fi
           else
             echo "No ledger or snapshot changes to commit."
           fi

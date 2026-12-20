@@ -277,6 +277,110 @@ class TestAgent0MarketScout(unittest.TestCase):
         self.assertEqual(res["shortlisted"], 1)
         self.assertEqual(res["items"][0]["fixture"]["fixture_id"], "mt_late_au")
 
+    def test_prescreen_blocks_uncalibrated_longshots_and_prioritizes_sharp_edges(self) -> None:
+        import vigzero_cloud_runner as cr
+
+        slate = {
+            "fixtures": [
+                # Extreme Poisson longshot (22.00) with ZERO steam -> MUST NOT crowd out or even qualify
+                {
+                    "fixture_id": "mt_fake_longshot",
+                    "kickoff_eet": "2026-12-21T14:00:00+02:00",
+                    "home_team": "Giant FC",
+                    "away_team": "Minnow FC",
+                    "league": "Eredivisie",
+                    "is_pinnacle": True,
+                    "min_ev_required_pct": 2.0,
+                    "xg_context": {
+                        "home_season": {"xg_matches": 14, "xg_for_per_match": 2.1, "xg_against_per_match": 1.1},
+                        "away_season": {"xg_matches": 14, "xg_for_per_match": 1.0, "xg_against_per_match": 1.6},
+                    },
+                    "qualifying_selections": [
+                        {
+                            "market_key": "1X2|Away",
+                            "market_type": "1X2",
+                            "side": "Away",
+                            "line": None,
+                            "selection": "Minnow FC (1X2)",
+                            "odds": 22.00,
+                            "novig_prob": 0.045,
+                            "novig_odds": 22.22,
+                            "line_movement": {"implied_prob_shift_pct": 0.0},
+                        }
+                    ],
+                },
+                # Small-sample (<10 matches) moderate underdog (3.90)
+                {
+                    "fixture_id": "mt_small_sample",
+                    "kickoff_eet": "2026-12-21T15:00:00+02:00",
+                    "home_team": "Early Season A",
+                    "away_team": "Early Season B",
+                    "league": "A-League Men",
+                    "is_pinnacle": True,
+                    "min_ev_required_pct": 2.0,
+                    "xg_context": {
+                        "home_season": {"xg_matches": 6, "xg_for_per_match": 1.2, "xg_against_per_match": 1.6},
+                        "away_season": {"xg_matches": 6, "xg_for_per_match": 1.5, "xg_against_per_match": 1.2},
+                    },
+                    "qualifying_selections": [
+                        {
+                            "market_key": "1X2|Away",
+                            "market_type": "1X2",
+                            "side": "Away",
+                            "line": None,
+                            "selection": "Early Season B (1X2)",
+                            "odds": 3.90,
+                            "novig_prob": 0.255,
+                            "novig_odds": 3.92,
+                            "line_movement": {"implied_prob_shift_pct": 0.2},
+                        }
+                    ],
+                },
+                # Genuine mature-sample (>=10 matches) sharp core value pick @ 2.05
+                {
+                    "fixture_id": "mt_sharp_core",
+                    "kickoff_eet": "2026-12-21T18:00:00+02:00",
+                    "home_team": "Sharp Home",
+                    "away_team": "Sharp Away",
+                    "league": "La Liga",
+                    "is_pinnacle": True,
+                    "min_ev_required_pct": 2.0,
+                    "xg_context": {
+                        "home_season": {"xg_matches": 16, "xg_for_per_match": 1.85, "xg_against_per_match": 0.95},
+                        "away_season": {"xg_matches": 16, "xg_for_per_match": 1.00, "xg_against_per_match": 1.55},
+                    },
+                    "qualifying_selections": [
+                        {
+                            "market_key": "AH|Home|-0.5",
+                            "market_type": "Asian Handicap",
+                            "side": "Home",
+                            "line": -0.5,
+                            "selection": "Sharp Home -0.5 AH",
+                            "odds": 2.05,
+                            "novig_prob": 0.495,
+                            "novig_odds": 2.02,
+                            "line_movement": {"implied_prob_shift_pct": 0.8},
+                        }
+                    ],
+                },
+            ]
+        }
+
+        res = cr.prescreen_slate(slate, make_clean_ledger(), max_shortlist=24)
+        ids = [it["fixture"]["fixture_id"] for it in res["items"]]
+        self.assertNotIn("mt_fake_longshot", ids)
+        self.assertGreaterEqual(len(ids), 1)
+        self.assertEqual(ids[0], "mt_sharp_core")
+
+        # Verify _prioritize_selections_for_agent2 always keeps best_market_key at index 0 even past 18 items
+        many_sels = [
+            {"market_key": f"1X2|Long{i}", "odds": 6.50 + i * 0.2}
+            for i in range(22)
+        ] + [{"market_key": "OU|Under|2.5", "odds": 2.02}]
+        ordered = cr._prioritize_selections_for_agent2(many_sels, best_market_key="OU|Under|2.5", limit=18)
+        self.assertEqual(len(ordered), 18)
+        self.assertEqual(ordered[0]["market_key"], "OU|Under|2.5")
+
 
 class TestQuantRiskAndAuditEngine(unittest.TestCase):
     def test_guardrails_singles_odds_ev_correlation_and_kelly(self) -> None:

@@ -163,17 +163,28 @@ def estimate_fixture_lambdas(fixture: Dict[str, Any]) -> Optional[Tuple[float, f
     return round(lam_h, 3), round(lam_a, 3)
 
 
+def _fixture_xg_sample(fixture: Dict[str, Any]) -> Tuple[int, int, int]:
+    """Return (home_xg_matches, away_xg_matches, min_xg_matches) from Agent 0 xG context."""
+    xg = fixture.get("xg_context") or {}
+    hs = xg.get("home_season") or {}
+    as_ = xg.get("away_season") or {}
+    hm = int(hs.get("xg_matches") or hs.get("matches_played") or 0)
+    am = int(as_.get("xg_matches") or as_.get("matches_played") or 0)
+    return hm, am, min(hm, am)
+
+
 def prescreen_slate(
     slate: Dict[str, Any],
     ledger: Dict[str, Any],
-    max_shortlist: int = 16,
+    max_shortlist: int = 24,
 ) -> Dict[str, Any]:
     """
     Deterministically evaluate 100% of qualifying_fixtures across the entire
     [12:00 today, 12:30 tomorrow) window so zero regions or kickoffs are truncated.
 
-    Returns shortlisted fixtures sorted by best blended xG/steam value signal, always
-    including any fixture with an active PROVISIONAL bet in the ledger.
+    Applies strict anti-longshot and small-sample (<10 matches) calibration safeguards
+    so extreme Poisson tail artifacts (>4.50 odds) cannot crowd out genuine 1.80-3.50
+    sharp edges on busy 150-200 fixture weekend slates.
     """
     provisional_ids = {
         str(b.get("fixture_id"))
@@ -192,8 +203,12 @@ def prescreen_slate(
         if fid in active_ids:
             continue
         is_prov = fid in provisional_ids
+        hm, am, min_xg_m = _fixture_xg_sample(fx)
         lambdas = estimate_fixture_lambdas(fx)
         grid = _dixon_coles_grid(lambdas[0], lambdas[1]) if lambdas else None
+
+        # Small-sample (<10 matches) fixtures rely more heavily on Pinnacle No-Vig
+        poisson_w = 0.25 if min_xg_m >= 10 else 0.12
 
         best_signal: Optional[Dict[str, Any]] = None
         min_ev = float(fx.get("min_ev_required_pct") or 2.0)
@@ -213,13 +228,24 @@ def prescreen_slate(
             if grid is not None:
                 model_prob = _model_prob_from_grid(grid, sel["market_type"], sel["side"], sel.get("line"))
                 if model_prob is not None:
-                    # Conservative 75% Pinnacle No-Vig + 25% Dixon-Coles xG anchor
-                    blended_prob = 0.75 * pin_prob + 0.25 * model_prob
+                    blended_prob = (1.0 - poisson_w) * pin_prob + poisson_w * model_prob
                     blended_ev = round(((odds * blended_prob) - 1.0) * 100.0, 2)
 
-            score = (blended_ev if blended_ev is not None else -99.0)
-            if abs(shift_pct) >= 1.2:
-                score = max(score, abs(shift_pct) * 1.1)
+            # Prevent raw Poisson tail miscalibration on extreme longshots (>4.50) from dominating shortlist
+            raw_ev = blended_ev if blended_ev is not None else -99.0
+            if odds > 4.50:
+                # Extreme longshots only qualify on sharp supportive steam (>= +1.2%), never Poisson alone
+                if shift_pct >= 1.2:
+                    score = min(max(raw_ev, shift_pct * 1.1), 3.0)
+                else:
+                    score = -99.0
+            elif odds > 3.50:
+                # Moderate underdogs (>3.50..4.50) damped unless supported by sharp steam
+                score = min(raw_ev, 5.0) if shift_pct < 1.2 else min(max(raw_ev, shift_pct * 1.1), 8.0)
+            else:
+                score = raw_ev
+                if abs(shift_pct) >= 1.2:
+                    score = max(score, abs(shift_pct) * 1.1)
 
             cand_sig = {
                 "market_key": sel["market_key"],
@@ -243,18 +269,37 @@ def prescreen_slate(
         if not best_signal:
             continue
 
-        passes_ev = (best_signal["blended_ev_pct"] is not None and best_signal["blended_ev_pct"] >= min_ev - 0.5)
-        passes_steam = abs(best_signal["implied_prob_shift_pct"]) >= 1.2
+        is_extreme_longshot = best_signal["odds"] > 4.50
+        passes_ev = (
+            not is_extreme_longshot
+            and best_signal["blended_ev_pct"] is not None
+            and best_signal["blended_ev_pct"] >= min_ev - 0.5
+        )
+        passes_steam = (
+            best_signal["implied_prob_shift_pct"] >= 1.2
+            if is_extreme_longshot
+            else abs(best_signal["implied_prob_shift_pct"]) >= 1.2
+        )
         if is_prov or passes_ev or passes_steam:
+            # Tier 0: Core sharp odds (1.80-3.50) + mature xG (>=10 matches); Tier 1: moderate/small-sample; Tier 2: >4.50
+            if 1.80 <= best_signal["odds"] <= 3.50 and min_xg_m >= 10:
+                quality_tier = 0
+            elif best_signal["odds"] <= 4.50:
+                quality_tier = 1
+            else:
+                quality_tier = 2
+
             scored.append(
                 {
                     "fixture": fx,
                     "is_provisional": is_prov,
+                    "xg_sample": {"home": hm, "away": am, "min_matches": min_xg_m},
                     "lambdas": {"home": lambdas[0], "away": lambdas[1]} if lambdas else None,
                     "best_signal": best_signal,
                     "sort_key": (
                         0 if is_prov else 1,
                         0 if fx.get("is_pinnacle") else 1,
+                        quality_tier,
                         -best_signal["screen_score"],
                         fx.get("kickoff_eet", ""),
                     ),
@@ -565,6 +610,26 @@ def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode
     return briefs_map
 
 
+def _prioritize_selections_for_agent2(
+    selections: List[Dict[str, Any]],
+    best_market_key: Optional[str] = None,
+    limit: int = 18,
+) -> List[Dict[str, Any]]:
+    """Order qualifying selections so best_screen_signal and core sharp 1.80-3.50 odds are never truncated."""
+    def _sel_sort_key(sel: Dict[str, Any]) -> Tuple[int, int, float, str]:
+        odds = float(sel.get("odds") or 99.0)
+        is_best = 0 if (best_market_key and sel.get("market_key") == best_market_key) else 1
+        if 1.80 <= odds <= 3.50:
+            odds_tier = 0
+        elif odds <= 4.50:
+            odds_tier = 1
+        else:
+            odds_tier = 2
+        return (is_best, odds_tier, abs(odds - 2.05), str(sel.get("market_key") or ""))
+
+    return sorted(selections, key=_sel_sort_key)[:limit]
+
+
 def run_agent2_pricing(
     api_key: str,
     shortlist_items: List[Dict[str, Any]],
@@ -577,6 +642,8 @@ def run_agent2_pricing(
     for it in shortlist_items:
         fx = it["fixture"]
         fid = fx["fixture_id"]
+        best_mk = (it.get("best_signal") or {}).get("market_key")
+        hm, am, min_xg_m = _fixture_xg_sample(fx)
         pricing_pack.append(
             {
                 "fixture_id": fid,
@@ -591,10 +658,13 @@ def run_agent2_pricing(
                 "liquidity_tier": fx["liquidity_tier"],
                 "min_ev_required_pct": fx["min_ev_required_pct"],
                 "xg_available": fx["xg_available"],
+                "xg_sample_matches": {"home": hm, "away": am, "min_matches": min_xg_m},
                 "xg_context": fx["xg_context"],
                 "poisson_lambdas": it["lambdas"],
                 "best_screen_signal": it["best_signal"],
-                "qualifying_selections": fx["qualifying_selections"][:12],
+                "qualifying_selections": _prioritize_selections_for_agent2(
+                    fx.get("qualifying_selections") or [], best_market_key=best_mk, limit=18
+                ),
                 "agent1_brief": briefs_map.get(fid, {}),
             }
         )
@@ -607,6 +677,8 @@ def run_agent2_pricing(
         "- SINGLES ONLY (1X2, Asian Handicap, Over/Under). Max 1 proposal per fixture_id.\n"
         "- Decimal odds >= 1.80 strictly.\n"
         "- EV% = ((odds * fair_prob) - 1) * 100 MUST clear min_ev_required_pct (+2.0% sharp, +3.0% low_liquidity, +3.5% restricted).\n"
+        "- Small-sample & longshot discipline: Be highly conservative whenever xg_sample_matches.min_matches < 10 or odds > 3.50; "
+        "do NOT propose raw Poisson longshots unless backed by confirmed major lineup/injury news AND supportive Pinnacle steam.\n"
         "- Never inflate fair_prob artificially (> +8% EV vs Pinnacle No-Vig is almost always model error unless major confirmed injury/rotation news).\n"
         "- Return ONLY valid JSON: {\"proposals\": [{\"fixture_id\": \"...\", \"market_key\": \"...\", \"market_type\": \"1X2|Asian Handicap|Over/Under\", "
         "\"side\": \"Home|Draw|Away|Over|Under\", \"line\": null_or_number, \"selection\": \"...\", \"odds\": 2.10, "
@@ -648,6 +720,7 @@ def run_agent2_pricing(
         fair_prob = float(p.get("fair_prob") or 0.0)
         if not (0.05 <= fair_prob <= 0.95):
             continue
+        hm, am, min_xg_m = _fixture_xg_sample(fx)
         hydrated.append(
             {
                 "fixture_id": fid,
@@ -659,6 +732,7 @@ def run_agent2_pricing(
                 "country": fx["country"],
                 "liquidity_tier": fx["liquidity_tier"],
                 "bookmaker": fx["bookmaker"],
+                "xg_sample_matches": {"home": hm, "away": am, "min_matches": min_xg_m},
                 "market_key": sel_match["market_key"],
                 "market_type": sel_match["market_type"],
                 "side": sel_match["side"],
@@ -700,6 +774,7 @@ def run_agent3_risk_audit(
             "pinnacle_novig_prob": p["pinnacle_novig_prob"],
             "fair_prob": p["fair_prob"],
             "ev_pct": round(((p["odds"] * p["fair_prob"]) - 1.0) * 100.0, 2),
+            "xg_sample_matches": p.get("xg_sample_matches") or {},
             "line_movement": p["line_movement"],
             "agent2_thesis": p["agent2_thesis"],
             "agent1_news_and_sentiment": {
@@ -718,7 +793,7 @@ def run_agent3_risk_audit(
         "1. Attack Agent 2's thesis ruthlessly.\n"
         "2. Enforce Contrarian Sentiment check: set contrarian_veto=true and verdict='NO BET' if we are buying into public media hype or recency bias.\n"
         "3. Enforce Pinnacle Reverse-Steam check: if implied_prob_shift_pct <= -2.5% against our side without verified public news explaining it, set verdict='NO BET' (or steam_action='HALF_STAKE' only if mild -2.5% to -3.4%).\n"
-        "4. Small-sample & longshot skepticism: VETO any proposal relying primarily on <10 matches of xG data, unverified/thin injury reporting, or longshot odds > 3.50 unless corroborated by confirmed major injury/lineup news AND supportive sharp Pinnacle steam.\n"
+        "4. Small-sample & longshot skepticism: Check xg_sample_matches.min_matches and odds directly. VETO any proposal relying primarily on <10 matches of xG data, unverified/thin injury reporting, or longshot odds > 3.50 unless corroborated by confirmed major injury/lineup news AND supportive sharp Pinnacle steam.\n"
         "Return ONLY valid JSON: {\"reviews\": [{\"fixture_id\": \"...\", \"verdict\": \"APPROVE|NO BET\", "
         "\"contrarian_veto\": false, \"contrarian_check\": \"PASS/VETO explanation\", "
         "\"steam_explained_by_public_news\": false, \"steam_action\": \"PASS|HALF_STAKE|VETO\", "
@@ -750,6 +825,13 @@ def run_agent3_risk_audit(
     return audited
 
 
+def _stamp_ledger_sync(ledger: Dict[str, Any], rules_doc: Dict[str, Any]) -> None:
+    """Refresh bankroll invariants and stamp live EET sync timestamp so dashboard always reflects latest run."""
+    eng.refresh_bankroll_state(ledger, rules_doc.get("active_rules") or {})
+    ledger["last_sync_eet"] = a0.iso_sofia()
+    eng.save_json(LEDGER_PATH, ledger)
+
+
 def run_cloud_pass(mode: str, date_str: str) -> int:
     print(f"[VIGZERO CLOUD] Starting {mode.upper()} pass for {date_str} ({a0.iso_sofia()})")
 
@@ -779,8 +861,12 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
         f"errors={st.get('per_fixture_errors_count', 0)})"
     )
 
+    ledger = eng.load_json(LEDGER_PATH)
+    rules_doc = eng.load_json(CHANGELOG_PATH)
+
     if st["qualifying_fixtures"] == 0:
         print("[VIGZERO CLOUD] Zero qualifying fixtures in window; skipping Agents 1-3.")
+        _stamp_ledger_sync(ledger, rules_doc)
         return 0
 
     gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
@@ -789,18 +875,18 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
             "[VIGZERO CLOUD] GEMINI_API_KEY not configured in GitHub Secrets; "
             "Agent 0 settlement/audit/snapshots completed cleanly, skipping LLM Agents 1-3."
         )
+        _stamp_ledger_sync(ledger, rules_doc)
         return 0
 
     # Stage 2: Deterministic 100% Full-Slate Quantitative Pre-Screen
-    ledger = eng.load_json(LEDGER_PATH)
-    rules_doc = eng.load_json(CHANGELOG_PATH)
-    screen = prescreen_slate(slate, ledger, max_shortlist=16)
+    screen = prescreen_slate(slate, ledger, max_shortlist=24)
     print(
         f"[VIGZERO CLOUD] 100% pre-screen evaluated {screen['total_screened']} fixtures -> "
         f"{screen['candidates_flagged']} flagged -> {screen['shortlisted']} shortlisted for Agents 1-3."
     )
     if screen["shortlisted"] == 0:
         print("[VIGZERO CLOUD] No fixtures cleared quantitative value/steam pre-screen.")
+        _stamp_ledger_sync(ledger, rules_doc)
         return 0
 
     # Stage 3-5: Isolated Agent 1 (Live Search) -> Agent 2 (Clean) -> Agent 3 (Blank)
@@ -834,7 +920,7 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
             ledger["bets"] = kept_bets
             print(f"[VIGZERO CLOUD] Dropped {dropped} unconfirmed future PROVISIONAL pick(s) on final pass.")
 
-    eng.save_json(LEDGER_PATH, ledger)
+    _stamp_ledger_sync(ledger, rules_doc)
     print(
         f"[VIGZERO CLOUD] Agent 3 + vigzero_engine finished: "
         f"{len(approved)} APPROVED, {len(rejected)} REJECTED | "
