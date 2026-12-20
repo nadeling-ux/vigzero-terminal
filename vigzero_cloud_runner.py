@@ -374,10 +374,13 @@ def call_gemini_json(
     user_prompt: str,
     use_google_search: bool = False,
     model: Optional[str] = None,
+    max_models: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Stateless isolated Gemini REST API call returning parsed JSON with automatic model fallback."""
     global _WORKING_MODEL_CACHE
     models_to_try = [model] if model else discover_gemini_models(api_key)
+    if max_models is not None:
+        models_to_try = models_to_try[:max_models]
     last_err: Optional[Exception] = None
 
     for mdl in models_to_try:
@@ -493,7 +496,7 @@ def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode
         + json.dumps(fixture_stubs, indent=2, ensure_ascii=False)
     )
     try:
-        res = call_gemini_json(api_key, sys_prompt, user_prompt, use_google_search=True)
+        res = call_gemini_json(api_key, sys_prompt, user_prompt, use_google_search=True, max_models=2)
     except Exception as search_err:
         print(f"[VIGZERO CLOUD] Native Google Search grounding unavailable ({search_err}); falling back to live Google News RSS + Gemini.")
         enriched_stubs = []
@@ -757,7 +760,7 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
 
     audited = run_agent3_risk_audit(gemini_key, proposals, ledger, mode)
     approved, rejected = eng.evaluate_and_size_slate(audited, ledger, rules_doc, pass_mode=mode)
-    eng.commit_approved_bets(ledger, approved, rules_doc, pass_mode=mode)
+    eng.commit_approved_bets(ledger, approved)
 
     # On final pass, drop unconfirmed PROVISIONAL bets whose kickoff hasn't passed and were NOT re-approved
     if mode == "final":
