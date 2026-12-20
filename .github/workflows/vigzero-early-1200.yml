@@ -63,7 +63,7 @@ jobs:
           python3 vigzero_cloud_runner.py --mode early
 
       - name: Commit & push updated dashboard ledgers (guaranteed retry)
-        if: steps.tz_guard.outputs.run == 'true'
+        if: always() && steps.tz_guard.outputs.run == 'true'
         run: |
           git config user.name "vigzero-syndicate[bot]"
           git config user.email "vigzero-syndicate[bot]@users.noreply.github.com"

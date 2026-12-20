@@ -289,15 +289,83 @@ def _strip_json_fences(text: str) -> str:
     return cleaned
 
 
+_DISCOVERED_MODELS_CACHE: Optional[List[str]] = None
+
+
+def discover_gemini_models(api_key: str) -> List[str]:
+    """
+    Dynamically query Google AI Studio's live model catalog so VIGZERO automatically
+    uses the newest active Gemini Pro/Flash models and never breaks when older models retire.
+    """
+    global _DISCOVERED_MODELS_CACHE
+    if _DISCOVERED_MODELS_CACHE:
+        return list(_DISCOVERED_MODELS_CACHE)
+
+    override = (os.getenv("VIGZERO_GEMINI_MODEL") or "").strip()
+    candidates: List[str] = []
+    if override:
+        candidates.append(override)
+
+    try:
+        resp = requests.get(
+            GEMINI_BASE_URL,
+            params={"key": api_key, "pageSize": 100},
+            timeout=30,
+        )
+        if resp.status_code == 200:
+            models = resp.json().get("models") or []
+            skip_tokens = ("embedding", "aqa", "imagen", "veo", "tts", "audio", "robotics", "computer-use", "image", "deep-research")
+            valid: List[str] = []
+            for m in models:
+                methods = m.get("supportedGenerationMethods") or []
+                if "generateContent" not in methods:
+                    continue
+                name = str(m.get("name") or "").replace("models/", "").strip()
+                low = name.lower()
+                if not low.startswith("gemini-") or any(tok in low for tok in skip_tokens):
+                    continue
+                valid.append(name)
+
+            def _rank(name: str) -> Tuple[int, int, float, int, str]:
+                low = name.lower()
+                # Prefer Flash first on free tier (fast, high RPD, Google Search grounding supported)
+                # and Pro second, preferring higher version numbers and stable aliases over dated/exp builds.
+                m_ver = re.search(r"gemini-(\d+(?:\.\d+)?)", low)
+                ver = float(m_ver.group(1)) if m_ver else 0.0
+                is_lite = 1 if "lite" in low else 0
+                is_preview = 1 if ("preview" in low or "exp" in low) else 0
+                # Prefer flash (0) then pro (1) then others (2) for highest reliability & quota headroom
+                tier = 0 if "flash" in low else (1 if "pro" in low else 2)
+                return (is_lite, tier, -ver, is_preview, name)
+
+            valid.sort(key=_rank)
+            for name in valid:
+                if name not in candidates:
+                    candidates.append(name)
+            print(f"[VIGZERO CLOUD] Discovered {len(valid)} live Gemini models; top candidates: {candidates[:6]}")
+        else:
+            print(f"[VIGZERO CLOUD] Model catalog lookup returned HTTP {resp.status_code}: {resp.text[:200]}")
+    except Exception as exc:
+        print(f"[VIGZERO CLOUD] Model catalog lookup failed ({exc}); using fallback list.")
+
+    # Safe fallback aliases if listing fails
+    for fb in ("gemini-flash-latest", "gemini-pro-latest", "gemini-3-flash-preview", "gemini-3-pro-preview", "gemini-2.5-flash", "gemini-2.5-pro"):
+        if fb not in candidates:
+            candidates.append(fb)
+
+    _DISCOVERED_MODELS_CACHE = candidates[:8]
+    return list(_DISCOVERED_MODELS_CACHE)
+
+
 def call_gemini_json(
     api_key: str,
     system_instruction: str,
     user_prompt: str,
     use_google_search: bool = False,
-    model: str = DEFAULT_GEMINI_MODEL,
+    model: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Stateless isolated Gemini REST API call returning parsed JSON."""
-    models_to_try = [model] if model == FALLBACK_GEMINI_MODEL else [model, FALLBACK_GEMINI_MODEL]
+    """Stateless isolated Gemini REST API call returning parsed JSON with automatic model fallback."""
+    models_to_try = [model] if model else discover_gemini_models(api_key)
     last_err: Optional[Exception] = None
 
     for mdl in models_to_try:
@@ -323,22 +391,31 @@ def call_gemini_json(
                     json=body,
                     timeout=120,
                 )
-                if resp.status_code in (429, 500, 502, 503, 504):
+                if resp.status_code in (500, 502, 503, 504):
                     time.sleep(3 * (attempt + 1))
                     continue
-                if resp.status_code == 404:
-                    last_err = RuntimeError(f"Model {mdl} not found (404)")
-                    break
+                if resp.status_code == 429:
+                    last_err = RuntimeError(f"Model {mdl} rate-limited (429): {resp.text[:180]}")
+                    print(f"[VIGZERO CLOUD] {last_err}")
+                    if attempt < 1:
+                        time.sleep(5)
+                        continue
+                    break  # move to next model in fallback list
+                if resp.status_code in (400, 403, 404):
+                    last_err = RuntimeError(f"Model {mdl} HTTP {resp.status_code}: {resp.text[:220]}")
+                    print(f"[VIGZERO CLOUD] {last_err}")
+                    break  # move to next model in fallback list
                 resp.raise_for_status()
                 payload = resp.json()
                 candidates = payload.get("candidates") or []
                 if not candidates:
-                    raise RuntimeError(f"Gemini returned no candidates: {json.dumps(payload)[:300]}")
+                    raise RuntimeError(f"Gemini ({mdl}) returned no candidates: {json.dumps(payload)[:300]}")
                 parts = (candidates[0].get("content") or {}).get("parts") or []
                 raw_text = "\n".join(str(p.get("text") or "") for p in parts if p.get("text"))
                 parsed = json.loads(_strip_json_fences(raw_text))
                 if not isinstance(parsed, dict):
-                    raise RuntimeError("Expected top-level JSON object from Gemini")
+                    raise RuntimeError(f"Expected top-level JSON object from Gemini ({mdl})")
+                print(f"[VIGZERO CLOUD] Gemini call succeeded on model={mdl} (search={use_google_search})")
                 return parsed
             except Exception as exc:
                 last_err = exc
