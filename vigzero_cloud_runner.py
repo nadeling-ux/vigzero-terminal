@@ -670,6 +670,7 @@ def run_agent2_pricing(
                 "fair_prob": round(fair_prob, 4),
                 "line_movement": sel_match.get("line_movement") or {},
                 "agent1_context": briefs_map.get(fid, {}),
+                "thesis": str(p.get("thesis") or ""),
                 "agent2_thesis": str(p.get("thesis") or ""),
             }
         )

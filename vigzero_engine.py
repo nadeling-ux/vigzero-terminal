@@ -395,7 +395,7 @@ def evaluate_and_size_slate(
                     "fair_prob_pct": round(fair_prob * 100.0, 2),
                     "pinnacle_novig_prob_pct": round(pinnacle_prob * 100.0, 2),
                     "ev_pct": ev_pct,
-                    "thesis": agent2.get("thesis", prop.get("thesis", "")),
+                    "thesis": agent2.get("thesis") or prop.get("thesis") or prop.get("agent2_thesis") or "",
                 },
                 "agent3_risk": {
                     "verdict": "APPROVE",
