@@ -51,10 +51,13 @@ Never commit `.env`, API keys, or files under `runtime/`. Only commit `betting_l
    ```bash
    python3 vigzero_engine.py apply-risk --proposals runtime/agent3_audited.json --pass-mode early --commit
    ```
-7. Commit & push updated JSON files:
+7. Commit, push & verify GitHub Pages terminal update:
    ```bash
+   gh auth status
    git add betting_ledger.json odds_snapshots.json rules_changelog.json
-   git diff --cached --quiet || (git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:00 EET scan" && git push origin main)
+   git diff --cached --quiet || git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:00 EET scan"
+   for i in 1 2 3; do git push origin main && break || sleep 5; done
+   gh api repos/nadeling-ux/vigzero-terminal/pages/builds/latest --jq '{status, commit, updated_at, error}'
    ```
 
 ## 18:00 Daily Procedure (`final` pass)
@@ -79,8 +82,11 @@ Never commit `.env`, API keys, or files under `runtime/`. Only commit `betting_l
    ```bash
    python3 vigzero_engine.py apply-risk --proposals runtime/agent3_audited.json --pass-mode final --commit
    ```
-5. Commit & push updated JSON files:
+5. Commit, push & verify GitHub Pages terminal update:
    ```bash
+   gh auth status
    git add betting_ledger.json odds_snapshots.json rules_changelog.json
-   git diff --cached --quiet || (git commit -m "syndicate(final): $(TZ=Europe/Sofia date +%Y-%m-%d) 18:00 EET audit & slate" && git push origin main)
+   git diff --cached --quiet || git commit -m "syndicate(final): $(TZ=Europe/Sofia date +%Y-%m-%d) 18:00 EET audit & slate"
+   for i in 1 2 3; do git push origin main && break || sleep 5; done
+   gh api repos/nadeling-ux/vigzero-terminal/pages/builds/latest --jq '{status, commit, updated_at, error}'
    ```
