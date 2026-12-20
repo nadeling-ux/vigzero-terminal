@@ -407,12 +407,17 @@ def call_gemini_json(
 
     for mdl in models_to_try:
         url = f"{GEMINI_BASE_URL}/{mdl}:generateContent"
+        mdl_low = mdl.lower()
+        effective_thinking = thinking_level
+        if effective_thinking == "XHIGH" and not ("helium" in mdl_low or "neon" in mdl_low):
+            effective_thinking = "HIGH"
+
         gen_cfg: Dict[str, Any] = {
             "temperature": 0.2,
-            "maxOutputTokens": 32768 if role == "reasoning" else 16384,
+            "maxOutputTokens": 65536 if role == "reasoning" else 16384,
         }
-        if thinking_level:
-            gen_cfg["thinkingConfig"] = {"thinkingLevel": thinking_level}
+        if effective_thinking:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": effective_thinking}
 
         body: Dict[str, Any] = {
             "systemInstruction": {"parts": [{"text": system_instruction}]},
@@ -430,7 +435,7 @@ def call_gemini_json(
                     url,
                     params={"key": api_key},
                     json=body,
-                    timeout=180,
+                    timeout=240,
                 )
                 if resp.status_code in (500, 502, 503, 504):
                     time.sleep(3 * (attempt + 1))
@@ -443,9 +448,13 @@ def call_gemini_json(
                         break
                     time.sleep(4)
                     continue
-                if resp.status_code == 400 and thinking_level and "thinking" in resp.text.lower():
-                    # Retry once without thinkingConfig if a fallback model does not accept thinkingLevel
-                    body["generationConfig"].pop("thinkingConfig", None)
+                if resp.status_code == 400 and effective_thinking and "thinking" in resp.text.lower():
+                    if effective_thinking == "XHIGH":
+                        effective_thinking = "HIGH"
+                        body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": "HIGH"}
+                    else:
+                        effective_thinking = None
+                        body["generationConfig"].pop("thinkingConfig", None)
                     continue
                 if resp.status_code in (400, 403, 404):
                     last_err = RuntimeError(f"Model {mdl} HTTP {resp.status_code}: {resp.text[:220]}")
@@ -463,7 +472,7 @@ def call_gemini_json(
                     raise RuntimeError(f"Expected top-level JSON object from Gemini ({mdl})")
                 if not use_google_search:
                     _WORKING_MODEL_BY_ROLE[role] = mdl
-                print(f"[VIGZERO CLOUD] Gemini call succeeded: role={role} model={mdl} thinking={thinking_level or 'default'} search={use_google_search}")
+                print(f"[VIGZERO CLOUD] Gemini call succeeded: role={role} model={mdl} thinking={effective_thinking or 'default'} search={use_google_search}")
                 return parsed
             except Exception as exc:
                 last_err = exc
@@ -612,7 +621,7 @@ def run_agent2_pricing(
     )
     res = call_gemini_json(
         api_key, sys_prompt, user_prompt,
-        use_google_search=False, role="reasoning", thinking_level="HIGH",
+        use_google_search=False, role="reasoning", thinking_level="XHIGH",
     )
     proposals_raw = res.get("proposals") or []
 
@@ -722,7 +731,7 @@ def run_agent3_risk_audit(
     )
     res = call_gemini_json(
         api_key, sys_prompt, user_prompt,
-        use_google_search=False, role="reasoning", thinking_level="HIGH",
+        use_google_search=False, role="reasoning", thinking_level="XHIGH",
     )
     reviews_by_id = {str(r.get("fixture_id") or ""): r for r in (res.get("reviews") or [])}
 
