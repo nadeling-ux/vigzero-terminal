@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-20T20:12:54+02:00",
+  "last_sync_eet": "2026-12-20T20:50:46+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 105.9612,
@@ -731,6 +731,84 @@
           "contrarian_check": "PASS — Textbook contrarian fade of heavy public consensus on Castellon Home Win / Win to Nil driven by extreme recency bias (Granada's 0-6 Copa del Rey loss to Athletic Bilbao and 4-match scoreless run vs Castellon's 4-1 win and unsustainable 34:6 GD on 21.80 xGA).",
           "steam_check": "CAUTION / HALF_STAKE — Modest adverse Pinnacle drift from 1.943 to 2.00 (-1.444% implied prob shift, STEAM_AGAINST), milder than the -2.5% heavy-veto threshold. No new verified Granada injury news emerged between 12:00 and 18:00 (Castellon's 4 absences including Cordoba match or exceed Granada's 3 including Gumbau), suggesting heavy public consensus spillover onto Castellon rather than a breaking Granada lineup shock; however, adverse movement on Pinnacle cannot be ignored given our -0.403% cumulative CLV, so stake is cut to HALF_STAKE.",
           "kelly_math": "f*=2.70% × 0.25x = 0.67% (0.72 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    },
+    {
+      "id": "VZ-20261221-mt_739222072",
+      "fixture_id": "mt_739222072",
+      "kickoff_eet": "2026-12-21T10:00:00+02:00",
+      "date_eet": "2026-12-21",
+      "home_team": "Macarthur FC",
+      "away_team": "Central Coast Mariners",
+      "league": "A-League Men",
+      "country": "Australia",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "market_key": "1X2::Away",
+      "market_type": "1X2",
+      "side": "Away",
+      "line": null,
+      "selection": "Central Coast Mariners (1X2)",
+      "odds": 4.27,
+      "pinnacle_novig_prob": 0.221556,
+      "pinnacle_novig_odds": 4.5135,
+      "fair_prob": 0.2496,
+      "ev_pct": 6.579,
+      "line_movement": {
+        "early_odds_1200": 4.54,
+        "final_odds_1800": 4.27,
+        "delta_odds": -0.27,
+        "implied_prob_shift_pct": 1.388,
+        "direction": "STEAM_FOR"
+      },
+      "kelly_full_pct": 2.012,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.503,
+      "stake_units": 0.53,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-20T20:50:46+02:00",
+      "updated_eet": "2026-12-20T20:50:46+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on specific starting rosters; Mariners enter Matchweek 9 needing tactical adjustments amid winless stretches.",
+          "tactics": "Macarthur under Sasa Ognenovski prioritize structured home pressing, while John Hutchinson's Mariners look to break transitional slumps.",
+          "motivation": "Central Coast are desperate to end a multi-match winless league rut; Macarthur aim to capitalize at Campbelltown Stadium.",
+          "weather": "Summer conditions in New South Wales, warm and dry expected at kickoff.",
+          "sentiment": "Skepticism surrounding Central Coast's recent form provides slight leaning toward the hosts."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 24.96,
+          "pinnacle_novig_prob_pct": 22.16,
+          "ev_pct": 6.579,
+          "thesis": ""
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "contrarian_check": "PASS: Public hype and recreational money lean toward host Macarthur due to top-3 table position. Backing Central Coast Mariners (11th) directly fades surface-level form and recency bias.",
+          "steam_check": "PASS: Line movement is favorable (+1.388% shift toward Mariners, odds shortening from 4.54 to 4.27). No reverse steam detected against our position.",
+          "kelly_math": "f*=2.01% × 0.25x = 0.50% (0.53 u)"
         },
         "agent4_audit": {
           "closing_novig_odds": null,
