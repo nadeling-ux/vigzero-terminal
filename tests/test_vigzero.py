@@ -239,6 +239,44 @@ class TestAgent0MarketScout(unittest.TestCase):
         aut_ko = a0.datetime.fromisoformat("2026-10-25T09:30:00+00:00").astimezone(a0.SOFIA_TZ)
         self.assertTrue(s_aut <= aut_ko < e_aut)
 
+    def test_cloud_runner_prescreen_full_window(self) -> None:
+        import vigzero_cloud_runner as cr
+
+        slate = {
+            "fixtures": [
+                {
+                    "fixture_id": "mt_late_au",
+                    "kickoff_eet": "2026-12-21T10:00:00+02:00",
+                    "home_team": "Home AU",
+                    "away_team": "Away AU",
+                    "league": "A-League Men",
+                    "is_pinnacle": True,
+                    "min_ev_required_pct": 2.0,
+                    "xg_context": {
+                        "home_season": {"xg_matches": 10, "xg_for_per_match": 1.8, "xg_against_per_match": 1.1},
+                        "away_season": {"xg_matches": 10, "xg_for_per_match": 1.0, "xg_against_per_match": 1.7},
+                    },
+                    "qualifying_selections": [
+                        {
+                            "market_key": "1X2|Home",
+                            "market_type": "1X2",
+                            "side": "Home",
+                            "line": None,
+                            "selection": "Home AU (1X2)",
+                            "odds": 2.15,
+                            "novig_prob": 0.47,
+                            "novig_odds": 2.1277,
+                            "line_movement": {"implied_prob_shift_pct": 1.5},
+                        }
+                    ],
+                }
+            ]
+        }
+        res = cr.prescreen_slate(slate, make_clean_ledger(), max_shortlist=10)
+        self.assertEqual(res["total_screened"], 1)
+        self.assertEqual(res["shortlisted"], 1)
+        self.assertEqual(res["items"][0]["fixture"]["fixture_id"], "mt_late_au")
+
 
 class TestQuantRiskAndAuditEngine(unittest.TestCase):
     def test_guardrails_singles_odds_ev_correlation_and_kelly(self) -> None:

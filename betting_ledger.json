@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-20T20:01:00+02:00",
+  "last_sync_eet": "2026-12-20T20:12:54+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 105.9612,
@@ -659,6 +659,84 @@
             "possession_away": 73
           },
           "lesson": "Negative closing line value (-3.40% CLV vs closing 2.06); review pre-match pricing assumptions. [Match xG: 1.19 - 3.08]"
+        }
+      }
+    },
+    {
+      "id": "VZ-20261220-mt_733713234",
+      "fixture_id": "mt_733713234",
+      "kickoff_eet": "2026-12-20T22:00:00+02:00",
+      "date_eet": "2026-12-20",
+      "home_team": "CD Castellón",
+      "away_team": "Granada",
+      "league": "LaLiga 2",
+      "country": "Spain",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "market_key": "AH::Away::1.25",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 1.25,
+      "selection": "Granada +1.25 AH",
+      "odds": 2.0,
+      "pinnacle_novig_prob": 0.487951,
+      "pinnacle_novig_odds": 2.0494,
+      "fair_prob": 0.5135,
+      "ev_pct": 2.7,
+      "line_movement": {
+        "early_odds_1200": 1.943,
+        "final_odds_1800": 2.0,
+        "delta_odds": 0.057,
+        "implied_prob_shift_pct": -1.444,
+        "direction": "STEAM_AGAINST"
+      },
+      "kelly_full_pct": 2.7,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.675,
+      "stake_units": 0.72,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-20T20:12:54+02:00",
+      "updated_eet": "2026-12-20T20:12:54+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Castellon missing Inigo Cordoba (suspended), Matias Orozco, Rodrigo Rego, Fabrizio Brignani (injured). Granada missing Gerard Gumbau (suspended), Sergio Rodelas (injured), Pau Casadesus (injured).",
+          "tactics": "League leaders Castellon (13W-4D-1L, 34:6 GD!) dominate possession and concede almost nothing at Castalia; Granada failed to score in 4 straight games across all competitions including a 6-0 Copa del Rey loss to Athletic Bilbao.",
+          "motivation": "Castellon pushing to hold 1st place in Segunda automatic promotion race; Granada (5th) in severe offensive slump.",
+          "weather": "Clear mild evening in Castellon.",
+          "sentiment": "Strong public consensus backing Castellon Home Win & Win to Nil after 4-1 over Cordoba and Granada's 0-6 Copa defeat."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 51.35,
+          "pinnacle_novig_prob_pct": 48.8,
+          "ev_pct": 2.7,
+          "thesis": ""
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "contrarian_check": "PASS — Textbook contrarian fade of heavy public consensus on Castellon Home Win / Win to Nil driven by extreme recency bias (Granada's 0-6 Copa del Rey loss to Athletic Bilbao and 4-match scoreless run vs Castellon's 4-1 win and unsustainable 34:6 GD on 21.80 xGA).",
+          "steam_check": "CAUTION / HALF_STAKE — Modest adverse Pinnacle drift from 1.943 to 2.00 (-1.444% implied prob shift, STEAM_AGAINST), milder than the -2.5% heavy-veto threshold. No new verified Granada injury news emerged between 12:00 and 18:00 (Castellon's 4 absences including Cordoba match or exceed Granada's 3 including Gumbau), suggesting heavy public consensus spillover onto Castellon rather than a breaking Granada lineup shock; however, adverse movement on Pinnacle cannot be ignored given our -0.403% cumulative CLV, so stake is cut to HALF_STAKE.",
+          "kelly_math": "f*=2.70% × 0.25x = 0.67% (0.72 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
         }
       }
     }

@@ -1,4 +1,4 @@
-name: "VIGZERO 18:00 EET — Quant Audit & Final Line Movement"
+name: "VIGZERO 18:00 EET — Background 5-Agent Quant Audit & Final Scan"
 
 on:
   schedule:
@@ -10,9 +10,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: vigzero-syndicate-run
+  cancel-in-progress: false
+
 jobs:
-  final-audit-and-scan:
+  final-syndicate-audit-and-scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check Europe/Sofia local hour (DST guard)
         id: tz_guard
@@ -32,6 +37,8 @@ jobs:
       - name: Checkout repository
         if: steps.tz_guard.outputs.run == 'true'
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         if: steps.tz_guard.outputs.run == 'true'
@@ -43,28 +50,30 @@ jobs:
         if: steps.tz_guard.outputs.run == 'true'
         run: pip install --quiet -r requirements.txt
 
-      - name: Run Agent 0 Settlement + Agent 4 Quant Audit + Final Line Scan
+      - name: Run Headless 5-Agent Quant Audit & Final Pass (18:00 EET)
         if: steps.tz_guard.outputs.run == 'true'
         env:
           THESTATSAPI_API_KEY: ${{ secrets.THESTATSAPI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ -z "$THESTATSAPI_API_KEY" ]; then
-            echo "THESTATSAPI_API_KEY secret not set in GitHub Actions; skipping run."
+            echo "::warning::THESTATSAPI_API_KEY secret is not set in GitHub Actions Repository Secrets; skipping run."
             exit 0
           fi
-          python3 agent0_market_scout.py --mode settle
-          python3 vigzero_engine.py audit --settlements runtime/settlement_input.json --commit
-          python3 agent0_market_scout.py --mode final
+          python3 vigzero_cloud_runner.py --mode final
 
-      - name: Commit & push updated ledger, snapshots, and changelog
+      - name: Commit & push updated dashboard ledgers (guaranteed retry)
         if: steps.tz_guard.outputs.run == 'true'
         run: |
           git config user.name "vigzero-syndicate[bot]"
           git config user.email "vigzero-syndicate[bot]@users.noreply.github.com"
           git add betting_ledger.json odds_snapshots.json rules_changelog.json
           if ! git diff --cached --quiet; then
-            git commit -m "syndicate(final): $(TZ=Europe/Sofia date +%Y-%m-%d) 18:00 EET audit & steam snapshot"
-            git push origin main
+            git commit -m "syndicate(final): $(TZ=Europe/Sofia date +%Y-%m-%d) 18:00 EET background audit & slate"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push origin main && break
+              sleep 5
+            done
           else
             echo "No ledger or snapshot changes to commit."
           fi

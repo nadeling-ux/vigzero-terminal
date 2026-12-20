@@ -1279,6 +1279,20 @@ def run_slate_scan(
         )
     )
 
+    # Keep a lean 7-day rolling snapshot window (+ any date referenced by an open bet)
+    ledger_open_dates = {
+        str(b.get("date_eet") or "")
+        for b in (load_json(LEDGER_PATH, {"bets": []}).get("bets") or [])
+        if b.get("status") in ("PENDING", "PROVISIONAL")
+    }
+    cutoff_date = (now_dt.date() - timedelta(days=7)).isoformat()
+    snaps_map = snapshots_doc.get("snapshots") or {}
+    snapshots_doc["snapshots"] = {
+        d_key: d_val
+        for d_key, d_val in snaps_map.items()
+        if d_key >= cutoff_date or d_key in ledger_open_dates
+    }
+
     snapshots_doc["provider"] = "TheStatsAPI"
     snapshots_doc["last_updated_eet"] = now_iso
     save_json(SNAPSHOTS_PATH, snapshots_doc)

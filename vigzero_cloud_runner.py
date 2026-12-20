@@ -1,0 +1,670 @@
+#!/usr/bin/env python3
+"""
+VIGZERO // SYNDICATE TERMINAL — Headless Cloud 5-Agent Runner
+=============================================================
+Runs the complete isolated 5-agent sharp soccer betting syndicate headlessly
+inside GitHub Actions (zero interactive chat threads, deterministic git push).
+
+Pipeline:
+  0. Settlement & Agent 4 Quant Audit (always runs first on both 12:00 & 18:00 passes)
+  1. Agent 0 Market, Steam & xG Scout (100% of fixtures in [12:00, 12:30 next day) Sofia)
+  2. Deterministic 100% Full-Slate Quantitative Pre-Screen (Poisson/Dixon-Coles xG + Steam)
+  3. Agent 1 (Deep Context Scout — stateless Gemini API + live Google Search grounding)
+  4. Agent 2 (Sharp Pricing & +EV Analyst — clean-context stateless Gemini API)
+  5. Agent 3 (Syndicate Risk Manager & Devil's Advocate — blank-context stateless Gemini API)
+  6. Deterministic vigzero_engine.py sizing, caps, correlation firewall, and ledger commit
+
+Environment Variables:
+  - THESTATSAPI_KEY or THESTATSAPI_API_KEY : Required for Agent 0 market/xG/settlement data
+  - GEMINI_API_KEY                         : Enables headless Agents 1-3 via Gemini API + Google Search
+  - VIGZERO_GEMINI_MODEL                   : Optional override (default: gemini-2.5-pro, fallback: gemini-2.5-flash)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import re
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
+
+import agent0_market_scout as a0
+import vigzero_engine as eng
+
+REPO_ROOT = Path(__file__).resolve().parent
+RUNTIME_DIR = REPO_ROOT / "runtime"
+LEDGER_PATH = REPO_ROOT / "betting_ledger.json"
+CHANGELOG_PATH = REPO_ROOT / "rules_changelog.json"
+
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+DEFAULT_GEMINI_MODEL = os.getenv("VIGZERO_GEMINI_MODEL", "gemini-2.5-pro")
+FALLBACK_GEMINI_MODEL = "gemini-2.5-flash"
+
+
+def _poisson_pmf(lam: float, k: int) -> float:
+    if lam <= 0.0:
+        return 1.0 if k == 0 else 0.0
+    return math.exp(-lam) * (lam ** k) / math.factorial(k)
+
+
+def _dixon_coles_grid(lam_h: float, lam_a: float, rho: float = -0.06, max_goals: int = 8) -> List[List[float]]:
+    """Compute bivariate Poisson goal matrix with mild Dixon-Coles low-score correlation."""
+    grid: List[List[float]] = []
+    total = 0.0
+    for i in range(max_goals + 1):
+        row: List[float] = []
+        pi = _poisson_pmf(lam_h, i)
+        for j in range(max_goals + 1):
+            p = pi * _poisson_pmf(lam_a, j)
+            if i == 0 and j == 0:
+                p *= max(0.01, 1.0 - lam_h * lam_a * rho)
+            elif i == 0 and j == 1:
+                p *= max(0.01, 1.0 + lam_h * rho)
+            elif i == 1 and j == 0:
+                p *= max(0.01, 1.0 + lam_a * rho)
+            elif i == 1 and j == 1:
+                p *= max(0.01, 1.0 - rho)
+            row.append(p)
+            total += p
+        grid.append(row)
+    if total > 0:
+        for i in range(max_goals + 1):
+            for j in range(max_goals + 1):
+                grid[i][j] /= total
+    return grid
+
+
+def _model_prob_from_grid(grid: List[List[float]], market_type: str, side: str, line: Optional[float]) -> Optional[float]:
+    """Compute fair win probability (ex-push equivalent) for 1X2, Over/Under, or Asian Handicap."""
+    n = len(grid)
+    if market_type == "1X2":
+        if side == "Home":
+            return sum(grid[i][j] for i in range(n) for j in range(n) if i > j)
+        if side == "Draw":
+            return sum(grid[i][j] for i in range(n) for j in range(n) if i == j)
+        if side == "Away":
+            return sum(grid[i][j] for i in range(n) for j in range(n) if i < j)
+        return None
+
+    if line is None:
+        return None
+
+    def _eval_half_line(sub_line: float) -> Tuple[float, float]:
+        win_p = 0.0
+        push_p = 0.0
+        for i in range(n):
+            for j in range(n):
+                p = grid[i][j]
+                if market_type == "Over/Under":
+                    diff = (i + j) - sub_line if side == "Over" else sub_line - (i + j)
+                else:
+                    diff = (i - j + sub_line) if side == "Home" else (j - i + sub_line)
+                if diff > 1e-6:
+                    win_p += p
+                elif abs(diff) <= 1e-6:
+                    push_p += p
+        return win_p, push_p
+
+    # Split quarter lines (.25 / .75) into equal half-stakes
+    frac = round(abs(line) % 1.0, 2)
+    if frac in (0.25, 0.75):
+        w1, p1 = _eval_half_line(line - 0.25)
+        w2, p2 = _eval_half_line(line + 0.25)
+        win_p = 0.5 * (w1 + w2)
+        push_p = 0.5 * (p1 + p2)
+    else:
+        win_p, push_p = _eval_half_line(line)
+
+    non_push = 1.0 - push_p
+    if non_push <= 1e-6:
+        return None
+    return win_p / non_push
+
+
+def estimate_fixture_lambdas(fixture: Dict[str, Any]) -> Optional[Tuple[float, float]]:
+    """Estimate home/away expected goals (lambda_h, lambda_a) from season xG with sample shrinkage."""
+    xg = fixture.get("xg_context") or {}
+    hs = xg.get("home_season") or {}
+    as_ = xg.get("away_season") or {}
+    if not hs or not as_:
+        return None
+    hm = int(hs.get("xg_matches") or hs.get("matches_played") or 0)
+    am = int(as_.get("xg_matches") or as_.get("matches_played") or 0)
+    if hm < 4 or am < 4:
+        return None
+    h_xgf = hs.get("xg_for_per_match")
+    h_xga = hs.get("xg_against_per_match")
+    a_xgf = as_.get("xg_for_per_match")
+    a_xga = as_.get("xg_against_per_match")
+    if None in (h_xgf, h_xga, a_xgf, a_xga):
+        return None
+
+    # Empirical Bayes shrinkage toward neutral 1.35 goals/team for small samples
+    prior = 1.35
+    w_h = min(1.0, hm / (hm + 4.0))
+    w_a = min(1.0, am / (am + 4.0))
+    h_att = w_h * float(h_xgf) + (1.0 - w_h) * prior
+    h_def = w_h * float(h_xga) + (1.0 - w_h) * prior
+    a_att = w_a * float(a_xgf) + (1.0 - w_a) * prior
+    a_def = w_a * float(a_xga) + (1.0 - w_a) * prior
+
+    # Blend attacking + opponent defensive xG with standard ~8% home/away pitch split (unless neutral)
+    neutral = bool(fixture.get("is_neutral"))
+    home_boost = 1.0 if neutral else 1.08
+    away_drag = 1.0 if neutral else 0.92
+    lam_h = max(0.35, min(3.6, 0.5 * (h_att + a_def) * home_boost))
+    lam_a = max(0.35, min(3.6, 0.5 * (a_att + h_def) * away_drag))
+    return round(lam_h, 3), round(lam_a, 3)
+
+
+def prescreen_slate(
+    slate: Dict[str, Any],
+    ledger: Dict[str, Any],
+    max_shortlist: int = 16,
+) -> Dict[str, Any]:
+    """
+    Deterministically evaluate 100% of qualifying_fixtures across the entire
+    [12:00 today, 12:30 tomorrow) window so zero regions or kickoffs are truncated.
+
+    Returns shortlisted fixtures sorted by best blended xG/steam value signal, always
+    including any fixture with an active PROVISIONAL bet in the ledger.
+    """
+    provisional_ids = {
+        str(b.get("fixture_id"))
+        for b in ledger.get("bets", [])
+        if b.get("status") == "PROVISIONAL"
+    }
+    active_ids = {
+        str(b.get("fixture_id"))
+        for b in ledger.get("bets", [])
+        if b.get("status") == "PENDING"
+    }
+
+    scored: List[Dict[str, Any]] = []
+    for fx in slate.get("fixtures", []):
+        fid = str(fx.get("fixture_id") or "")
+        if fid in active_ids:
+            continue
+        is_prov = fid in provisional_ids
+        lambdas = estimate_fixture_lambdas(fx)
+        grid = _dixon_coles_grid(lambdas[0], lambdas[1]) if lambdas else None
+
+        best_signal: Optional[Dict[str, Any]] = None
+        min_ev = float(fx.get("min_ev_required_pct") or 2.0)
+
+        for sel in fx.get("qualifying_selections", []):
+            odds = float(sel.get("odds") or 0.0)
+            pin_prob = float(sel.get("novig_prob") or 0.0)
+            if odds < 1.80 or pin_prob <= 0.0:
+                continue
+
+            lm = sel.get("line_movement") or {}
+            shift_pct = float(lm.get("implied_prob_shift_pct") or 0.0)
+
+            model_prob: Optional[float] = None
+            blended_prob: Optional[float] = None
+            blended_ev: Optional[float] = None
+            if grid is not None:
+                model_prob = _model_prob_from_grid(grid, sel["market_type"], sel["side"], sel.get("line"))
+                if model_prob is not None:
+                    # Conservative 75% Pinnacle No-Vig + 25% Dixon-Coles xG anchor
+                    blended_prob = 0.75 * pin_prob + 0.25 * model_prob
+                    blended_ev = round(((odds * blended_prob) - 1.0) * 100.0, 2)
+
+            score = (blended_ev if blended_ev is not None else -99.0)
+            if abs(shift_pct) >= 1.2:
+                score = max(score, abs(shift_pct) * 1.1)
+
+            cand_sig = {
+                "market_key": sel["market_key"],
+                "market_type": sel["market_type"],
+                "side": sel["side"],
+                "line": sel.get("line"),
+                "selection": sel["selection"],
+                "odds": odds,
+                "pinnacle_novig_prob": round(pin_prob, 5),
+                "pinnacle_novig_odds": sel.get("novig_odds"),
+                "model_prob": round(model_prob, 4) if model_prob is not None else None,
+                "blended_prob": round(blended_prob, 4) if blended_prob is not None else None,
+                "blended_ev_pct": blended_ev,
+                "implied_prob_shift_pct": shift_pct,
+                "line_movement": lm,
+                "screen_score": round(score, 3),
+            }
+            if best_signal is None or cand_sig["screen_score"] > best_signal["screen_score"]:
+                best_signal = cand_sig
+
+        if not best_signal:
+            continue
+
+        passes_ev = (best_signal["blended_ev_pct"] is not None and best_signal["blended_ev_pct"] >= min_ev - 0.5)
+        passes_steam = abs(best_signal["implied_prob_shift_pct"]) >= 1.2
+        if is_prov or passes_ev or passes_steam:
+            scored.append(
+                {
+                    "fixture": fx,
+                    "is_provisional": is_prov,
+                    "lambdas": {"home": lambdas[0], "away": lambdas[1]} if lambdas else None,
+                    "best_signal": best_signal,
+                    "sort_key": (
+                        0 if is_prov else 1,
+                        0 if fx.get("is_pinnacle") else 1,
+                        -best_signal["screen_score"],
+                        fx.get("kickoff_eet", ""),
+                    ),
+                }
+            )
+
+    scored.sort(key=lambda x: x["sort_key"])
+    shortlist = scored[:max_shortlist]
+    return {
+        "total_screened": len(slate.get("fixtures", [])),
+        "candidates_flagged": len(scored),
+        "shortlisted": len(shortlist),
+        "items": shortlist,
+    }
+
+
+def _strip_json_fences(text: str) -> str:
+    cleaned = text.strip()
+    m = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned, re.IGNORECASE)
+    if m:
+        return m.group(1).strip()
+    # Fallback: extract outermost JSON object or array
+    first_obj = cleaned.find("{")
+    first_arr = cleaned.find("[")
+    starts = [i for i in (first_obj, first_arr) if i != -1]
+    if starts:
+        s = min(starts)
+        end_ch = "}" if cleaned[s] == "{" else "]"
+        e = cleaned.rfind(end_ch)
+        if e > s:
+            return cleaned[s : e + 1]
+    return cleaned
+
+
+def call_gemini_json(
+    api_key: str,
+    system_instruction: str,
+    user_prompt: str,
+    use_google_search: bool = False,
+    model: str = DEFAULT_GEMINI_MODEL,
+) -> Dict[str, Any]:
+    """Stateless isolated Gemini REST API call returning parsed JSON."""
+    models_to_try = [model] if model == FALLBACK_GEMINI_MODEL else [model, FALLBACK_GEMINI_MODEL]
+    last_err: Optional[Exception] = None
+
+    for mdl in models_to_try:
+        url = f"{GEMINI_BASE_URL}/{mdl}:generateContent"
+        body: Dict[str, Any] = {
+            "systemInstruction": {"parts": [{"text": system_instruction}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.2,
+                "maxOutputTokens": 8192,
+            },
+        }
+        if use_google_search:
+            body["tools"] = [{"google_search": {}}]
+        else:
+            body["generationConfig"]["responseMimeType"] = "application/json"
+
+        for attempt in range(3):
+            try:
+                resp = requests.post(
+                    url,
+                    params={"key": api_key},
+                    json=body,
+                    timeout=120,
+                )
+                if resp.status_code in (429, 500, 502, 503, 504):
+                    time.sleep(3 * (attempt + 1))
+                    continue
+                if resp.status_code == 404:
+                    last_err = RuntimeError(f"Model {mdl} not found (404)")
+                    break
+                resp.raise_for_status()
+                payload = resp.json()
+                candidates = payload.get("candidates") or []
+                if not candidates:
+                    raise RuntimeError(f"Gemini returned no candidates: {json.dumps(payload)[:300]}")
+                parts = (candidates[0].get("content") or {}).get("parts") or []
+                raw_text = "\n".join(str(p.get("text") or "") for p in parts if p.get("text"))
+                parsed = json.loads(_strip_json_fences(raw_text))
+                if not isinstance(parsed, dict):
+                    raise RuntimeError("Expected top-level JSON object from Gemini")
+                return parsed
+            except Exception as exc:
+                last_err = exc
+                if attempt < 2:
+                    time.sleep(2 * (attempt + 1))
+
+    raise RuntimeError(f"Gemini API call failed across models {models_to_try}: {last_err}")
+
+
+def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode: str) -> Dict[str, Dict[str, Any]]:
+    """Agent 1 (Deep Context Scout): Live Google Search grounding, ZERO odds/EV visibility."""
+    fixture_stubs = [
+        {
+            "fixture_id": it["fixture"]["fixture_id"],
+            "kickoff_eet": it["fixture"]["kickoff_eet"],
+            "league": it["fixture"]["league"],
+            "country": it["fixture"]["country"],
+            "home_team": it["fixture"]["home_team"],
+            "away_team": it["fixture"]["away_team"],
+            "home_manager": it["fixture"].get("home_manager"),
+            "away_manager": it["fixture"].get("away_manager"),
+        }
+        for it in shortlist_items
+    ]
+    sys_prompt = (
+        "You are Agent 1 (Deep Context Scout) for VIGZERO sharp soccer betting syndicate. "
+        "Use live Google Search to gather factual, verified pre-match intelligence ONLY. "
+        "You have ZERO access to odds or betting lines. Never fabricate injuries or lineups—if reliable "
+        "team news is unavailable for a smaller league, explicitly state 'Thin public reporting'. "
+        "Return ONLY a valid JSON object matching: "
+        '{"briefs": [{"fixture_id": "...", "team_news": "...", "tactics": "...", '
+        '"motivation": "...", "weather": "...", "sentiment": "...", "public_hype_side": "NONE|Home|Away|Over|Under"}]}.'
+    )
+    user_prompt = (
+        f"Pass mode: {mode}. Search current verified news, injuries, suspensions, confirmed/expected lineups, "
+        f"schedule congestion, weather, and public/media sentiment for these {len(fixture_stubs)} senior soccer fixtures:\n"
+        + json.dumps(fixture_stubs, indent=2, ensure_ascii=False)
+    )
+    res = call_gemini_json(api_key, sys_prompt, user_prompt, use_google_search=True)
+    briefs_map: Dict[str, Dict[str, Any]] = {}
+    for b in res.get("briefs") or []:
+        fid = str(b.get("fixture_id") or "")
+        if fid:
+            briefs_map[fid] = b
+    eng.save_json(RUNTIME_DIR / "agent1_briefs.json", {"generated_eet": a0.iso_sofia(), "briefs": briefs_map})
+    return briefs_map
+
+
+def run_agent2_pricing(
+    api_key: str,
+    shortlist_items: List[Dict[str, Any]],
+    briefs_map: Dict[str, Dict[str, Any]],
+    rules_doc: Dict[str, Any],
+    mode: str,
+) -> List[Dict[str, Any]]:
+    """Agent 2 (Sharp Pricing & +EV Analyst): Clean context, Pinnacle No-Vig + xG + Agent 1 briefs."""
+    pricing_pack = []
+    for it in shortlist_items:
+        fx = it["fixture"]
+        fid = fx["fixture_id"]
+        pricing_pack.append(
+            {
+                "fixture_id": fid,
+                "kickoff_eet": fx["kickoff_eet"],
+                "date_eet": fx["date_eet"],
+                "home_team": fx["home_team"],
+                "away_team": fx["away_team"],
+                "league": fx["league"],
+                "country": fx["country"],
+                "bookmaker": fx["bookmaker"],
+                "is_pinnacle": fx["is_pinnacle"],
+                "liquidity_tier": fx["liquidity_tier"],
+                "min_ev_required_pct": fx["min_ev_required_pct"],
+                "xg_available": fx["xg_available"],
+                "xg_context": fx["xg_context"],
+                "poisson_lambdas": it["lambdas"],
+                "best_screen_signal": it["best_signal"],
+                "qualifying_selections": fx["qualifying_selections"][:12],
+                "agent1_brief": briefs_map.get(fid, {}),
+            }
+        )
+
+    sys_prompt = (
+        "You are Agent 2 (Sharp Pricing & +EV Analyst) for VIGZERO syndicate in a CLEAN context window. "
+        "Anchor tightly to Pinnacle No-Vig probabilities (sharpest market in the world). Only deviate when "
+        "verified xG fundamentals + Agent 1 team news/tactics/motivation genuinely justify a mispricing. "
+        "Rules:\n"
+        "- SINGLES ONLY (1X2, Asian Handicap, Over/Under). Max 1 proposal per fixture_id.\n"
+        "- Decimal odds >= 1.80 strictly.\n"
+        "- EV% = ((odds * fair_prob) - 1) * 100 MUST clear min_ev_required_pct (+2.0% sharp, +3.0% low_liquidity, +3.5% restricted).\n"
+        "- Never inflate fair_prob artificially (> +8% EV vs Pinnacle No-Vig is almost always model error unless major confirmed injury/rotation news).\n"
+        "- Return ONLY valid JSON: {\"proposals\": [{\"fixture_id\": \"...\", \"market_key\": \"...\", \"market_type\": \"1X2|Asian Handicap|Over/Under\", "
+        "\"side\": \"Home|Draw|Away|Over|Under\", \"line\": null_or_number, \"selection\": \"...\", \"odds\": 2.10, "
+        "\"pinnacle_novig_prob\": 0.48, \"fair_prob\": 0.505, \"thesis\": \"...\"}]}. "
+        "If no fixture truly has +EV, return {\"proposals\": []}."
+    )
+    user_prompt = (
+        f"Pass mode: {mode}. Active syndicate rules:\n"
+        + json.dumps(rules_doc.get("active_rules", {}), indent=2)
+        + "\n\nEvaluate these fixtures and propose ONLY genuine +EV singles:\n"
+        + json.dumps(pricing_pack, indent=2, ensure_ascii=False)
+    )
+    res = call_gemini_json(api_key, sys_prompt, user_prompt, use_google_search=False)
+    proposals_raw = res.get("proposals") or []
+
+    # Hydrate proposals with exact canonical fixture metadata & Agent 0 line movement
+    fx_by_id = {it["fixture"]["fixture_id"]: it["fixture"] for it in shortlist_items}
+    hydrated: List[Dict[str, Any]] = []
+    for p in proposals_raw:
+        fid = str(p.get("fixture_id") or "")
+        fx = fx_by_id.get(fid)
+        if not fx:
+            continue
+        # Match exact canonical selection from Agent 0 so odds/novig/line_movement can never be hallucinated
+        sel_match = None
+        for s in fx.get("qualifying_selections", []):
+            if s.get("market_key") == p.get("market_key") or (
+                s.get("market_type") == p.get("market_type")
+                and s.get("side") == p.get("side")
+                and s.get("line") == p.get("line")
+            ):
+                sel_match = s
+                break
+        if not sel_match:
+            continue
+        fair_prob = float(p.get("fair_prob") or 0.0)
+        if not (0.05 <= fair_prob <= 0.95):
+            continue
+        hydrated.append(
+            {
+                "fixture_id": fid,
+                "kickoff_eet": fx["kickoff_eet"],
+                "date_eet": fx["date_eet"],
+                "home_team": fx["home_team"],
+                "away_team": fx["away_team"],
+                "league": fx["league"],
+                "country": fx["country"],
+                "liquidity_tier": fx["liquidity_tier"],
+                "bookmaker": fx["bookmaker"],
+                "market_key": sel_match["market_key"],
+                "market_type": sel_match["market_type"],
+                "side": sel_match["side"],
+                "line": sel_match.get("line"),
+                "selection": sel_match["selection"],
+                "odds": sel_match["odds"],
+                "pinnacle_novig_prob": sel_match["novig_prob"],
+                "pinnacle_novig_odds": sel_match["novig_odds"],
+                "fair_prob": round(fair_prob, 4),
+                "line_movement": sel_match.get("line_movement") or {},
+                "agent1_context": briefs_map.get(fid, {}),
+                "agent2_thesis": str(p.get("thesis") or ""),
+            }
+        )
+
+    eng.save_json(RUNTIME_DIR / "agent2_proposals.json", {"generated_eet": a0.iso_sofia(), "proposals": hydrated})
+    return hydrated
+
+
+def run_agent3_risk_audit(
+    api_key: str,
+    proposals: List[Dict[str, Any]],
+    ledger: Dict[str, Any],
+    mode: str,
+) -> List[Dict[str, Any]]:
+    """Agent 3 (Syndicate Risk Manager & Devil's Advocate): Blank context, attacks Agent 2 theses."""
+    if not proposals:
+        eng.save_json(RUNTIME_DIR / "agent3_audited.json", {"generated_eet": a0.iso_sofia(), "proposals": []})
+        return []
+
+    audit_pack = [
+        {
+            "fixture_id": p["fixture_id"],
+            "match": f"{p['home_team']} vs {p['away_team']}",
+            "league": p["league"],
+            "selection": p["selection"],
+            "odds": p["odds"],
+            "pinnacle_novig_prob": p["pinnacle_novig_prob"],
+            "fair_prob": p["fair_prob"],
+            "ev_pct": round(((p["odds"] * p["fair_prob"]) - 1.0) * 100.0, 2),
+            "line_movement": p["line_movement"],
+            "agent2_thesis": p["agent2_thesis"],
+            "agent1_news_and_sentiment": {
+                "team_news": (p.get("agent1_context") or {}).get("team_news"),
+                "sentiment": (p.get("agent1_context") or {}).get("sentiment"),
+                "public_hype_side": (p.get("agent1_context") or {}).get("public_hype_side"),
+            },
+        }
+        for p in proposals
+    ]
+
+    sys_prompt = (
+        "You are Agent 3 (Syndicate Risk Manager & Devil's Advocate) in a BLANK context window. "
+        "Your job is to protect bankroll from confirmation bias, public-hype traps, phantom xG noise, and toxic sharp steam. "
+        "For EVERY proposal:\n"
+        "1. Attack Agent 2's thesis ruthlessly.\n"
+        "2. Enforce Contrarian Sentiment check: set contrarian_veto=true and verdict='NO BET' if we are buying into public media hype or recency bias.\n"
+        "3. Enforce Pinnacle Reverse-Steam check: if implied_prob_shift_pct <= -2.5% against our side without verified public news explaining it, set verdict='NO BET' (or steam_action='HALF_STAKE' only if mild -2.5% to -3.4%).\n"
+        "4. Reject thin-data lower leagues with unverified news where xG alone is unreliable.\n"
+        "Return ONLY valid JSON: {\"reviews\": [{\"fixture_id\": \"...\", \"verdict\": \"APPROVE|NO BET\", "
+        "\"contrarian_veto\": false, \"contrarian_check\": \"PASS/VETO explanation\", "
+        "\"steam_explained_by_public_news\": false, \"steam_action\": \"PASS|HALF_STAKE|VETO\", "
+        "\"steam_check\": \"PASS/CAUTION/VETO explanation\", \"veto_reason\": \"...\", \"audit_summary\": \"...\"}]}."
+    )
+    user_prompt = (
+        f"Pass mode: {mode}. Current bankroll state:\n"
+        + json.dumps(ledger.get("bankroll", {}), indent=2)
+        + "\n\nAudit these Agent 2 proposals:\n"
+        + json.dumps(audit_pack, indent=2, ensure_ascii=False)
+    )
+    res = call_gemini_json(api_key, sys_prompt, user_prompt, use_google_search=False)
+    reviews_by_id = {str(r.get("fixture_id") or ""): r for r in (res.get("reviews") or [])}
+
+    audited: List[Dict[str, Any]] = []
+    for p in proposals:
+        out = dict(p)
+        rev = reviews_by_id.get(p["fixture_id"]) or {
+            "verdict": "NO BET",
+            "veto_reason": "Missing Agent 3 explicit approval (fail-closed).",
+        }
+        out["agent3_review"] = rev
+        audited.append(out)
+
+    eng.save_json(RUNTIME_DIR / "agent3_audited.json", {"generated_eet": a0.iso_sofia(), "proposals": audited})
+    return audited
+
+
+def run_cloud_pass(mode: str, date_str: str) -> int:
+    print(f"[VIGZERO CLOUD] Starting {mode.upper()} pass for {date_str} ({a0.iso_sofia()})")
+
+    # Stage 0: Always settle finished open bets FIRST (updates bankroll & clears completed games)
+    settle_out = a0.run_settlement_fetch()
+    ready_count = len(settle_out.get("ready_to_settle") or [])
+    print(f"[VIGZERO CLOUD] Agent 0 settlement fetch: {ready_count} bet(s) ready to grade")
+    if ready_count > 0:
+        ledger = eng.load_json(LEDGER_PATH)
+        rules_doc = eng.load_json(CHANGELOG_PATH)
+        audit_rep = eng.run_agent4_audit(ledger, rules_doc, settle_out["ready_to_settle"])
+        eng.save_json(LEDGER_PATH, ledger)
+        eng.save_json(CHANGELOG_PATH, rules_doc)
+        print(
+            f"[VIGZERO CLOUD] Agent 4 graded {len(audit_rep['graded'])} bet(s) | "
+            f"Bankroll: {audit_rep['bankroll']['current']:.2f}u | "
+            f"Rule changes: {len(audit_rep['rule_changes'])}"
+        )
+
+    # Stage 1: Agent 0 full 12:00->12:30 next-day slate scan & Pinnacle snapshot
+    slate = a0.run_slate_scan(mode=mode, date_str=date_str, include_recent_match_xg=False, max_fixtures=0)
+    st = slate["stats"]
+    print(
+        f"[VIGZERO CLOUD] Agent 0 {mode} scan complete: {st['qualifying_fixtures']} qualifying "
+        f"({st['pinnacle_priced_fixtures']} Pinnacle, {st['xg_enriched_fixtures']} xG, "
+        f"pagination_complete={st.get('pagination', {}).get('complete')}, "
+        f"errors={st.get('per_fixture_errors_count', 0)})"
+    )
+
+    if st["qualifying_fixtures"] == 0:
+        print("[VIGZERO CLOUD] Zero qualifying fixtures in window; skipping Agents 1-3.")
+        return 0
+
+    gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    if not gemini_key:
+        print(
+            "[VIGZERO CLOUD] GEMINI_API_KEY not configured in GitHub Secrets; "
+            "Agent 0 settlement/audit/snapshots completed cleanly, skipping LLM Agents 1-3."
+        )
+        return 0
+
+    # Stage 2: Deterministic 100% Full-Slate Quantitative Pre-Screen
+    ledger = eng.load_json(LEDGER_PATH)
+    rules_doc = eng.load_json(CHANGELOG_PATH)
+    screen = prescreen_slate(slate, ledger, max_shortlist=16)
+    print(
+        f"[VIGZERO CLOUD] 100% pre-screen evaluated {screen['total_screened']} fixtures -> "
+        f"{screen['candidates_flagged']} flagged -> {screen['shortlisted']} shortlisted for Agents 1-3."
+    )
+    if screen["shortlisted"] == 0:
+        print("[VIGZERO CLOUD] No fixtures cleared quantitative value/steam pre-screen.")
+        return 0
+
+    # Stage 3-5: Isolated Agent 1 (Live Search) -> Agent 2 (Clean) -> Agent 3 (Blank)
+    briefs_map = run_agent1_context(gemini_key, screen["items"], mode)
+    print(f"[VIGZERO CLOUD] Agent 1 completed {len(briefs_map)} live-search context briefs.")
+
+    proposals = run_agent2_pricing(gemini_key, screen["items"], briefs_map, rules_doc, mode)
+    print(f"[VIGZERO CLOUD] Agent 2 proposed {len(proposals)} +EV single(s).")
+
+    audited = run_agent3_risk_audit(gemini_key, proposals, ledger, mode)
+    approved, rejected = eng.evaluate_and_size_slate(audited, ledger, rules_doc, pass_mode=mode)
+    eng.commit_approved_bets(ledger, approved, rules_doc, pass_mode=mode)
+
+    # On final pass, drop unconfirmed PROVISIONAL bets whose kickoff hasn't passed and were NOT re-approved
+    if mode == "final":
+        approved_fids = {str(b.get("fixture_id")) for b in approved}
+        now_dt = a0.now_sofia()
+        kept_bets = []
+        dropped = 0
+        for b in ledger.get("bets", []):
+            if b.get("status") == "PROVISIONAL" and str(b.get("fixture_id")) not in approved_fids:
+                try:
+                    ko = a0.datetime.fromisoformat(b["kickoff_eet"])
+                    if ko > now_dt:
+                        dropped += 1
+                        continue
+                except Exception:
+                    pass
+            kept_bets.append(b)
+        if dropped:
+            ledger["bets"] = kept_bets
+            print(f"[VIGZERO CLOUD] Dropped {dropped} unconfirmed future PROVISIONAL pick(s) on final pass.")
+
+    eng.save_json(LEDGER_PATH, ledger)
+    print(
+        f"[VIGZERO CLOUD] Agent 3 + vigzero_engine finished: "
+        f"{len(approved)} APPROVED, {len(rejected)} REJECTED | "
+        f"Bankroll: {ledger['bankroll']['current']:.2f}u"
+    )
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="VIGZERO Headless 5-Agent Cloud Runner")
+    parser.add_argument("--mode", choices=["early", "final"], required=True)
+    parser.add_argument("--date", default=a0.now_sofia().strftime("%Y-%m-%d"))
+    args = parser.parse_args()
+    return run_cloud_pass(mode=args.mode, date_str=args.date)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

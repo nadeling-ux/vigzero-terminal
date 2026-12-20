@@ -23,70 +23,65 @@ Never commit `.env`, API keys, or files under `runtime/`. Only commit `betting_l
 - **Late-Opening Line Catch**: The `18:00` final pass re-scans **all remaining unstarted fixtures** through `12:30` tomorrow so overnight Americas & next-morning Asia/Oceania fixtures whose Pinnacle lines open in the afternoon are also captured and priced.
 
 ## 12:00 Daily Procedure (`early` pass)
-0. **Settle completed prior-day/overnight bets first** (so finished matches clear out of `Active Pending Slate` and Quarter-Kelly sizes today's picks off the true bankroll):
+0. **Sync repo & settle completed prior-day/overnight bets first** (so finished matches clear out of `Active Pending Slate` and Quarter-Kelly sizes today's picks off the true bankroll):
    ```bash
+   git pull --rebase origin main
    python3 agent0_market_scout.py --mode settle
    python3 vigzero_engine.py audit --settlements runtime/settlement_input.json --commit
    ```
-1. Run **Agent 0** (uncapped full window):
+1. Run **Agent 0** (uncapped full window) and **CHECKPOINT PUSH #1 immediately** (never wait for Agents 1–3 before publishing settlements & odds snapshots to the live dashboard!):
    ```bash
    python3 agent0_market_scout.py --mode early
+   git add betting_ledger.json odds_snapshots.json rules_changelog.json
+   git diff --cached --quiet || (git commit -m "syndicate(early-checkpoint): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:00 EET settle & snapshot" && git pull --rebase origin main && git push origin main)
    ```
-   Inspect `runtime/slate_early.json`. Confirm `stats.pagination.complete == true` and note `window_start_eet` → `window_end_eet`. If `qualifying_fixtures == 0`, skip Agents 1–3 and commit `betting_ledger.json` / `odds_snapshots.json` / `rules_changelog.json` if changed.
+   Inspect `runtime/slate_early.json`. Confirm `stats.pagination.complete == true` and note `window_start_eet` → `window_end_eet`. If `qualifying_fixtures == 0`, stop cleanly.
 2. **Quantitative Pre-Screen (100% of `qualifying_fixtures`)**:
-   - Evaluate EVERY qualifying fixture in `runtime/slate_early.json` (all leagues & all kickoff hours through `12:30` tomorrow) using xG/Dixon-Coles model edge vs Pinnacle No-Vig and opening-to-current movement so zero regions or late kickoffs are missed.
-3. Spawn **Agent 1 (Deep Context Scout)** via `invoke_subagent` (`TypeName: "research"` or `"self"` with live web search):
-   - Pass ALL shortlisted fixtures from the 100% pre-screen (prioritize Pinnacle-priced fixtures in active leagues, covering every time block in the 12:00–12:30 window).
-   - Require a concise 5-point brief per fixture: `(1) Team News`, `(2) Tactics`, `(3) Motivation & Schedule Spot`, `(4) Weather`, `(5) Public Sentiment`.
-   - Write output to `runtime/agent1_briefs.json`.
+   - Evaluate EVERY qualifying fixture in `runtime/slate_early.json` (all leagues & all kickoff hours through `12:30` tomorrow) using `vigzero_cloud_runner.prescreen_slate` so zero regions or late kickoffs are missed.
+3. Run **Agent 1 (Deep Context Scout via live web search)** directly in parallel search batches (do NOT spawn multiple slow nested subagents that risk timeouts) on shortlisted candidates; write 5-point briefs (`Team News`, `Tactics`, `Motivation`, `Weather`, `Public Sentiment`) to `runtime/agent1_briefs.json`.
 4. Spawn **Agent 2 (Sharp Pricing & +EV Analyst)** via a **fresh** `invoke_subagent` (clean context):
-   - Give it ONLY `runtime/slate_early.json` (Pinnacle No-Vig odds, line movement, and TheStatsAPI team/match `xg_context` when `xg_available` is true), `runtime/agent1_briefs.json`, and `rules_changelog.json`.
-   - Require explicit `fair_prob` (`0.00–1.00`), `EV% = (decimal_odds * fair_prob) - 1`, and a concise pricing thesis for every single `>= +2.0%` EV (`+3.0%` low-liq / `+3.5%` restricted).
+   - Give it ONLY `runtime/slate_early.json`, `runtime/agent1_briefs.json`, and `rules_changelog.json`.
    - Write proposals to `runtime/agent2_proposals.json`.
 5. Spawn **Agent 3 (Syndicate Risk Manager & Devil's Advocate)** via a **fresh blank-context** `invoke_subagent`:
    - Give it `runtime/agent2_proposals.json`, `runtime/agent1_briefs.json` (sentiment & news only), and `betting_ledger.json`.
-   - Require it to attack every thesis, enforce the Contrarian Sentiment check (set `contrarian_veto: true` if buying into public hype), and check Pinnacle steam.
    - Write audited proposals to `runtime/agent3_audited.json`.
 6. Run the deterministic sizing & guardrail engine:
    ```bash
    python3 vigzero_engine.py apply-risk --proposals runtime/agent3_audited.json --pass-mode early --commit
    ```
-7. Commit, push & verify GitHub Pages terminal update:
+7. **CHECKPOINT PUSH #2** — Commit, push with rebase retry, & verify GitHub Pages:
    ```bash
    gh auth status
    git add betting_ledger.json odds_snapshots.json rules_changelog.json
-   git diff --cached --quiet || git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:00 EET scan"
-   for i in 1 2 3; do git push origin main && break || sleep 5; done
+   git diff --cached --quiet || git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 12:00 EET provisional slate"
+   for i in 1 2 3; do git pull --rebase origin main && git push origin main && break || sleep 5; done
    gh api repos/nadeling-ux/vigzero-terminal/pages/builds/latest --jq '{status, commit, updated_at, error}'
    ```
 
 ## 18:00 Daily Procedure (`final` pass)
-1. Run **Agent 0 (Settlement)** & **Agent 4 (Quant Auditor)**:
+1. **Sync repo, run Agent 0 (Settlement) + Agent 4 (Quant Auditor) + Agent 0 (Final Scan), and CHECKPOINT PUSH #1 immediately** (guarantees the live dashboard ALWAYS receives settlements & updated bankroll within 60 seconds):
    ```bash
+   git pull --rebase origin main
    python3 agent0_market_scout.py --mode settle
    python3 vigzero_engine.py audit --settlements runtime/settlement_input.json --commit
+   python3 agent0_market_scout.py --mode final
+   git add betting_ledger.json odds_snapshots.json rules_changelog.json
+   git diff --cached --quiet || (git commit -m "syndicate(final-checkpoint): $(TZ=Europe/Sofia date +%Y-%m-%d) 18:00 EET audit & snapshot" && git pull --rebase origin main && git push origin main)
    ```
    Review any newly settled bets in `betting_ledger.json` and enrich `agent4_audit.lesson` if specific tactical/lineup post-mortem context applies. Never violate the `< 20` settled bet anti-overfitting lock.
-2. Run **Agent 0 (Final Line Movement & Late-Opening Scan)**:
-   ```bash
-   python3 agent0_market_scout.py --mode final
-   ```
-   Confirm `stats.pagination.complete == true` across all remaining fixtures through `12:30` tomorrow.
-3. **Quantitative Pre-Screen (100% of remaining `qualifying_fixtures`)** + isolated **Agent 1 → Agent 2 (Clean Context) → Agent 3 (Blank Context)** on `runtime/slate_final.json`:
+2. **Quantitative Pre-Screen (100% of remaining `qualifying_fixtures`)** + **Agent 1 (parallel live web search)** → **Agent 2 (Clean Context subagent)** → **Agent 3 (Blank Context subagent)** on `runtime/slate_final.json`:
    - Screen 100% of unstarted fixtures through `12:30` tomorrow (including newly priced Americas overnight & next-morning Asia/Oceania matches plus all existing `PROVISIONAL` bets).
-   - Agent 1 refreshes late lineup confirmations / injury scratches / weather shifts.
-   - Agent 2 re-prices with updated Pinnacle No-Vig odds & 12:00→18:00 line movement.
-   - Agent 3 enforces Contrarian Sentiment check AND Pinnacle Reverse-Steam check (if sharp money steamed heavily against our side `<= -2.5%` implied prob shift between 12:00 and 18:00 without public news, veto or halve stake).
-   - Remove any `PROVISIONAL` bets from today that failed final lineup/steam confirmation before committing confirmed `PENDING` bets.
-4. Run deterministic sizing & commit:
+   - Agent 3 enforces Contrarian Sentiment check AND Pinnacle Reverse-Steam check (`<= -2.5%` implied prob shift between 12:00 and 18:00 without public news).
+   - Remove any future `PROVISIONAL` bets from today that failed final lineup/steam confirmation before committing confirmed `PENDING` bets.
+3. Run deterministic sizing & commit:
    ```bash
    python3 vigzero_engine.py apply-risk --proposals runtime/agent3_audited.json --pass-mode final --commit
    ```
-5. Commit, push & verify GitHub Pages terminal update:
+4. **CHECKPOINT PUSH #2** — Commit, push with rebase retry, & verify GitHub Pages:
    ```bash
    gh auth status
    git add betting_ledger.json odds_snapshots.json rules_changelog.json
-   git diff --cached --quiet || git commit -m "syndicate(final): $(TZ=Europe/Sofia date +%Y-%m-%d) 18:00 EET audit & slate"
-   for i in 1 2 3; do git push origin main && break || sleep 5; done
+   git diff --cached --quiet || git commit -m "syndicate(final): $(TZ=Europe/Sofia date +%Y-%m-%d) 18:00 EET audit & final slate"
+   for i in 1 2 3; do git pull --rebase origin main && git push origin main && break || sleep 5; done
    gh api repos/nadeling-ux/vigzero-terminal/pages/builds/latest --jq '{status, commit, updated_at, error}'
    ```
