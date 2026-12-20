@@ -23,11 +23,16 @@ Never commit `.env`, API keys, or files under `runtime/`. Only commit `betting_l
 - **Late-Opening Line Catch**: The `18:00` final pass re-scans **all remaining unstarted fixtures** through `12:30` tomorrow so overnight Americas & next-morning Asia/Oceania fixtures whose Pinnacle lines open in the afternoon are also captured and priced.
 
 ## 12:00 Daily Procedure (`early` pass)
+0. **Settle completed prior-day/overnight bets first** (so finished matches clear out of `Active Pending Slate` and Quarter-Kelly sizes today's picks off the true bankroll):
+   ```bash
+   python3 agent0_market_scout.py --mode settle
+   python3 vigzero_engine.py audit --settlements runtime/settlement_input.json --commit
+   ```
 1. Run **Agent 0** (uncapped full window):
    ```bash
    python3 agent0_market_scout.py --mode early
    ```
-   Inspect `runtime/slate_early.json`. Confirm `stats.pagination.complete == true` and note `window_start_eet` → `window_end_eet`. If `qualifying_fixtures == 0`, skip Agents 1–3 and commit `odds_snapshots.json` if changed.
+   Inspect `runtime/slate_early.json`. Confirm `stats.pagination.complete == true` and note `window_start_eet` → `window_end_eet`. If `qualifying_fixtures == 0`, skip Agents 1–3 and commit `betting_ledger.json` / `odds_snapshots.json` / `rules_changelog.json` if changed.
 2. **Quantitative Pre-Screen (100% of `qualifying_fixtures`)**:
    - Evaluate EVERY qualifying fixture in `runtime/slate_early.json` (all leagues & all kickoff hours through `12:30` tomorrow) using xG/Dixon-Coles model edge vs Pinnacle No-Vig and opening-to-current movement so zero regions or late kickoffs are missed.
 3. Spawn **Agent 1 (Deep Context Scout)** via `invoke_subagent` (`TypeName: "research"` or `"self"` with live web search):

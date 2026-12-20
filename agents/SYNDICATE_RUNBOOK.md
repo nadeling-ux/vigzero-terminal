@@ -16,7 +16,9 @@ To prevent narrative anchoring and confirmation bias, the VIGZERO syndicate enfo
 
 ## Daily Schedule (Timezone: `Europe/Sofia`)
 
-### Pass 1 — 12:00 Daily: Early Slate Scan & Odds Snapshot
+### Pass 1 — 12:00 Daily: Prior-Day Settlement, Early Slate Scan & Odds Snapshot
+0. **Agent 0 (Settlement) & Agent 4 (Quant Audit)**: `python3 agent0_market_scout.py --mode settle && python3 vigzero_engine.py audit --settlements runtime/settlement_input.json --commit`
+   - Grades any completed prior-day/overnight `PENDING`/`PROVISIONAL` bets so finished matches clear out of `Active Pending Slate` and today's stakes size off the updated bankroll.
 1. **Agent 0**: `python3 agent0_market_scout.py --mode early`
    - Pulls 100% of daily senior fixtures (auto-dropping youth U17–U23, reserves, amateur, women's, friendlies).
    - Pulls Pinnacle odds (sharp fallback), computes Power No-Vig probabilities, saves 12:00 baseline in `odds_snapshots.json`, writes `runtime/slate_early.json`.
