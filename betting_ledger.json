@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-19T18:28:27+02:00",
+  "last_sync_eet": "2026-12-20T12:18:14+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 100.8712,
@@ -455,6 +455,84 @@
           "contrarian_check": "PASS — Fades public brand-name bias on recently-LaLiga 4th-place Girona and their extreme -11.3 GA luck (17 GA vs 28.29 xGA in ~17 matches); backing 6th-place Burgos at +214 (3.14) at El Plantio is genuinely contrarian.",
           "steam_check": "PASS — Pinnacle moved modestly in our favor from 12:30 to 17:30 (3.19 -> 3.14, +0.506% implied prob shift; Girona drifted 2.47 -> 2.54) ~1 hour pre-kickoff, mitigating thin Segunda injury reporting and ruling out hidden Burgos lineup shock.",
           "kelly_math": "f*=2.88% × 0.25x = 0.72% (0.73 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    },
+    {
+      "id": "VZ-20261220-mt_982064394",
+      "fixture_id": "mt_982064394",
+      "kickoff_eet": "2026-12-20T15:00:00+02:00",
+      "date_eet": "2026-12-20",
+      "home_team": "FC Vaduz",
+      "away_team": "FC Lugano",
+      "league": "Swiss Super League",
+      "country": "Switzerland",
+      "league_id": "comp_4084",
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "market_key": "AH::Home::0.5",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 0.5,
+      "selection": "FC Vaduz +0.5 AH",
+      "odds": 1.99,
+      "pinnacle_novig_prob": 0.490325,
+      "pinnacle_novig_odds": 2.0395,
+      "fair_prob": 0.521694,
+      "ev_pct": 3.817,
+      "line_movement": {
+        "early_odds_1200": 1.99,
+        "final_odds_1800": null,
+        "delta_odds": 0.0,
+        "implied_prob_shift_pct": 0.0,
+        "direction": "BASELINE_1200"
+      },
+      "kelly_full_pct": 3.856,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.964,
+      "stake_units": 0.97,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-20T12:18:14+02:00",
+      "updated_eet": "2026-12-20T12:18:14+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Verified managers: Marc Schneider (Vaduz) vs Mattia Croci-Torti (Lugano). HUGE AVAILABILITY & REST HIT FOR LUGANO: Three confirmed yellow-card suspensions — Antonios Papadopoulos (key CB/set-piece threat who scored vs both Thun and Sint-Truiden), Mattia Zanotti, and Dereck Moncada (official FC Lugano preview). Secondary injury tracker (BetMines; limited club confirmation) lists Lugano absences: Anto Grgic, Kevin Behrens, Hannes Delcroix, Jason Parente (knee), and GK David von Ballmoos (illness, expected back ~Dec 21). Vaduz injuries (BetMines/Forebet; limited club confirmation): Denis Simani, Luca Mack, Stephan Seiler (knee surgery), Ranjan Neelakandan (knee surgery). Note: Vaduz GK Leon Schaffran's red card was back in the July opener, not current. REST DAYS: Lugano return in LESS THAN 72 HOURS after playing Thu night Dec 17 (2-0 win vs Sint-Truiden in UEFA Conference League MD6); Vaduz enjoyed a full 8-day rest since beating St. Gallen 2-1 on Sat Dec 12.",
+          "tactics": "Newly promoted Vaduz rely on compact defensive organization at home and quick vertical transitions via forward Lutfi Dalipi (scored brace in second-half turnaround at St. Gallen and scored vs Lugano in July). Lugano are the league's most consistent side across 3 competitions, typically dominant on set pieces and wide delivery (Papadopoulos & Steffen combined prominently in Round 1 and vs Thun), but losing Papadopoulos and Zanotti forces reshuffling in their backline and wing-back/flank balance.",
+          "motivation": "Swiss Super League Round 18 — final match of 2026 before the winter break (restarts Jan 16, 2027). Lugano lead the table (42 pts, 17 GP: 13W-3D-1L), 2 points ahead of Young Boys (who play at Servette later Sunday at 16:30 CET), with a direct Lugano vs YB clash opening 2027 on Jan 16; Croci-Torti explicitly stated they want to spend Christmas in 1st place. Vaduz sit 10th (15 pts, 17 GP: 4W-3D-10L, 30 GF/35 GA), 5 points clear of bottom club Lausanne-Sport, with 10 of their 15 points collected at Rheinpark Stadion (including home wins over Grasshopper 5-2, Lausanne 3-1, and Basel 3-0). Lugano already secured direct Conference League Round of 16 (4th place in league phase) on Thursday, eliminating playoff congestion.",
+          "weather": "Vaduz (Rheinpark Stadion, 14:00 CET): wetter.com and wetterkontor.de forecast 5-6°C (high ~7°C / low 3-5°C), persistent light rain (90% chance morning/midday, ~7.7 mm midday easing to 1.6 mm afternoon), and very light wind (2-7 km/h). Cool, wet pitch conditions without wind disruption.",
+          "sentiment": "Narrative frames league leaders Lugano as clear top dogs closing a dream 2026, risking overlooking how severe the <72h European turnaround plus 3 key suspensions (especially Papadopoulos) could bite at Rheinpark Stadion, where newly promoted Vaduz have repeatedly ambushed bigger names (Basel, Grasshopper) and carry momentum from their first away win in the East Derby at St. Gallen."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 52.17,
+          "pinnacle_novig_prob_pct": 49.03,
+          "ev_pct": 3.817,
+          "thesis": "Lugano have heavily overperformed finishing (+11.7 goals above 31.3 xG), while Vaduz's 1.88 xGF/m exceeds Lugano's 1.84. Calibrated DC (lambdas 1.49 vs 1.87) puts Vaduz +0.5 AH at 54.38% vs Pinnacle 49.03% (+8.22% DC EV, +10.80% raw xG EV); 75/25 blend starts at 50.37% (+0.24% pre-news). Lugano face a <72h Thu UECL turnaround vs Vaduz 8d rest plus 3 confirmed suspensions (Papadopoulos, Zanotti, Moncada; GK von Ballmoos ill in tracker) — ~+4.0 pp nominal hit. Discounted 55% for Lugano -0.5 drifting -2.19% (1.84->1.917) while Vaduz +0.5 stayed flat at 1.990 (BASELINE_1200) yields +1.80 pp residual. Final fair 52.17% @ 1.990 = +3.82% EV."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "contrarian_check": "PASS — Fades table-topping FC Lugano (42 pts, 13W-3D-1L, dream 2026 narrative) by backing newly promoted 10th-place Vaduz +0.5 AH at Rheinpark Stadion (10 of 15 pts earned at home, beating Basel 3-0 and Grasshopper 5-2) with draw protection.",
+          "steam_check": "PASS — Vaduz +0.5 sits at BASELINE_1200 (1.99, 0.0% shift) while Lugano -0.5 drifted -2.18% (1.84 -> 1.917, -2.19% per Agent 2); zero adverse sharp steam against Vaduz. Note: final_odds_1800 is null (15:00 EET kickoff), so monitor line/XI pre-kickoff.",
+          "kelly_math": "f*=3.86% × 0.25x = 0.96% (0.97 u)"
         },
         "agent4_audit": {
           "closing_novig_odds": null,
