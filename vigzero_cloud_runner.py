@@ -290,15 +290,19 @@ def _strip_json_fences(text: str) -> str:
 
 
 _DISCOVERED_MODELS_CACHE: Optional[List[str]] = None
+_WORKING_MODEL_CACHE: Optional[str] = None
 
 
 def discover_gemini_models(api_key: str) -> List[str]:
     """
     Dynamically query Google AI Studio's live model catalog so VIGZERO automatically
-    uses the newest active Gemini Pro/Flash models and never breaks when older models retire.
+    uses active Gemini Flash / Flash-Lite / Pro models (free tier OR paid tier) and
+    never breaks when older models retire.
     """
     global _DISCOVERED_MODELS_CACHE
     if _DISCOVERED_MODELS_CACHE:
+        if _WORKING_MODEL_CACHE and _WORKING_MODEL_CACHE in _DISCOVERED_MODELS_CACHE:
+            return [_WORKING_MODEL_CACHE] + [m for m in _DISCOVERED_MODELS_CACHE if m != _WORKING_MODEL_CACHE]
         return list(_DISCOVERED_MODELS_CACHE)
 
     override = (os.getenv("VIGZERO_GEMINI_MODEL") or "").strip()
@@ -326,34 +330,41 @@ def discover_gemini_models(api_key: str) -> List[str]:
                     continue
                 valid.append(name)
 
-            def _rank(name: str) -> Tuple[int, int, float, int, str]:
+            def _rank(name: str) -> Tuple[int, float, int, str]:
                 low = name.lower()
-                # Prefer Flash first on free tier (fast, high RPD, Google Search grounding supported)
-                # and Pro second, preferring higher version numbers and stable aliases over dated/exp builds.
                 m_ver = re.search(r"gemini-(\d+(?:\.\d+)?)", low)
                 ver = float(m_ver.group(1)) if m_ver else 0.0
-                is_lite = 1 if "lite" in low else 0
                 is_preview = 1 if ("preview" in low or "exp" in low) else 0
-                # Prefer flash (0) then pro (1) then others (2) for highest reliability & quota headroom
-                tier = 0 if "flash" in low else (1 if "pro" in low else 2)
-                return (is_lite, tier, -ver, is_preview, name)
+                # Try Flash (0), then Flash-Lite (1 — free-tier default), then Pro (2), then other (3)
+                if "flash-lite" in low:
+                    tier = 1
+                elif "flash" in low:
+                    tier = 0
+                elif "pro" in low:
+                    tier = 2
+                else:
+                    tier = 3
+                return (tier, -ver, is_preview, name)
 
             valid.sort(key=_rank)
-            for name in valid:
+            # Interleave top Flash, Flash-Lite, and Pro so free-tier keys hit flash-lite quickly
+            flash_std = [n for n in valid if "flash" in n.lower() and "lite" not in n.lower()][:3]
+            flash_lite = [n for n in valid if "flash-lite" in n.lower() or ("lite" in n.lower() and "flash" in n.lower())][:4]
+            pro_list = [n for n in valid if "pro" in n.lower()][:2]
+            for name in flash_std + flash_lite + pro_list + valid:
                 if name not in candidates:
                     candidates.append(name)
-            print(f"[VIGZERO CLOUD] Discovered {len(valid)} live Gemini models; top candidates: {candidates[:6]}")
+            print(f"[VIGZERO CLOUD] Discovered {len(valid)} live Gemini models; ranked order: {candidates[:10]}")
         else:
             print(f"[VIGZERO CLOUD] Model catalog lookup returned HTTP {resp.status_code}: {resp.text[:200]}")
     except Exception as exc:
         print(f"[VIGZERO CLOUD] Model catalog lookup failed ({exc}); using fallback list.")
 
-    # Safe fallback aliases if listing fails
-    for fb in ("gemini-flash-latest", "gemini-pro-latest", "gemini-3-flash-preview", "gemini-3-pro-preview", "gemini-2.5-flash", "gemini-2.5-pro"):
+    for fb in ("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest", "gemini-pro-latest"):
         if fb not in candidates:
             candidates.append(fb)
 
-    _DISCOVERED_MODELS_CACHE = candidates[:8]
+    _DISCOVERED_MODELS_CACHE = candidates[:14]
     return list(_DISCOVERED_MODELS_CACHE)
 
 
@@ -365,6 +376,7 @@ def call_gemini_json(
     model: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Stateless isolated Gemini REST API call returning parsed JSON with automatic model fallback."""
+    global _WORKING_MODEL_CACHE
     models_to_try = [model] if model else discover_gemini_models(api_key)
     last_err: Optional[Exception] = None
 
@@ -395,12 +407,14 @@ def call_gemini_json(
                     time.sleep(3 * (attempt + 1))
                     continue
                 if resp.status_code == 429:
-                    last_err = RuntimeError(f"Model {mdl} rate-limited (429): {resp.text[:180]}")
+                    txt = resp.text[:220]
+                    last_err = RuntimeError(f"Model {mdl} rate-limited (429): {txt}")
                     print(f"[VIGZERO CLOUD] {last_err}")
-                    if attempt < 1:
-                        time.sleep(5)
-                        continue
-                    break  # move to next model in fallback list
+                    # Zero free-tier quota or billing-required 429 -> skip immediately to next model
+                    if "limit: 0" in resp.text or "check your plan" in resp.text.lower() or attempt >= 1:
+                        break
+                    time.sleep(4)
+                    continue
                 if resp.status_code in (400, 403, 404):
                     last_err = RuntimeError(f"Model {mdl} HTTP {resp.status_code}: {resp.text[:220]}")
                     print(f"[VIGZERO CLOUD] {last_err}")
@@ -415,6 +429,7 @@ def call_gemini_json(
                 parsed = json.loads(_strip_json_fences(raw_text))
                 if not isinstance(parsed, dict):
                     raise RuntimeError(f"Expected top-level JSON object from Gemini ({mdl})")
+                _WORKING_MODEL_CACHE = mdl
                 print(f"[VIGZERO CLOUD] Gemini call succeeded on model={mdl} (search={use_google_search})")
                 return parsed
             except Exception as exc:
@@ -425,8 +440,31 @@ def call_gemini_json(
     raise RuntimeError(f"Gemini API call failed across models {models_to_try}: {last_err}")
 
 
+def _fetch_google_news_headlines(home_team: str, away_team: str, league: str, limit: int = 5) -> List[str]:
+    """Free live Google News RSS headline lookup used as fallback if Gemini Search Grounding is quota-limited."""
+    import xml.etree.ElementTree as ET
+    from urllib.parse import quote_plus
+
+    query = f'"{home_team}" "{away_team}" football injury OR lineup OR preview'
+    url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
+    try:
+        resp = requests.get(url, timeout=12, headers={"User-Agent": "VIGZERO-Syndicate/1.0"})
+        if resp.status_code != 200:
+            return []
+        root = ET.fromstring(resp.text)
+        out: List[str] = []
+        for item in root.findall(".//item")[:limit]:
+            title = (item.findtext("title") or "").strip()
+            pub = (item.findtext("pubDate") or "").strip()
+            if title:
+                out.append(f"{title} ({pub})" if pub else title)
+        return out
+    except Exception:
+        return []
+
+
 def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode: str) -> Dict[str, Dict[str, Any]]:
-    """Agent 1 (Deep Context Scout): Live Google Search grounding, ZERO odds/EV visibility."""
+    """Agent 1 (Deep Context Scout): Live Google Search grounding (with RSS news fallback), ZERO odds/EV visibility."""
     fixture_stubs = [
         {
             "fixture_id": it["fixture"]["fixture_id"],
@@ -442,7 +480,7 @@ def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode
     ]
     sys_prompt = (
         "You are Agent 1 (Deep Context Scout) for VIGZERO sharp soccer betting syndicate. "
-        "Use live Google Search to gather factual, verified pre-match intelligence ONLY. "
+        "Gather factual, verified pre-match intelligence ONLY. "
         "You have ZERO access to odds or betting lines. Never fabricate injuries or lineups—if reliable "
         "team news is unavailable for a smaller league, explicitly state 'Thin public reporting'. "
         "Return ONLY a valid JSON object matching: "
@@ -454,7 +492,22 @@ def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode
         f"schedule congestion, weather, and public/media sentiment for these {len(fixture_stubs)} senior soccer fixtures:\n"
         + json.dumps(fixture_stubs, indent=2, ensure_ascii=False)
     )
-    res = call_gemini_json(api_key, sys_prompt, user_prompt, use_google_search=True)
+    try:
+        res = call_gemini_json(api_key, sys_prompt, user_prompt, use_google_search=True)
+    except Exception as search_err:
+        print(f"[VIGZERO CLOUD] Native Google Search grounding unavailable ({search_err}); falling back to live Google News RSS + Gemini.")
+        enriched_stubs = []
+        for st in fixture_stubs:
+            st_copy = dict(st)
+            st_copy["live_news_headlines"] = _fetch_google_news_headlines(st["home_team"], st["away_team"], st["league"])
+            enriched_stubs.append(st_copy)
+        fallback_prompt = (
+            f"Pass mode: {mode}. Synthesize factual 5-point pre-match briefs using the live Google News headlines "
+            f"provided for each fixture (if headlines are empty, explicitly write 'Thin public reporting' and never invent injuries):\n"
+            + json.dumps(enriched_stubs, indent=2, ensure_ascii=False)
+        )
+        res = call_gemini_json(api_key, sys_prompt, fallback_prompt, use_google_search=False)
+
     briefs_map: Dict[str, Dict[str, Any]] = {}
     for b in res.get("briefs") or []:
         fid = str(b.get("fixture_id") or "")
