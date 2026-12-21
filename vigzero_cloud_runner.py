@@ -846,18 +846,19 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
         eng.save_json(LEDGER_PATH, ledger)
         eng.save_json(CHANGELOG_PATH, rules_doc)
         print(
-            f"[VIGZERO CLOUD] Agent 4 graded {len(audit_rep['graded'])} bet(s) | "
-            f"Bankroll: {audit_rep['bankroll']['current']:.2f}u | "
-            f"Rule changes: {len(audit_rep['rule_changes'])}"
+            f"[VIGZERO CLOUD] Agent 4 graded {audit_rep.get('newly_settled_count', 0)} bet(s) "
+            f"(total non-void: {audit_rep.get('total_settled_non_void', 0)}) | "
+            f"Bankroll: {float((audit_rep.get('bankroll') or {}).get('current', 0.0)):.2f}u | "
+            f"Rule changes: {len(audit_rep.get('rule_changes') or [])}"
         )
 
     # Stage 1: Agent 0 full 12:00->12:30 next-day slate scan & Pinnacle snapshot
     slate = a0.run_slate_scan(mode=mode, date_str=date_str, include_recent_match_xg=False, max_fixtures=0)
-    st = slate["stats"]
+    st = slate.get("stats") or {}
     print(
-        f"[VIGZERO CLOUD] Agent 0 {mode} scan complete: {st['qualifying_fixtures']} qualifying "
-        f"({st['pinnacle_priced_fixtures']} Pinnacle, {st['xg_enriched_fixtures']} xG, "
-        f"pagination_complete={st.get('pagination', {}).get('complete')}, "
+        f"[VIGZERO CLOUD] Agent 0 {mode} scan complete: {st.get('qualifying_fixtures', 0)} qualifying "
+        f"({st.get('pinnacle_priced_fixtures', 0)} Pinnacle, {st.get('xg_enriched_fixtures', 0)} xG, "
+        f"pagination_complete={(st.get('pagination') or {}).get('complete')}, "
         f"errors={st.get('per_fixture_errors_count', 0)})"
     )
 

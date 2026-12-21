@@ -650,6 +650,69 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertEqual(rules_doc["current_version"], "vigzero_v1.1")
         self.assertIn("Volatile League", rules_doc["active_rules"]["blacklisted_leagues"])
 
+    def test_cloud_runner_stage0_settlement_continues_to_stage1(self) -> None:
+        import tempfile
+        from unittest import mock
+        import vigzero_cloud_runner as cr
+
+        ledger = make_clean_ledger()
+        ledger["bets"].append(
+            {
+                "id": "VZ-SETTLE-1",
+                "fixture_id": "mt_settle_1",
+                "date_eet": "2026-12-20",
+                "league": "Premier League",
+                "market_type": "1X2",
+                "side": "Home",
+                "line": None,
+                "selection": "Home FC (1X2)",
+                "odds": 2.10,
+                "fair_prob": 0.50,
+                "ev_pct": 5.0,
+                "stake_units": 1.0,
+                "status": "PENDING",
+            }
+        )
+        rules_doc = make_clean_rules()
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_ledger = Path(tmpdir) / "betting_ledger.json"
+            tmp_rules = Path(tmpdir) / "rules_changelog.json"
+            eng.save_json(tmp_ledger, ledger)
+            eng.save_json(tmp_rules, rules_doc)
+
+            scan_called = {"count": 0}
+
+            def _fake_settle():
+                return {
+                    "ready_to_settle": [
+                        {
+                            "bet_id": "VZ-SETTLE-1",
+                            "home_goals_90": 2,
+                            "away_goals_90": 0,
+                            "final_score": "2-0",
+                            "closing_novig_odds": 2.02,
+                            "closing_novig_prob": 0.495,
+                        }
+                    ]
+                }
+
+            def _fake_scan(**kwargs):
+                scan_called["count"] += 1
+                return {"fixtures": [], "stats": {"qualifying_fixtures": 0, "pinnacle_priced_fixtures": 0, "xg_enriched_fixtures": 0}}
+
+            with mock.patch.object(cr, "LEDGER_PATH", tmp_ledger), \
+                 mock.patch.object(cr, "CHANGELOG_PATH", tmp_rules), \
+                 mock.patch.object(cr.a0, "run_settlement_fetch", side_effect=_fake_settle), \
+                 mock.patch.object(cr.a0, "run_slate_scan", side_effect=_fake_scan):
+                rc = cr.run_cloud_pass(mode="early", date_str="2026-12-21")
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(scan_called["count"], 1, "Stage 1 scan MUST execute after Stage 0 settlement grades bets")
+            updated_ledger = eng.load_json(tmp_ledger)
+            self.assertEqual(updated_ledger["bets"][0]["status"], "WON")
+            self.assertGreater(updated_ledger["bankroll"]["current"], 100.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
