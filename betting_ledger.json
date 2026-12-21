@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-21T14:52:42+02:00",
+  "last_sync_eet": "2026-12-21T18:48:31+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 108.0543,
@@ -847,85 +847,6 @@
           "brier_score": 0.5631,
           "post_match_xg": null,
           "lesson": "Negative closing line value (-1.08% CLV vs closing 4.32); review pre-match pricing assumptions."
-        }
-      }
-    },
-    {
-      "id": "VZ-20261221-mt_895249097",
-      "fixture_id": "mt_895249097",
-      "kickoff_eet": "2026-12-21T19:00:00+02:00",
-      "date_eet": "2026-12-21",
-      "home_team": "Trabzonspor",
-      "away_team": "Kocaelispor",
-      "league": "Trendyol Süper Lig",
-      "country": "Turkey",
-      "league_id": null,
-      "liquidity_tier": "sharp",
-      "bookmaker": "Pinnacle",
-      "market_key": "AH::Away::1.0",
-      "market_type": "Asian Handicap",
-      "side": "Away",
-      "line": 1.0,
-      "selection": "Kocaelispor +1 AH",
-      "odds": 1.99,
-      "pinnacle_novig_prob": 0.490325,
-      "pinnacle_novig_odds": 2.0395,
-      "fair_prob": 0.52,
-      "ev_pct": 3.48,
-      "line_movement": {
-        "early_odds_1200": 2.29,
-        "final_odds_1800": 1.99,
-        "delta_odds": -0.3,
-        "implied_prob_shift_pct": 6.583,
-        "direction": "HEAVY_STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
-      },
-      "kelly_full_pct": 3.515,
-      "kelly_multiplier_used": 0.25,
-      "stake_pct": 0.879,
-      "stake_units": 0.95,
-      "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
-      "model_version": "vigzero_v1.0",
-      "created_eet": "2026-12-21T14:52:42+02:00",
-      "updated_eet": "2026-12-21T14:52:42+02:00",
-      "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
-      },
-      "agent_notes": {
-        "agent1_context": {
-          "team_news": "Pre-match preview articles exist, but no specific injury or suspension names appear in the headlines.",
-          "tactics": "Thomas Reis's Trabzonspor take on Selçuk İnan's Kocaelispor in the Trendyol Süper Lig.",
-          "motivation": "No specific table-stakes narratives reported in the headlines.",
-          "weather": "No weather alerts reported in pre-match headlines.",
-          "sentiment": "Steady mainstream preview coverage without a strong public lean."
-        },
-        "agent2_pricing": {
-          "fair_prob_pct": 52.0,
-          "pinnacle_novig_prob_pct": 49.03,
-          "ev_pct": 3.48,
-          "thesis": "Trabzonspor's 11 GA dramatically outperforms their 21.77 xGA (1.451/m), leaving only a +0.231 xGD/m edge over a defensively sound Kocaelispor side (1.120 xGA/m, xGD +0.243/m) across a solid 15-match sample. Heavy sharp Pinnacle steam (+6.58% implied prob shift from 2.29 to 1.99) confirms the market correcting toward Kocaelispor +1 AH, offering a conservative ~+3.5% EV edge."
-        },
-        "agent3_risk": {
-          "verdict": "APPROVE",
-          "contrarian_check": "PASS: Mainstream preview coverage shows no public lean (public_hype_side NONE). Backing Kocaelispor +1 AH is actually contrarian against Trabzonspor's table-level defensive mirage (11 GA vs 21.77 xGA, conceding 0.73 vs 1.451 xGA/m) and Turkish big-club reputation.",
-          "steam_check": "PASS (POST-STEAM CAUTION): Heavy +6.583% implied-prob shift FOR Kocaelispor +1 AH (2.29 to 1.99, no toxic reverse steam). No specific injury or suspension names appear in preview headlines to explain the 30-cent drop, which likely reflects sharp correction of Trabzonspor's xGA outlier or unreported local team news favoring Kocaelispor. Entering at 1.99 forfeits the fat opener value, so EV depends on a true +2.97 pp edge over Pinnacle's post-steam no-vig (0.490325).",
-          "kelly_math": "f*=3.52% × 0.25x = 0.88% (0.95 u)"
-        },
-        "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
         }
       }
     }
