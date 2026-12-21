@@ -982,6 +982,184 @@ def run_agent3_risk_audit(
     return audited
 
 
+def run_optional_fallback_slate(
+    api_key: str,
+    shortlist_items: List[Dict[str, Any]],
+    briefs_map: Dict[str, Dict[str, Any]],
+    rules_doc: Dict[str, Any],
+    ledger: Dict[str, Any],
+    mode: str,
+    max_picks: int = 2,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """
+    Triggered ONLY when the core syndicate pass produces 0 approved picks.
+    Selects 1-2 highest-conviction OPTIONAL singles (strictly >= 1.80 odds, EV >= +0.5%,
+    vetted by Agent 3 against hype/reverse-steam traps, sized strictly 0.50u-0.75u).
+    """
+    top_items = shortlist_items[:10]
+    if not top_items:
+        return [], []
+
+    pack = []
+    for it in top_items:
+        fx = it["fixture"]
+        fid = fx["fixture_id"]
+        best_mk = (it.get("best_signal") or {}).get("market_key")
+        hm, am, min_xg_m = _fixture_xg_sample(fx)
+        data_tier = _fixture_data_tier(fx)
+        pack.append(
+            {
+                "fixture_id": fid,
+                "kickoff_eet": fx["kickoff_eet"],
+                "home_team": fx["home_team"],
+                "away_team": fx["away_team"],
+                "league": fx["league"],
+                "bookmaker": fx["bookmaker"],
+                "data_tier": data_tier,
+                "xg_sample_matches": {"home": hm, "away": am, "min_matches": min_xg_m},
+                "xg_context": fx["xg_context"],
+                "poisson_lambdas": it["lambdas"],
+                "best_screen_signal": it["best_signal"],
+                "qualifying_selections": _prioritize_selections_for_agent2(
+                    fx.get("qualifying_selections") or [], best_market_key=best_mk, limit=12
+                ),
+                "agent1_brief": briefs_map.get(fid, {}),
+            }
+        )
+
+    sys_prompt = (
+        "You are Agent 2 (Sharp Pricing Analyst) running an OPTIONAL ACTION FALLBACK pass because today's "
+        "strict core +2.0% EV pass yielded 0 bets. Your job is to identify the 1 to 2 BEST available "
+        "OPTIONAL singles (strictly capped at 0.50u-0.75u by the risk engine) from these fixtures:\n"
+        "- SINGLES ONLY (1X2, Asian Handicap, Over/Under). Max 1 proposal per fixture_id. Prefer core odds 1.80 to 3.20.\n"
+        "- Decimal odds >= 1.80 strictly.\n"
+        "- Pick the highest-conviction lean supported by Pinnacle line movement, xG/goals fundamentals, form, or Agent 1 context "
+        "where fair_prob gives at least +0.5% to +2.5% EV over Pinnacle No-Vig.\n"
+        "- Avoid heavy reverse-steam traps (implied_prob_shift_pct <= -2.5%) and obvious public-hype traps.\n"
+        "- Return ONLY valid JSON: {\"proposals\": [{\"fixture_id\": \"...\", \"market_key\": \"...\", \"market_type\": \"1X2|Asian Handicap|Over/Under\", "
+        "\"side\": \"Home|Draw|Away|Over|Under\", \"line\": null_or_number, \"selection\": \"...\", \"odds\": 2.00, "
+        "\"pinnacle_novig_prob\": 0.50, \"fair_prob\": 0.51, \"thesis\": \"[OPTIONAL ACTION] ...\"}]}."
+    )
+    user_prompt = (
+        f"Pass mode: {mode} (OPTIONAL FALLBACK SLATE — max {max_picks} picks). "
+        "Select the 1-2 sharpest optional singles from today's remaining slate:\n"
+        + json.dumps(pack, indent=2, ensure_ascii=False)
+    )
+    res = call_gemini_json(
+        api_key, sys_prompt, user_prompt,
+        use_google_search=False, role="reasoning", thinking_level="HIGH",
+    )
+    proposals_raw = (res.get("proposals") or [])[: max_picks + 1]
+
+    fx_by_id = {it["fixture"]["fixture_id"]: it["fixture"] for it in top_items}
+    hydrated: List[Dict[str, Any]] = []
+    seen_fids: set[str] = set()
+    for p in proposals_raw:
+        fid = str(p.get("fixture_id") or "")
+        if not fid or fid in seen_fids or fid not in fx_by_id:
+            continue
+        fx = fx_by_id[fid]
+        sel_match = None
+        for s in fx.get("qualifying_selections", []):
+            if s.get("market_key") == p.get("market_key") or (
+                s.get("market_type") == p.get("market_type")
+                and s.get("side") == p.get("side")
+                and s.get("line") == p.get("line")
+            ):
+                sel_match = s
+                break
+        if not sel_match:
+            continue
+        fair_prob = float(p.get("fair_prob") or 0.0)
+        if not (0.05 <= fair_prob <= 0.95):
+            continue
+        seen_fids.add(fid)
+        hm, am, min_xg_m = _fixture_xg_sample(fx)
+        data_tier = _fixture_data_tier(fx)
+        hydrated.append(
+            {
+                "fixture_id": fid,
+                "kickoff_eet": fx["kickoff_eet"],
+                "date_eet": fx["date_eet"],
+                "home_team": fx["home_team"],
+                "away_team": fx["away_team"],
+                "league": fx["league"],
+                "country": fx["country"],
+                "liquidity_tier": fx["liquidity_tier"],
+                "bookmaker": fx["bookmaker"],
+                "data_tier": data_tier,
+                "xg_available": (data_tier == "XG"),
+                "shortlist_wave": 1,
+                "is_optional_fallback": True,
+                "xg_sample_matches": {"home": hm, "away": am, "min_matches": min_xg_m},
+                "market_key": sel_match["market_key"],
+                "market_type": sel_match["market_type"],
+                "side": sel_match["side"],
+                "line": sel_match.get("line"),
+                "selection": sel_match["selection"],
+                "odds": sel_match["odds"],
+                "pinnacle_novig_prob": sel_match["novig_prob"],
+                "pinnacle_novig_odds": sel_match["novig_odds"],
+                "fair_prob": round(fair_prob, 4),
+                "line_movement": sel_match.get("line_movement") or {},
+                "agent1_context": briefs_map.get(fid, {}),
+                "thesis": str(p.get("thesis") or ""),
+                "agent2_thesis": str(p.get("thesis") or ""),
+            }
+        )
+
+    if not hydrated:
+        return [], []
+
+    # Agent 3 still audits fallback picks to block reverse-steam & public-hype traps,
+    # while allowing thin-edge OPTIONAL picks (+0.5% EV, capped 0.50-0.75u).
+    audit_pack = [
+        {
+            "fixture_id": p["fixture_id"],
+            "match": f"{p['home_team']} vs {p['away_team']}",
+            "league": p["league"],
+            "selection": p["selection"],
+            "odds": p["odds"],
+            "pinnacle_novig_prob": p["pinnacle_novig_prob"],
+            "fair_prob": p["fair_prob"],
+            "ev_pct": round(((p["odds"] * p["fair_prob"]) - 1.0) * 100.0, 2),
+            "data_tier": p["data_tier"],
+            "line_movement": p["line_movement"],
+            "agent2_thesis": p["agent2_thesis"],
+            "agent1_news_and_sentiment": {
+                "team_news": (p.get("agent1_context") or {}).get("team_news"),
+                "sentiment": (p.get("agent1_context") or {}).get("sentiment"),
+                "public_hype_side": (p.get("agent1_context") or {}).get("public_hype_side"),
+            },
+        }
+        for p in hydrated
+    ]
+    a3_sys = (
+        "You are Agent 3 (Syndicate Risk Manager) auditing OPTIONAL ACTION FALLBACK picks (already capped at 0.50u-0.75u). "
+        "APPROVE the cleanest 1-2 picks that have NO toxic reverse-steam (implied_prob_shift_pct <= -2.5% without news) "
+        "and NO glaring public-hype trap. VETO only if there is a clear trap or major injury contradiction. "
+        "Return ONLY valid JSON: {\"reviews\": [{\"fixture_id\": \"...\", \"verdict\": \"APPROVE|NO BET\", "
+        "\"contrarian_veto\": false, \"contrarian_check\": \"...\", \"steam_explained_by_public_news\": false, "
+        "\"steam_action\": \"PASS|HALF_STAKE|VETO\", \"steam_check\": \"...\", \"veto_reason\": \"...\", \"audit_summary\": \"...\"}]}."
+    )
+    a3_res = call_gemini_json(
+        api_key, a3_sys,
+        f"Pass mode: {mode} (OPTIONAL FALLBACK). Audit:\n" + json.dumps(audit_pack, indent=2, ensure_ascii=False),
+        use_google_search=False, role="reasoning", thinking_level="HIGH",
+    )
+    reviews_by_id = {str(r.get("fixture_id") or ""): r for r in (a3_res.get("reviews") or [])}
+    audited = []
+    for p in hydrated:
+        out = dict(p)
+        out["agent3_review"] = reviews_by_id.get(p["fixture_id"]) or {"verdict": "NO BET", "veto_reason": "Missing review"}
+        audited.append(out)
+
+    approved_fb, rejected_fb = eng.evaluate_and_size_slate(
+        audited, ledger, rules_doc, pass_mode=mode, allow_optional_fallback=True
+    )
+    return approved_fb[:max_picks], rejected_fb
+
+
 def _stamp_ledger_sync(ledger: Dict[str, Any], rules_doc: Dict[str, Any]) -> None:
     """Refresh bankroll invariants and stamp live EET sync timestamp so dashboard always reflects latest run."""
     eng.refresh_bankroll_state(ledger, rules_doc.get("active_rules") or {})
@@ -1082,6 +1260,27 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
             eng.commit_approved_bets(ledger, approved_w2)
             approved.extend(approved_w2)
             rejected.extend(rejected_w2)
+
+    # Zero-Pick Optional Action Fallback: ONLY if core Waves 1+2 approved 0 picks AND no PENDING bets are already open
+    existing_pending = [b for b in ledger.get("bets", []) if b.get("status") == "PENDING"]
+    if len(approved) == 0 and len(existing_pending) == 0 and screen["items"]:
+        print(
+            "[VIGZERO CLOUD] Core model yielded 0 picks; running Optional Action Fallback (1-2 OPTIONAL picks, 0.50-0.75u)...",
+            flush=True,
+        )
+        try:
+            approved_fb, rejected_fb = run_optional_fallback_slate(
+                gemini_key, screen["items"], briefs_map, rules_doc, ledger, mode, max_picks=2
+            )
+            eng.commit_approved_bets(ledger, approved_fb)
+            approved.extend(approved_fb)
+            rejected.extend(rejected_fb)
+            print(
+                f"[VIGZERO CLOUD] Optional Action Fallback finished: {len(approved_fb)} OPTIONAL pick(s) approved.",
+                flush=True,
+            )
+        except Exception as fb_err:
+            print(f"[VIGZERO CLOUD] Optional Action Fallback failed ({fb_err}); continuing cleanly.", flush=True)
 
     # On final pass, drop unconfirmed PROVISIONAL bets whose kickoff hasn't passed and were NOT re-approved
     if mode == "final":

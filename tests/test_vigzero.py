@@ -840,6 +840,38 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertIn("EXPANDED_SHORTLIST_WAVE2", w2_b["optional_reasons"])
         self.assertLess(w2_b["stake_units"], 1.00)
 
+        # 3. Verify OPTIONAL_FALLBACK_SLATE (+1.0% EV) is rejected in core mode, approved at 0.50-0.75u in fallback mode
+        fb_prop = [
+            {
+                "fixture_id": "mt_fb_1",
+                "date_eet": "2026-12-21",
+                "home_team": "Chelsea",
+                "away_team": "Aston Villa",
+                "league": "Premier League",
+                "liquidity_tier": "sharp",
+                "data_tier": "XG",
+                "xg_available": True,
+                "is_optional_fallback": True,
+                "market_type": "Over/Under",
+                "side": "Over",
+                "line": 2.5,
+                "selection": "Over 2.5 Goals",
+                "odds": 2.00,
+                "pinnacle_novig_prob": 0.50,
+                "fair_prob": 0.505,  # +1.0% EV (< +2.0% core floor, >= +0.5% fallback floor)
+            }
+        ]
+        app_core, rej_core = eng.evaluate_and_size_slate(fb_prop, make_clean_ledger(), rules, pass_mode="final", allow_optional_fallback=False)
+        self.assertEqual(len(app_core), 0)
+        self.assertEqual(len(rej_core), 1)
+
+        app_fb, rej_fb = eng.evaluate_and_size_slate(fb_prop, make_clean_ledger(), rules, pass_mode="final", allow_optional_fallback=True)
+        self.assertEqual(len(app_fb), 1)
+        self.assertEqual(app_fb[0]["risk_tier"], "OPTIONAL")
+        self.assertIn("OPTIONAL_FALLBACK_SLATE", app_fb[0]["optional_reasons"])
+        self.assertGreaterEqual(app_fb[0]["stake_units"], 0.50)
+        self.assertLessEqual(app_fb[0]["stake_units"], 0.75)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

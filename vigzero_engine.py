@@ -200,6 +200,7 @@ def evaluate_and_size_slate(
     ledger: Dict[str, Any],
     rules_doc: Dict[str, Any],
     pass_mode: str = "final",
+    allow_optional_fallback: bool = False,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """
     Apply Agent 3's deterministic risk guardrails to Agent 2's +EV proposals.
@@ -250,6 +251,7 @@ def evaluate_and_size_slate(
         liquidity_tier = prop.get("liquidity_tier", "sharp")
         league = prop.get("league", "")
         country = prop.get("country", "")
+        is_fallback_opt = bool(allow_optional_fallback and prop.get("is_optional_fallback"))
 
         if bet_type != "SINGLE":
             reasons.append("PARLAY_FORBIDDEN_SINGLES_ONLY")
@@ -262,10 +264,11 @@ def evaluate_and_size_slate(
 
         ev_pct = compute_ev_pct(odds, fair_prob) if odds > 1.0 else -100.0
         min_ev_floor, block_reason = _get_min_ev_floor(league, country, market_type, liquidity_tier, rules)
+        effective_ev_floor = 0.5 if (is_fallback_opt and block_reason is None) else min_ev_floor
         if block_reason:
             reasons.append(block_reason)
-        elif min_ev_floor is not None and ev_pct < min_ev_floor:
-            reasons.append(f"EV_BELOW_FLOOR ({ev_pct:+.2f}% < +{min_ev_floor:.1f}%)")
+        elif effective_ev_floor is not None and ev_pct < effective_ev_floor:
+            reasons.append(f"EV_BELOW_FLOOR ({ev_pct:+.2f}% < +{effective_ev_floor:.1f}%)")
 
         # Correlation rule: max 1 bet per fixture
         if fixture_id in seen_fixtures:
@@ -300,7 +303,7 @@ def evaluate_and_size_slate(
         # Fractional Kelly sizing
         full_kelly_frac = compute_full_kelly_fraction(odds, fair_prob)
         raw_stake_pct = full_kelly_frac * active_kelly * steam_modifier * 100.0
-        if not reasons and raw_stake_pct < min_bet_pct:
+        if not reasons and not is_fallback_opt and raw_stake_pct < min_bet_pct:
             reasons.append(f"STAKE_BELOW_MIN_FLOOR ({raw_stake_pct:.2f}% < {min_bet_pct:.1f}%)")
 
         if reasons:
@@ -328,6 +331,8 @@ def evaluate_and_size_slate(
         is_restricted_seg = bool(min_ev_floor is not None and min_ev_floor >= float(rules.get("restricted_min_ev_pct", 3.5)))
 
         optional_reasons: List[str] = []
+        if is_fallback_opt:
+            optional_reasons.append("OPTIONAL_FALLBACK_SLATE")
         if not xg_available_flag or data_tier == "NON_XG":
             optional_reasons.append("NO_XG_DATA")
         if min_sample_m is not None and int(min_sample_m) > 0 and int(min_sample_m) < 10:
@@ -353,8 +358,9 @@ def evaluate_and_size_slate(
             opt_damp = 0.75 if (steam_modifier == 1.0 and not bk.get("circuit_breaker_active")) else 1.0
             opt_pct = min(raw_stake_pct * opt_damp, single_cap_pct)
             opt_units = round(bankroll * (opt_pct / 100.0), 2)
-            # Riskier / Optional bets are always sized strictly below 1.00 u (0.50 u - 0.95 u)
-            stake_units = round(min(max_single_units, max(0.50, min(opt_units, 0.95))), 2)
+            # Fallback optional picks cap tighter (0.50 u - 0.75 u); other optional picks cap 0.50 u - 0.95 u
+            opt_ceiling = 0.75 if is_fallback_opt else 0.95
+            stake_units = round(min(max_single_units, max(0.50, min(opt_units, opt_ceiling))), 2)
             capped_stake_pct = round((stake_units / bankroll) * 100.0, 3) if bankroll > 0 else 0.0
             tier_math_note = f" → OPTIONAL tier ({', '.join(optional_reasons)}): {stake_units:.2f} u"
         else:
