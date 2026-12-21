@@ -318,8 +318,57 @@ def evaluate_and_size_slate(
             continue
 
         seen_fixtures.add(fixture_id)
-        capped_stake_pct = min(raw_stake_pct, single_cap_pct)
-        stake_units = round(bankroll * (capped_stake_pct / 100.0), 2)
+
+        # Classify STANDARD (core normal bets >= 1.00 u) vs OPTIONAL (riskier bets < 1.00 u, flagged)
+        data_tier = str(prop.get("data_tier") or ("NON_XG" if prop.get("xg_available") is False else "XG")).upper()
+        xg_available_flag = (data_tier != "NON_XG") and (prop.get("xg_available", True) is not False)
+        sample_info = prop.get("xg_sample_matches") or {}
+        min_sample_m = sample_info.get("min_matches")
+        shortlist_wave = int(prop.get("shortlist_wave") or 1)
+        is_restricted_seg = bool(min_ev_floor is not None and min_ev_floor >= float(rules.get("restricted_min_ev_pct", 3.5)))
+
+        optional_reasons: List[str] = []
+        if not xg_available_flag or data_tier == "NON_XG":
+            optional_reasons.append("NO_XG_DATA")
+        if min_sample_m is not None and int(min_sample_m) > 0 and int(min_sample_m) < 10:
+            optional_reasons.append(f"SMALL_SAMPLE ({int(min_sample_m)}m<10)")
+        if odds > 3.50:
+            optional_reasons.append(f"LONGSHOT_ODDS ({odds:.2f}>3.50)")
+        if liquidity_tier != "sharp":
+            optional_reasons.append("LOW_LIQUIDITY")
+        if is_restricted_seg:
+            optional_reasons.append("RESTRICTED_SEGMENT")
+        if steam_modifier < 1.0:
+            optional_reasons.append("STEAM_HALF_STAKE")
+        if shortlist_wave >= 2:
+            optional_reasons.append(f"EXPANDED_SHORTLIST_WAVE{shortlist_wave}")
+        if bk.get("circuit_breaker_active"):
+            optional_reasons.append("CIRCUIT_BREAKER_ACTIVE")
+
+        is_optional = len(optional_reasons) > 0
+        risk_tier = "OPTIONAL" if is_optional else "STANDARD"
+        max_single_units = round(bankroll * (single_cap_pct / 100.0), 2)
+
+        if is_optional:
+            opt_damp = 0.75 if (steam_modifier == 1.0 and not bk.get("circuit_breaker_active")) else 1.0
+            opt_pct = min(raw_stake_pct * opt_damp, single_cap_pct)
+            opt_units = round(bankroll * (opt_pct / 100.0), 2)
+            # Riskier / Optional bets are always sized strictly below 1.00 u (0.50 u - 0.95 u)
+            stake_units = round(min(max_single_units, max(0.50, min(opt_units, 0.95))), 2)
+            capped_stake_pct = round((stake_units / bankroll) * 100.0, 3) if bankroll > 0 else 0.0
+            tier_math_note = f" → OPTIONAL tier ({', '.join(optional_reasons)}): {stake_units:.2f} u"
+        else:
+            capped_stake_pct = min(raw_stake_pct, single_cap_pct)
+            kelly_units = round(bankroll * (capped_stake_pct / 100.0), 2)
+            # Core Standard bets are always >= 1.00 u (subject to single & daily exposure caps)
+            if kelly_units < 1.00 and max_single_units >= 1.00:
+                stake_units = 1.00
+                capped_stake_pct = round((stake_units / bankroll) * 100.0, 3) if bankroll > 0 else capped_stake_pct
+                tier_math_note = f" → STANDARD floor 1.00 u ({capped_stake_pct:.2f}%)"
+            else:
+                stake_units = kelly_units
+                tier_math_note = f" → capped {capped_stake_pct:.2f}%" if raw_stake_pct > single_cap_pct else ""
+
         now_iso = now_sofia_iso()
         date_eet = prop.get("date_eet") or (prop.get("kickoff_eet", "")[:10])
         status = "PROVISIONAL" if pass_mode == "early" else "PENDING"
@@ -335,8 +384,8 @@ def evaluate_and_size_slate(
             f"f*={full_kelly_frac*100:.2f}% × {active_kelly:.3g}x"
             + (f" × {steam_modifier:.2g}x steam" if steam_modifier < 1.0 else "")
             + f" = {raw_stake_pct:.2f}%"
-            + (f" → capped {capped_stake_pct:.2f}%" if raw_stake_pct > single_cap_pct else "")
-            + f" ({stake_units:.2f} u)"
+            + tier_math_note
+            + (f" ({stake_units:.2f} u)" if not tier_math_note.endswith(" u)") and not tier_math_note.endswith(" u") else "")
         )
 
         bet_record = {
@@ -351,6 +400,12 @@ def evaluate_and_size_slate(
             "league_id": prop.get("league_id"),
             "liquidity_tier": liquidity_tier,
             "bookmaker": prop.get("bookmaker", "Pinnacle"),
+            "data_tier": data_tier,
+            "xg_available": xg_available_flag,
+            "risk_tier": risk_tier,
+            "is_optional": is_optional,
+            "optional_reasons": optional_reasons,
+            "shortlist_wave": shortlist_wave,
             "market_key": prop.get("market_key", ""),
             "market_type": market_type,
             "side": prop.get("side", ""),
@@ -395,10 +450,13 @@ def evaluate_and_size_slate(
                     "fair_prob_pct": round(fair_prob * 100.0, 2),
                     "pinnacle_novig_prob_pct": round(pinnacle_prob * 100.0, 2),
                     "ev_pct": ev_pct,
+                    "data_tier": data_tier,
                     "thesis": agent2.get("thesis") or prop.get("thesis") or prop.get("agent2_thesis") or "",
                 },
                 "agent3_risk": {
                     "verdict": "APPROVE",
+                    "risk_tier": risk_tier,
+                    "optional_reasons": optional_reasons,
                     "contrarian_check": risk_input.get("contrarian_check", "PASS — No public hype trap detected."),
                     "steam_check": steam_note,
                     "kelly_math": kelly_math_str,

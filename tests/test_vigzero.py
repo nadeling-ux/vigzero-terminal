@@ -713,6 +713,133 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
             self.assertEqual(updated_ledger["bets"][0]["status"], "WON")
             self.assertGreater(updated_ledger["bankroll"]["current"], 100.0)
 
+    def test_non_xg_fallback_and_standard_vs_optional_tiers(self) -> None:
+        import vigzero_cloud_runner as cr
+
+        # 1. Verify NON_XG fixture qualifies in prescreen_slate via season goals/match fallback (even with 0 steam)
+        non_xg_fx = {
+            "fixture_id": "mt_non_xg_ke",
+            "kickoff_eet": "2026-12-21T16:00:00+02:00",
+            "home_team": "Gor Mahia",
+            "away_team": "Tusker FC",
+            "league": "Kenyan Premier League",
+            "is_pinnacle": True,
+            "xg_available": False,
+            "data_tier": "NON_XG",
+            "min_ev_required_pct": 2.0,
+            "xg_context": {
+                "xg_available": False,
+                "data_tier": "NON_XG",
+                "home_season": {"matches_played": 14, "goals_for": 26, "goals_against": 10, "goals_for_per_match": 1.857, "goals_against_per_match": 0.714},
+                "away_season": {"matches_played": 14, "goals_for": 11, "goals_against": 24, "goals_for_per_match": 0.786, "goals_against_per_match": 1.714},
+            },
+            "qualifying_selections": [
+                {
+                    "market_key": "1X2::Home",
+                    "market_type": "1X2",
+                    "side": "Home",
+                    "line": None,
+                    "selection": "Gor Mahia (1X2)",
+                    "odds": 2.10,
+                    "novig_prob": 0.48,
+                    "novig_odds": 2.0833,
+                    "line_movement": {"implied_prob_shift_pct": 0.0},
+                }
+            ],
+        }
+        screen = cr.prescreen_slate({"fixtures": [non_xg_fx]}, make_clean_ledger(), max_shortlist=24)
+        self.assertEqual(screen["shortlisted"], 1)
+        self.assertEqual(screen["items"][0]["data_tier"], "NON_XG")
+        self.assertIsNotNone(screen["items"][0]["lambdas"])
+
+        # 2. Verify STANDARD bets always >= 1.00u, while OPTIONAL (NO-xG, longshot, Wave 2) are always < 1.00u & flagged
+        ledger = make_clean_ledger()
+        rules = make_clean_rules()
+        proposals = [
+            # Normal mature xG sharp pick whose raw Quarter Kelly (~0.625%) is < 1.00u -> MUST floor to 1.00u STANDARD
+            {
+                "fixture_id": "mt_std_1",
+                "date_eet": "2026-12-21",
+                "home_team": "Trabzonspor",
+                "away_team": "Kocaelispor",
+                "league": "Trendyol Süper Lig",
+                "liquidity_tier": "sharp",
+                "data_tier": "XG",
+                "xg_available": True,
+                "shortlist_wave": 1,
+                "xg_sample_matches": {"home": 16, "away": 16, "min_matches": 16},
+                "market_type": "Asian Handicap",
+                "side": "Away",
+                "line": 1.0,
+                "selection": "Kocaelispor +1.0 AH",
+                "odds": 2.00,
+                "pinnacle_novig_prob": 0.50,
+                "fair_prob": 0.513,  # +2.6% EV -> raw 0.25x Kelly = 0.65% (< 1.00u) -> STANDARD floor = 1.00u
+            },
+            # NON_XG pick -> MUST be flagged OPTIONAL + NO_XG_DATA and sized strictly < 1.00u
+            {
+                "fixture_id": "mt_non_xg_ke",
+                "date_eet": "2026-12-21",
+                "home_team": "Gor Mahia",
+                "away_team": "Tusker FC",
+                "league": "Kenyan Premier League",
+                "liquidity_tier": "sharp",
+                "data_tier": "NON_XG",
+                "xg_available": False,
+                "shortlist_wave": 1,
+                "xg_sample_matches": {"home": 14, "away": 14, "min_matches": 14},
+                "market_type": "1X2",
+                "side": "Home",
+                "line": None,
+                "selection": "Gor Mahia (1X2)",
+                "odds": 2.10,
+                "pinnacle_novig_prob": 0.48,
+                "fair_prob": 0.54,  # strong EV -> raw Kelly > 1.00u, MUST cap < 1.00u (0.95u) as OPTIONAL
+            },
+            # Wave 2 expanded shortlist pick -> MUST be flagged OPTIONAL + EXPANDED_SHORTLIST_WAVE2 and sized < 1.00u
+            {
+                "fixture_id": "mt_wave2_pick",
+                "date_eet": "2026-12-21",
+                "home_team": "Team W2A",
+                "away_team": "Team W2B",
+                "league": "LaLiga 2",
+                "liquidity_tier": "sharp",
+                "data_tier": "XG",
+                "xg_available": True,
+                "shortlist_wave": 2,
+                "xg_sample_matches": {"home": 18, "away": 18, "min_matches": 18},
+                "market_type": "Over/Under",
+                "side": "Under",
+                "line": 2.5,
+                "selection": "Under 2.5 Goals",
+                "odds": 2.00,
+                "pinnacle_novig_prob": 0.50,
+                "fair_prob": 0.535,
+            },
+        ]
+        approved, rejected = eng.evaluate_and_size_slate(proposals, ledger, rules, pass_mode="final")
+        self.assertEqual(len(approved), 3)
+        by_fid = {b["fixture_id"]: b for b in approved}
+
+        std_b = by_fid["mt_std_1"]
+        self.assertEqual(std_b["risk_tier"], "STANDARD")
+        self.assertFalse(std_b["is_optional"])
+        self.assertGreaterEqual(std_b["stake_units"], 1.00)
+
+        nonxg_b = by_fid["mt_non_xg_ke"]
+        self.assertEqual(nonxg_b["data_tier"], "NON_XG")
+        self.assertEqual(nonxg_b["risk_tier"], "OPTIONAL")
+        self.assertTrue(nonxg_b["is_optional"])
+        self.assertIn("NO_XG_DATA", nonxg_b["optional_reasons"])
+        self.assertLess(nonxg_b["stake_units"], 1.00)
+        self.assertGreaterEqual(nonxg_b["stake_units"], 0.50)
+
+        w2_b = by_fid["mt_wave2_pick"]
+        self.assertEqual(w2_b["risk_tier"], "OPTIONAL")
+        self.assertTrue(w2_b["is_optional"])
+        self.assertIn("EXPANDED_SHORTLIST_WAVE2", w2_b["optional_reasons"])
+        self.assertLess(w2_b["stake_units"], 1.00)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

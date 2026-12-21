@@ -487,6 +487,22 @@
       border-color: rgba(6, 182, 212, 0.25);
     }
 
+    .pill-nonxg {
+      background: rgba(139, 92, 246, 0.14);
+      color: #c4b5fd;
+      border-color: rgba(139, 92, 246, 0.35);
+      font-family: var(--font-mono);
+      letter-spacing: 0.03em;
+    }
+
+    .pill-optional {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.38);
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+    }
+
     .pick-main {
       font-weight: 600;
       color: var(--text-primary);
@@ -1567,6 +1583,19 @@
             ? `<span class="pill mono ${clv >= 0 ? 'badge-clv-pos' : 'badge-clv-neg'}">CLV ${fmtPct(clv, true, 1)}</span>`
             : `<span class="pill mono badge-ev">+EV ${Number(b.ev_pct || 0).toFixed(1)}%</span>`;
 
+          const isNonXg = b.data_tier === 'NON_XG' || b.xg_available === false;
+          const isOptional = b.risk_tier === 'OPTIONAL' || b.is_optional === true;
+          const optReasonsTxt = Array.isArray(b.optional_reasons) && b.optional_reasons.length
+            ? b.optional_reasons.join(', ')
+            : 'Higher-variance / secondary tier (< 1.00 u)';
+
+          const nonXgPill = isNonXg
+            ? `<span class="pill pill-nonxg" title="Analyzed without xG (goals/form/table/news/Pinnacle steam)">NO-xG</span>`
+            : '';
+          const optionalPill = isOptional
+            ? `<span class="pill pill-optional" title="${esc(optReasonsTxt)}">OPTIONAL</span>`
+            : '';
+
           const pnlSub = pnl !== null && pnl !== undefined
             ? `<div class="mono ${pnl > 0 ? 'text-emerald' : pnl < 0 ? 'text-crimson' : 'text-muted'}" style="font-size:11px;font-weight:600;margin-top:3px;">${fmtUnits(pnl, true)}${b.settlement?.final_score ? ` (${esc(b.settlement.final_score)})` : ''}</div>`
             : '';
@@ -1582,6 +1611,8 @@
                 <div class="pill-row">
                   <span class="pill">${esc(b.league || 'Senior')}</span>
                   <span class="pill pill-bookie">${esc(b.bookmaker || 'Pinnacle')}</span>
+                  ${nonXgPill}
+                  ${optionalPill}
                 </div>
               </td>
               <td>
@@ -1593,7 +1624,7 @@
               </td>
               <td>
                 <div class="stake-val">${Number(b.stake_units).toFixed(2)} u <span class="text-muted" style="font-weight:400;font-size:11px;">(${Number(b.stake_pct || 0).toFixed(2)}%)</span></div>
-                <div class="ev-val">+${Number(b.ev_pct || 0).toFixed(1)}% EV</div>
+                <div class="ev-val">+${Number(b.ev_pct || 0).toFixed(1)}% EV${isOptional ? ' · <span style="color:var(--amber);">OPT</span>' : ''}</div>
               </td>
               <td>
                 <span class="status-badge status-${esc(b.status)}">${esc(b.status)}</span>
@@ -1625,7 +1656,7 @@
                   <div class="agent-card">
                     <div class="agent-card-header">
                       <span class="agent-card-title text-emerald">Agent 2 // Pricing</span>
-                      <span class="pill mono">EV +${Number(b.ev_pct || 0).toFixed(2)}%</span>
+                      <span class="pill mono">${isNonXg ? 'NO-xG · ' : ''}EV +${Number(b.ev_pct || 0).toFixed(2)}%</span>
                     </div>
                     <div class="agent-kv"><strong>Fair Prob:</strong> <span class="mono">${n2.fair_prob_pct ?? (Number(b.fair_prob || 0) * 100).toFixed(2)}%</span></div>
                     <div class="agent-kv"><strong>Pinnacle No-Vig:</strong> <span class="mono">${n2.pinnacle_novig_prob_pct ?? (Number(b.pinnacle_novig_prob || 0) * 100).toFixed(2)}%</span></div>
@@ -1634,8 +1665,9 @@
                   <div class="agent-card">
                     <div class="agent-card-header">
                       <span class="agent-card-title text-amber">Agent 3 // Risk Audit</span>
-                      <span class="pill mono">${esc(n3.verdict || 'APPROVE')}</span>
+                      <span class="pill mono">${isOptional ? 'OPTIONAL' : esc(n3.verdict || 'APPROVE')}</span>
                     </div>
+                    <div class="agent-kv"><strong>Risk Tier:</strong> ${isOptional ? `<span class="text-amber">OPTIONAL (${esc(optReasonsTxt)})</span>` : '<span class="text-emerald">STANDARD (&ge; 1.00 u)</span>'}</div>
                     <div class="agent-kv"><strong>Contrarian:</strong> ${esc(n3.contrarian_check || '--')}</div>
                     <div class="agent-kv"><strong>Steam Check:</strong> ${esc(n3.steam_check || '--')}</div>
                     <div class="agent-kv"><strong>Kelly Math:</strong> <span class="mono">${esc(n3.kelly_math || '--')}</span></div>

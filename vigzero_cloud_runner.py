@@ -128,33 +128,63 @@ def _model_prob_from_grid(grid: List[List[float]], market_type: str, side: str, 
 
 
 def estimate_fixture_lambdas(fixture: Dict[str, Any]) -> Optional[Tuple[float, float]]:
-    """Estimate home/away expected goals (lambda_h, lambda_a) from season xG with sample shrinkage."""
+    """
+    Estimate home/away expected goals (lambda_h, lambda_a) with sample shrinkage:
+      - Primary: season xG per match when xG is available (unchanged).
+      - Fallback for NON_XG fixtures: season goals_for / goals_against per match
+        with stronger empirical Bayes shrinkage toward neutral 1.35.
+    """
     xg = fixture.get("xg_context") or {}
     hs = xg.get("home_season") or {}
     as_ = xg.get("away_season") or {}
     if not hs or not as_:
         return None
-    hm = int(hs.get("xg_matches") or hs.get("matches_played") or 0)
-    am = int(as_.get("xg_matches") or as_.get("matches_played") or 0)
-    if hm < 4 or am < 4:
-        return None
+
     h_xgf = hs.get("xg_for_per_match")
     h_xga = hs.get("xg_against_per_match")
     a_xgf = as_.get("xg_for_per_match")
     a_xga = as_.get("xg_against_per_match")
-    if None in (h_xgf, h_xga, a_xgf, a_xga):
-        return None
+    has_xg = None not in (h_xgf, h_xga, a_xgf, a_xga)
+
+    if has_xg:
+        hm = int(hs.get("xg_matches") or hs.get("matches_played") or 0)
+        am = int(as_.get("xg_matches") or as_.get("matches_played") or 0)
+        if hm < 4 or am < 4:
+            return None
+        prior_strength = 4.0
+        h_f, h_a, a_f, a_a = float(h_xgf), float(h_xga), float(a_xgf), float(a_xga)
+    else:
+        hm = int(hs.get("matches_played") or 0)
+        am = int(as_.get("matches_played") or 0)
+        if hm < 4 or am < 4:
+            return None
+        h_gf = hs.get("goals_for_per_match")
+        h_ga = hs.get("goals_against_per_match")
+        a_gf = as_.get("goals_for_per_match")
+        a_ga = as_.get("goals_against_per_match")
+        if h_gf is None and hs.get("goals_for") is not None:
+            h_gf = float(hs["goals_for"]) / hm
+        if h_ga is None and hs.get("goals_against") is not None:
+            h_ga = float(hs["goals_against"]) / hm
+        if a_gf is None and as_.get("goals_for") is not None:
+            a_gf = float(as_["goals_for"]) / am
+        if a_ga is None and as_.get("goals_against") is not None:
+            a_ga = float(as_["goals_against"]) / am
+        if None in (h_gf, h_ga, a_gf, a_ga):
+            return None
+        prior_strength = 6.0
+        h_f, h_a, a_f, a_a = float(h_gf), float(h_ga), float(a_gf), float(a_ga)
 
     # Empirical Bayes shrinkage toward neutral 1.35 goals/team for small samples
     prior = 1.35
-    w_h = min(1.0, hm / (hm + 4.0))
-    w_a = min(1.0, am / (am + 4.0))
-    h_att = w_h * float(h_xgf) + (1.0 - w_h) * prior
-    h_def = w_h * float(h_xga) + (1.0 - w_h) * prior
-    a_att = w_a * float(a_xgf) + (1.0 - w_a) * prior
-    a_def = w_a * float(a_xga) + (1.0 - w_a) * prior
+    w_h = min(1.0, hm / (hm + prior_strength))
+    w_a = min(1.0, am / (am + prior_strength))
+    h_att = w_h * h_f + (1.0 - w_h) * prior
+    h_def = w_h * h_a + (1.0 - w_h) * prior
+    a_att = w_a * a_f + (1.0 - w_a) * prior
+    a_def = w_a * a_a + (1.0 - w_a) * prior
 
-    # Blend attacking + opponent defensive xG with standard ~8% home/away pitch split (unless neutral)
+    # Blend attacking + opponent defensive rates with standard ~8% home/away pitch split (unless neutral)
     neutral = bool(fixture.get("is_neutral"))
     home_boost = 1.0 if neutral else 1.08
     away_drag = 1.0 if neutral else 0.92
@@ -163,8 +193,21 @@ def estimate_fixture_lambdas(fixture: Dict[str, Any]) -> Optional[Tuple[float, f
     return round(lam_h, 3), round(lam_a, 3)
 
 
+def _fixture_data_tier(fixture: Dict[str, Any]) -> str:
+    """Return 'XG' if fixture has real team xG stats, else 'NON_XG'."""
+    explicit = str(fixture.get("data_tier") or "").upper()
+    if explicit in ("XG", "NON_XG"):
+        return explicit
+    xg = fixture.get("xg_context") or {}
+    hs = xg.get("home_season") or {}
+    as_ = xg.get("away_season") or {}
+    if hs.get("xg_for_per_match") is not None and as_.get("xg_for_per_match") is not None:
+        return "XG"
+    return "NON_XG"
+
+
 def _fixture_xg_sample(fixture: Dict[str, Any]) -> Tuple[int, int, int]:
-    """Return (home_xg_matches, away_xg_matches, min_xg_matches) from Agent 0 xG context."""
+    """Return (home_matches, away_matches, min_matches) from Agent 0 season stats (xG or goals)."""
     xg = fixture.get("xg_context") or {}
     hs = xg.get("home_season") or {}
     as_ = xg.get("away_season") or {}
@@ -177,14 +220,14 @@ def prescreen_slate(
     slate: Dict[str, Any],
     ledger: Dict[str, Any],
     max_shortlist: int = 24,
+    exclude_fixture_ids: Optional[set[str]] = None,
 ) -> Dict[str, Any]:
     """
     Deterministically evaluate 100% of qualifying_fixtures across the entire
     [12:00 today, 12:30 tomorrow) window so zero regions or kickoffs are truncated.
 
-    Applies strict anti-longshot and small-sample (<10 matches) calibration safeguards
-    so extreme Poisson tail artifacts (>4.50 odds) cannot crowd out genuine 1.80-3.50
-    sharp edges on busy 150-200 fixture weekend slates.
+    Includes BOTH xG fixtures (XG) and non-xG fixtures (NON_XG, using season goals/form/table
+    and Pinnacle line movement) while applying anti-longshot and small-sample safeguards.
     """
     provisional_ids = {
         str(b.get("fixture_id"))
@@ -196,19 +239,26 @@ def prescreen_slate(
         for b in ledger.get("bets", [])
         if b.get("status") == "PENDING"
     }
+    excluded_ids = exclude_fixture_ids or set()
 
     scored: List[Dict[str, Any]] = []
     for fx in slate.get("fixtures", []):
         fid = str(fx.get("fixture_id") or "")
-        if fid in active_ids:
+        if fid in active_ids or fid in excluded_ids:
             continue
         is_prov = fid in provisional_ids
+        data_tier = _fixture_data_tier(fx)
         hm, am, min_xg_m = _fixture_xg_sample(fx)
         lambdas = estimate_fixture_lambdas(fx)
         grid = _dixon_coles_grid(lambdas[0], lambdas[1]) if lambdas else None
 
-        # Small-sample (<10 matches) fixtures rely more heavily on Pinnacle No-Vig
-        poisson_w = 0.25 if min_xg_m >= 10 else 0.12
+        # Mature xG uses 25% model weight; non-xG goals fallback uses conservative 14%; small-sample uses 12%
+        if data_tier == "XG" and min_xg_m >= 10:
+            poisson_w = 0.25
+        elif data_tier == "NON_XG" and min_xg_m >= 10:
+            poisson_w = 0.14
+        else:
+            poisson_w = 0.12
 
         best_signal: Optional[Dict[str, Any]] = None
         min_ev = float(fx.get("min_ev_required_pct") or 2.0)
@@ -281,8 +331,8 @@ def prescreen_slate(
             else abs(best_signal["implied_prob_shift_pct"]) >= 1.2
         )
         if is_prov or passes_ev or passes_steam:
-            # Tier 0: Core sharp odds (1.80-3.50) + mature xG (>=10 matches); Tier 1: moderate/small-sample; Tier 2: >4.50
-            if 1.80 <= best_signal["odds"] <= 3.50 and min_xg_m >= 10:
+            # Tier 0: Mature xG (>=10m) core sharp odds (1.80-3.50); Tier 1: NON_XG / moderate / small-sample; Tier 2: >4.50
+            if data_tier == "XG" and 1.80 <= best_signal["odds"] <= 3.50 and min_xg_m >= 10:
                 quality_tier = 0
             elif best_signal["odds"] <= 4.50:
                 quality_tier = 1
@@ -293,6 +343,7 @@ def prescreen_slate(
                 {
                     "fixture": fx,
                     "is_provisional": is_prov,
+                    "data_tier": data_tier,
                     "xg_sample": {"home": hm, "away": am, "min_matches": min_xg_m},
                     "lambdas": {"home": lambdas[0], "away": lambdas[1]} if lambdas else None,
                     "best_signal": best_signal,
@@ -683,6 +734,7 @@ def run_agent2_pricing(
     rules_doc: Dict[str, Any],
     mode: str,
     batch_size: int = 4,
+    shortlist_wave: int = 1,
 ) -> List[Dict[str, Any]]:
     """Agent 2 (Sharp Pricing & +EV Analyst): Clean context, chunked into 4-fixture HIGH batches for reliable deep pricing."""
     pricing_pack = []
@@ -691,6 +743,7 @@ def run_agent2_pricing(
         fid = fx["fixture_id"]
         best_mk = (it.get("best_signal") or {}).get("market_key")
         hm, am, min_xg_m = _fixture_xg_sample(fx)
+        data_tier = _fixture_data_tier(fx)
         pricing_pack.append(
             {
                 "fixture_id": fid,
@@ -704,7 +757,8 @@ def run_agent2_pricing(
                 "is_pinnacle": fx["is_pinnacle"],
                 "liquidity_tier": fx["liquidity_tier"],
                 "min_ev_required_pct": fx["min_ev_required_pct"],
-                "xg_available": fx["xg_available"],
+                "data_tier": data_tier,
+                "xg_available": (data_tier == "XG"),
                 "xg_sample_matches": {"home": hm, "away": am, "min_matches": min_xg_m},
                 "xg_context": fx["xg_context"],
                 "poisson_lambdas": it["lambdas"],
@@ -719,11 +773,13 @@ def run_agent2_pricing(
     sys_prompt = (
         "You are Agent 2 (Sharp Pricing & +EV Analyst) for VIGZERO syndicate in a CLEAN context window. "
         "Anchor tightly to Pinnacle No-Vig probabilities (sharpest market in the world). Only deviate when "
-        "verified xG fundamentals + Agent 1 team news/tactics/motivation genuinely justify a mispricing. "
+        "verified underlying fundamentals (xG when available, OR for data_tier='NON_XG' fixtures: season goals/match, "
+        "table position, form, Pinnacle steam, and Agent 1 team news/tactics/motivation/weather) genuinely justify a mispricing. "
         "Rules:\n"
         "- SINGLES ONLY (1X2, Asian Handicap, Over/Under). Max 1 proposal per fixture_id.\n"
         "- Decimal odds >= 1.80 strictly.\n"
         "- EV% = ((odds * fair_prob) - 1) * 100 MUST clear min_ev_required_pct (+2.0% sharp, +3.0% low_liquidity, +3.5% restricted).\n"
+        "- Do NOT skip data_tier='NON_XG' fixtures solely for lacking xG; analyze them on all other available factors (the risk engine automatically labels them NO-xG + OPTIONAL and caps their stake < 1.0u).\n"
         "- Small-sample & longshot discipline: Be highly conservative whenever xg_sample_matches.min_matches < 10 or odds > 3.50; "
         "do NOT propose raw Poisson longshots unless backed by confirmed major lineup/injury news AND supportive Pinnacle steam.\n"
         "- Never inflate fair_prob artificially (> +8% EV vs Pinnacle No-Vig is almost always model error unless major confirmed injury/rotation news).\n"
@@ -738,9 +794,9 @@ def run_agent2_pricing(
     for b_idx in range(0, len(pricing_pack), batch_size):
         chunk = pricing_pack[b_idx : b_idx + batch_size]
         batch_num = (b_idx // batch_size) + 1
-        print(f"[VIGZERO CLOUD] Agent 2 pricing batch {batch_num}/{total_batches} ({len(chunk)} fixtures)...", flush=True)
+        print(f"[VIGZERO CLOUD] Agent 2 pricing batch {batch_num}/{total_batches} (wave {shortlist_wave}, {len(chunk)} fixtures)...", flush=True)
         user_prompt = (
-            f"Pass mode: {mode}. Batch {batch_num}/{total_batches}. Active syndicate rules:\n"
+            f"Pass mode: {mode}. Wave {shortlist_wave}, Batch {batch_num}/{total_batches}. Active syndicate rules:\n"
             + json.dumps(rules_doc.get("active_rules", {}), indent=2)
             + "\n\nEvaluate these fixtures and propose ONLY genuine +EV singles:\n"
             + json.dumps(chunk, indent=2, ensure_ascii=False)
@@ -782,6 +838,7 @@ def run_agent2_pricing(
             continue
         seen_fids.add(fid)
         hm, am, min_xg_m = _fixture_xg_sample(fx)
+        data_tier = _fixture_data_tier(fx)
         hydrated.append(
             {
                 "fixture_id": fid,
@@ -793,6 +850,9 @@ def run_agent2_pricing(
                 "country": fx["country"],
                 "liquidity_tier": fx["liquidity_tier"],
                 "bookmaker": fx["bookmaker"],
+                "data_tier": data_tier,
+                "xg_available": (data_tier == "XG"),
+                "shortlist_wave": shortlist_wave,
                 "xg_sample_matches": {"home": hm, "away": am, "min_matches": min_xg_m},
                 "market_key": sel_match["market_key"],
                 "market_type": sel_match["market_type"],
@@ -835,6 +895,9 @@ def run_agent3_risk_audit(
             "pinnacle_novig_prob": p["pinnacle_novig_prob"],
             "fair_prob": p["fair_prob"],
             "ev_pct": round(((p["odds"] * p["fair_prob"]) - 1.0) * 100.0, 2),
+            "data_tier": p.get("data_tier", "XG"),
+            "xg_available": p.get("xg_available", True),
+            "shortlist_wave": p.get("shortlist_wave", 1),
             "xg_sample_matches": p.get("xg_sample_matches") or {},
             "line_movement": p["line_movement"],
             "agent2_thesis": p["agent2_thesis"],
@@ -849,12 +912,14 @@ def run_agent3_risk_audit(
 
     sys_prompt = (
         "You are Agent 3 (Syndicate Risk Manager & Devil's Advocate) in a BLANK context window. "
-        "Your job is to protect bankroll from confirmation bias, public-hype traps, phantom xG noise, and toxic sharp steam. "
+        "Your job is to protect bankroll from confirmation bias, public-hype traps, phantom noise, and toxic sharp steam. "
         "For EVERY proposal:\n"
         "1. Attack Agent 2's thesis ruthlessly.\n"
         "2. Enforce Contrarian Sentiment check: set contrarian_veto=true and verdict='NO BET' if we are buying into public media hype or recency bias.\n"
         "3. Enforce Pinnacle Reverse-Steam check: if implied_prob_shift_pct <= -2.5% against our side without verified public news explaining it, set verdict='NO BET' (or steam_action='HALF_STAKE' only if mild -2.5% to -3.4%).\n"
-        "4. Small-sample & longshot skepticism: Check xg_sample_matches.min_matches and odds directly. VETO any proposal relying primarily on <10 matches of xG data, unverified/thin injury reporting, or longshot odds > 3.50 unless corroborated by confirmed major injury/lineup news AND supportive sharp Pinnacle steam.\n"
+        "4. Small-sample, non-xG & longshot skepticism: Check data_tier, xg_sample_matches.min_matches, and odds directly. "
+        "Do NOT auto-veto data_tier='NON_XG' solely because xG is absent if the thesis is solidly supported by season goals/form/table/news/steam (the risk engine automatically flags NON_XG as OPTIONAL and caps stake < 1.0u); "
+        "HOWEVER, VETO any proposal relying on <10 matches of data, unverified/thin injury claims, or longshot odds > 3.50 unless corroborated by confirmed major injury/lineup news AND supportive sharp Pinnacle steam.\n"
         "Return ONLY valid JSON: {\"reviews\": [{\"fixture_id\": \"...\", \"verdict\": \"APPROVE|NO BET\", "
         "\"contrarian_veto\": false, \"contrarian_check\": \"PASS/VETO explanation\", "
         "\"steam_explained_by_public_news\": false, \"steam_action\": \"PASS|HALF_STAKE|VETO\", "
@@ -894,12 +959,12 @@ def _stamp_ledger_sync(ledger: Dict[str, Any], rules_doc: Dict[str, Any]) -> Non
 
 
 def run_cloud_pass(mode: str, date_str: str) -> int:
-    print(f"[VIGZERO CLOUD] Starting {mode.upper()} pass for {date_str} ({a0.iso_sofia()})")
+    print(f"[VIGZERO CLOUD] Starting {mode.upper()} pass for {date_str} ({a0.iso_sofia()})", flush=True)
 
     # Stage 0: Always settle finished open bets FIRST (updates bankroll & clears completed games)
     settle_out = a0.run_settlement_fetch()
     ready_count = len(settle_out.get("ready_to_settle") or [])
-    print(f"[VIGZERO CLOUD] Agent 0 settlement fetch: {ready_count} bet(s) ready to grade")
+    print(f"[VIGZERO CLOUD] Agent 0 settlement fetch: {ready_count} bet(s) ready to grade", flush=True)
     if ready_count > 0:
         ledger = eng.load_json(LEDGER_PATH)
         rules_doc = eng.load_json(CHANGELOG_PATH)
@@ -910,7 +975,8 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
             f"[VIGZERO CLOUD] Agent 4 graded {audit_rep.get('newly_settled_count', 0)} bet(s) "
             f"(total non-void: {audit_rep.get('total_settled_non_void', 0)}) | "
             f"Bankroll: {float((audit_rep.get('bankroll') or {}).get('current', 0.0)):.2f}u | "
-            f"Rule changes: {len(audit_rep.get('rule_changes') or [])}"
+            f"Rule changes: {len(audit_rep.get('rule_changes') or [])}",
+            flush=True,
         )
 
     # Stage 1: Agent 0 full 12:00->12:30 next-day slate scan & Pinnacle snapshot
@@ -919,15 +985,17 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
     print(
         f"[VIGZERO CLOUD] Agent 0 {mode} scan complete: {st.get('qualifying_fixtures', 0)} qualifying "
         f"({st.get('pinnacle_priced_fixtures', 0)} Pinnacle, {st.get('xg_enriched_fixtures', 0)} xG, "
+        f"{st.get('non_xg_stats_fixtures', 0)} non-xG stats, "
         f"pagination_complete={(st.get('pagination') or {}).get('complete')}, "
-        f"errors={st.get('per_fixture_errors_count', 0)})"
+        f"errors={st.get('per_fixture_errors_count', 0)})",
+        flush=True,
     )
 
     ledger = eng.load_json(LEDGER_PATH)
     rules_doc = eng.load_json(CHANGELOG_PATH)
 
-    if st["qualifying_fixtures"] == 0:
-        print("[VIGZERO CLOUD] Zero qualifying fixtures in window; skipping Agents 1-3.")
+    if st.get("qualifying_fixtures", 0) == 0:
+        print("[VIGZERO CLOUD] Zero qualifying fixtures in window; skipping Agents 1-3.", flush=True)
         _stamp_ledger_sync(ledger, rules_doc)
         return 0
 
@@ -935,32 +1003,54 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
     if not gemini_key:
         print(
             "[VIGZERO CLOUD] GEMINI_API_KEY not configured in GitHub Secrets; "
-            "Agent 0 settlement/audit/snapshots completed cleanly, skipping LLM Agents 1-3."
+            "Agent 0 settlement/audit/snapshots completed cleanly, skipping LLM Agents 1-3.",
+            flush=True,
         )
         _stamp_ledger_sync(ledger, rules_doc)
         return 0
 
-    # Stage 2: Deterministic 100% Full-Slate Quantitative Pre-Screen
+    # Stage 2: Deterministic 100% Full-Slate Quantitative Pre-Screen (Wave 1: top 24)
     screen = prescreen_slate(slate, ledger, max_shortlist=24)
     print(
         f"[VIGZERO CLOUD] 100% pre-screen evaluated {screen['total_screened']} fixtures -> "
-        f"{screen['candidates_flagged']} flagged -> {screen['shortlisted']} shortlisted for Agents 1-3."
+        f"{screen['candidates_flagged']} flagged -> {screen['shortlisted']} shortlisted (Wave 1) for Agents 1-3.",
+        flush=True,
     )
     if screen["shortlisted"] == 0:
-        print("[VIGZERO CLOUD] No fixtures cleared quantitative value/steam pre-screen.")
+        print("[VIGZERO CLOUD] No fixtures cleared quantitative value/steam pre-screen.", flush=True)
         _stamp_ledger_sync(ledger, rules_doc)
         return 0
 
-    # Stage 3-5: Isolated Agent 1 (Live Search) -> Agent 2 (Clean) -> Agent 3 (Blank)
+    # Stage 3-5 (Wave 1): Isolated Agent 1 -> Agent 2 -> Agent 3
     briefs_map = run_agent1_context(gemini_key, screen["items"], mode)
-    print(f"[VIGZERO CLOUD] Agent 1 completed {len(briefs_map)} live-search context briefs.")
+    print(f"[VIGZERO CLOUD] Agent 1 completed {len(briefs_map)} live-search context briefs (Wave 1).", flush=True)
 
-    proposals = run_agent2_pricing(gemini_key, screen["items"], briefs_map, rules_doc, mode)
-    print(f"[VIGZERO CLOUD] Agent 2 proposed {len(proposals)} +EV single(s).")
+    proposals = run_agent2_pricing(gemini_key, screen["items"], briefs_map, rules_doc, mode, shortlist_wave=1)
+    print(f"[VIGZERO CLOUD] Agent 2 proposed {len(proposals)} +EV single(s) (Wave 1).", flush=True)
 
     audited = run_agent3_risk_audit(gemini_key, proposals, ledger, mode)
     approved, rejected = eng.evaluate_and_size_slate(audited, ledger, rules_doc, pass_mode=mode)
     eng.commit_approved_bets(ledger, approved)
+
+    # Adaptive Wave 2 Shortlist Expansion: ONLY if Wave 1 yielded < 2 picks AND additional flagged candidates remain
+    min_daily_picks_before_expand = 2
+    wave1_fids = {str(it["fixture"]["fixture_id"]) for it in screen["items"]}
+    if len(approved) < min_daily_picks_before_expand and screen["candidates_flagged"] > screen["shortlisted"]:
+        screen_w2 = prescreen_slate(slate, ledger, max_shortlist=16, exclude_fixture_ids=wave1_fids)
+        if screen_w2["shortlisted"] > 0:
+            print(
+                f"[VIGZERO CLOUD] Wave 1 yielded {len(approved)} pick(s) (< {min_daily_picks_before_expand}); "
+                f"expanding shortlist to Wave 2 ({screen_w2['shortlisted']} additional OPTIONAL-tier fixtures).",
+                flush=True,
+            )
+            briefs_w2 = run_agent1_context(gemini_key, screen_w2["items"], mode)
+            proposals_w2 = run_agent2_pricing(gemini_key, screen_w2["items"], briefs_w2, rules_doc, mode, shortlist_wave=2)
+            print(f"[VIGZERO CLOUD] Agent 2 proposed {len(proposals_w2)} +EV single(s) (Wave 2).", flush=True)
+            audited_w2 = run_agent3_risk_audit(gemini_key, proposals_w2, ledger, mode)
+            approved_w2, rejected_w2 = eng.evaluate_and_size_slate(audited_w2, ledger, rules_doc, pass_mode=mode)
+            eng.commit_approved_bets(ledger, approved_w2)
+            approved.extend(approved_w2)
+            rejected.extend(rejected_w2)
 
     # On final pass, drop unconfirmed PROVISIONAL bets whose kickoff hasn't passed and were NOT re-approved
     if mode == "final":
@@ -980,13 +1070,14 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
             kept_bets.append(b)
         if dropped:
             ledger["bets"] = kept_bets
-            print(f"[VIGZERO CLOUD] Dropped {dropped} unconfirmed future PROVISIONAL pick(s) on final pass.")
+            print(f"[VIGZERO CLOUD] Dropped {dropped} unconfirmed future PROVISIONAL pick(s) on final pass.", flush=True)
 
     _stamp_ledger_sync(ledger, rules_doc)
     print(
         f"[VIGZERO CLOUD] Agent 3 + vigzero_engine finished: "
         f"{len(approved)} APPROVED, {len(rejected)} REJECTED | "
-        f"Bankroll: {ledger['bankroll']['current']:.2f}u"
+        f"Bankroll: {ledger['bankroll']['current']:.2f}u",
+        flush=True,
     )
     return 0
 

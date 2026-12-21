@@ -839,6 +839,8 @@ def _summarize_team_xg(team_stats: Optional[Dict[str, Any]]) -> Optional[Dict[st
     xg_for_p90 = round(float(xg_for) / xg_m, 3) if (xg_for is not None and xg_m > 0) else None
     xg_ag_p90 = round(float(xg_ag) / xg_m, 3) if (xg_ag is not None and xg_m > 0) else None
     xgd_p90 = round(xg_for_p90 - xg_ag_p90, 3) if (xg_for_p90 is not None and xg_ag_p90 is not None) else None
+    gf_p90 = round(gf / mp, 3) if mp > 0 else None
+    ga_p90 = round(ga / mp, 3) if mp > 0 else None
 
     return {
         "matches_played": mp,
@@ -847,6 +849,8 @@ def _summarize_team_xg(team_stats: Optional[Dict[str, Any]]) -> Optional[Dict[st
         "form": team_stats.get("form"),
         "goals_for": gf,
         "goals_against": ga,
+        "goals_for_per_match": gf_p90,
+        "goals_against_per_match": ga_p90,
         "xg_matches": xg_m,
         "expected_goals_for": xg_for,
         "expected_goals_against": xg_ag,
@@ -1204,15 +1208,16 @@ def run_slate_scan(
             sel_out["line_movement"] = lm
             enriched_selections.append(sel_out)
 
-        # Pull team season xG (with 24h persistent disk cache) when xg_available is true
+        # Pull team season stats (xG + goals/table/form, cached 24h on disk) for ALL leagues (both xG and non-xG)
         xg_context: Dict[str, Any] = {
             "xg_available": cand["xg_available"],
+            "data_tier": "XG" if cand["xg_available"] else "NON_XG",
             "home_season": None,
             "away_season": None,
             "home_recent_matches": [],
             "away_recent_matches": [],
         }
-        if cand["xg_available"] and cand["season_id"]:
+        if cand["season_id"]:
             for side_key, tid in (("home_season", cand["home_team_id"]), ("away_season", cand["away_team_id"])):
                 if not tid:
                     continue
@@ -1224,11 +1229,11 @@ def run_slate_scan(
                     except TheStatsApiFatalError:
                         raise
                     except Exception as exc:
-                        per_fixture_errors.append({"match_id": match_id, "stage": f"xg_{side_key}", "error": str(exc)[:200]})
+                        per_fixture_errors.append({"match_id": match_id, "stage": f"stats_{side_key}", "error": str(exc)[:200]})
                         continue
                 xg_context[side_key] = _summarize_team_xg(team_cache_entries[ck_str].get("data"))
 
-            if include_recent_match_xg and is_pinnacle:
+            if cand["xg_available"] and include_recent_match_xg and is_pinnacle:
                 if cand["home_team_id"]:
                     xg_context["home_recent_matches"] = _fetch_recent_team_match_xg(
                         client, cand["home_team_id"], recent_xg_cache, max_matches=3
@@ -1237,6 +1242,17 @@ def run_slate_scan(
                     xg_context["away_recent_matches"] = _fetch_recent_team_match_xg(
                         client, cand["away_team_id"], recent_xg_cache, max_matches=3
                     )
+
+        # Confirm whether actual team xG values exist (some competitions flag xg_available without team xG rows)
+        hs_sum = xg_context.get("home_season") or {}
+        as_sum = xg_context.get("away_season") or {}
+        has_real_xg = bool(
+            cand["xg_available"]
+            and hs_sum.get("xg_for_per_match") is not None
+            and as_sum.get("xg_for_per_match") is not None
+        )
+        data_tier = "XG" if has_real_xg else "NON_XG"
+        xg_context["data_tier"] = data_tier
 
         raw_m = cand["raw"]
         qualifying_fixtures.append(
@@ -1261,7 +1277,8 @@ def run_slate_scan(
                 "liquidity_tier": liquidity_tier,
                 "league_status": "RESTRICTED" if cand["is_restricted"] else "ACTIVE",
                 "min_ev_required_pct": min_ev_required,
-                "xg_available": cand["xg_available"],
+                "xg_available": has_real_xg,
+                "data_tier": data_tier,
                 "xg_context": xg_context,
                 "markets": parsed["markets"],
                 "qualifying_selections": enriched_selections,
@@ -1319,6 +1336,10 @@ def run_slate_scan(
             "qualifying_fixtures": len(qualifying_fixtures),
             "pinnacle_priced_fixtures": sum(1 for f in qualifying_fixtures if f["is_pinnacle"]),
             "xg_enriched_fixtures": sum(1 for f in qualifying_fixtures if f["xg_available"]),
+            "non_xg_stats_fixtures": sum(
+                1 for f in qualifying_fixtures
+                if not f["xg_available"] and ((f.get("xg_context") or {}).get("home_season") is not None)
+            ),
             "api_calls_used": client.calls_made,
             "rate_limit": client.rate_limit_info,
         },
