@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-21T18:48:31+02:00",
+  "last_sync_eet": "2026-12-21T19:11:59+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 108.0543,
@@ -847,6 +847,190 @@
           "brier_score": 0.5631,
           "post_match_xg": null,
           "lesson": "Negative closing line value (-1.08% CLV vs closing 4.32); review pre-match pricing assumptions."
+        }
+      }
+    },
+    {
+      "id": "VZ-20261221-mt_155165090",
+      "fixture_id": "mt_155165090",
+      "kickoff_eet": "2026-12-21T22:45:00+02:00",
+      "date_eet": "2026-12-21",
+      "home_team": "Famalicão",
+      "away_team": "FC Porto",
+      "league": "Liga Portugal Betclic",
+      "country": "Portugal",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "OPTIONAL_FALLBACK_SLATE"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 1.0,
+      "selection": "Famalicão +1 AH",
+      "odds": 2.59,
+      "pinnacle_novig_prob": 0.369718,
+      "pinnacle_novig_odds": 2.7048,
+      "fair_prob": 0.432,
+      "ev_pct": 11.888,
+      "line_movement": {
+        "early_odds_1200": 2.56,
+        "final_odds_1800": 2.59,
+        "delta_odds": 0.03,
+        "implied_prob_shift_pct": -0.505,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 7.477,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.694,
+      "stake_units": 0.75,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-21T19:11:59+02:00",
+      "updated_eet": "2026-12-21T19:11:59+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Famalicão enter their decisive December run with key contributions from Koutsias and Sorriso.",
+          "tactics": "Famalicão look to utilize their in-form attackers against a strong Porto side.",
+          "motivation": "Famalicão want to capitalize on their recent upward momentum in the table.",
+          "weather": "Standard winter conditions in Portugal.",
+          "sentiment": "Anticipation is high for a competitive fixture against Porto."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 43.2,
+          "pinnacle_novig_prob_pct": 36.97,
+          "ev_pct": 11.888,
+          "data_tier": "XG",
+          "thesis": "[OPTIONAL ACTION] Famalicão +1 AH at 2.59 presents strong blended EV (+17.2%) with stable line movement, offering solid home value against Porto in Liga Portugal."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "OPTIONAL_FALLBACK_SLATE"
+          ],
+          "contrarian_check": "Public hype is on Porto (away); taking Famalicão +1 offers a solid contrarian angle with decent EV.",
+          "steam_check": "Line movement is stable (-0.505%), well above the -2.5% toxic threshold.",
+          "kelly_math": "f*=7.48% × 0.25x = 1.87% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE): 0.75 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    },
+    {
+      "id": "VZ-20261221-mt_644002828",
+      "fixture_id": "mt_644002828",
+      "kickoff_eet": "2026-12-21T20:00:00+02:00",
+      "date_eet": "2026-12-21",
+      "home_team": "Universitatea Craiova",
+      "away_team": "SC Oțelul Galați",
+      "league": "Romanian Super Liga",
+      "country": "Romania",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "OPTIONAL_FALLBACK_SLATE",
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 1.0,
+      "selection": "SC Oțelul Galați +1 AH",
+      "odds": 3.18,
+      "pinnacle_novig_prob": 0.282487,
+      "pinnacle_novig_odds": 3.54,
+      "fair_prob": 0.345,
+      "ev_pct": 9.71,
+      "line_movement": {
+        "early_odds_1200": 3.37,
+        "final_odds_1800": 3.18,
+        "delta_odds": -0.19,
+        "implied_prob_shift_pct": 1.798,
+        "direction": "STEAM_FOR"
+      },
+      "kelly_full_pct": 4.454,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.694,
+      "stake_units": 0.75,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-21T19:11:59+02:00",
+      "updated_eet": "2026-12-21T19:11:59+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting",
+          "tactics": "Both teams are expected to deploy standard tactical formations for this Romanian Super Liga clash.",
+          "motivation": "Universitatea Craiova seek a strong home performance against SC Oțelul Galați.",
+          "weather": "Standard local weather conditions apply.",
+          "sentiment": "Balanced outlook in betting previews."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 34.5,
+          "pinnacle_novig_prob_pct": 28.25,
+          "ev_pct": 9.71,
+          "data_tier": "XG",
+          "thesis": "[OPTIONAL ACTION] SC Oțelul Galați +1 AH at 3.18 offers solid positive blended EV (+13.23%) supported by positive steam-for line movement."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "OPTIONAL_FALLBACK_SLATE",
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "Balanced sentiment with no public hype trap or heavy public leaning.",
+          "steam_check": "Positive steam-for movement (+1.798%), supporting the underdog selection.",
+          "kelly_math": "f*=4.45% × 0.25x = 1.11% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE, LOW_LIQUIDITY): 0.75 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
         }
       }
     }
