@@ -2,9 +2,11 @@ name: "VIGZERO 12:00 EET — Background 5-Agent Early Scan"
 
 on:
   schedule:
-    # 12:00 Europe/Sofia = 10:00 UTC (EET winter) / 09:00 UTC (EEST summer)
-    - cron: "0 9 * * *"
-    - cron: "0 10 * * *"
+    # Off-peak :47 trigger avoids GitHub Actions :00 queue spikes (~35m lag),
+    # starting ~11:50 Sofia so full 5-agent scan & dashboard deploy finish ~12:00-12:10 Sofia.
+    # 11:47 Europe/Sofia = 09:47 UTC (EET winter) / 08:47 UTC (EEST summer)
+    - cron: "47 8 * * *"
+    - cron: "47 9 * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,16 +21,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Check Europe/Sofia local hour (DST guard)
+      - name: Check Europe/Sofia local window (DST guard)
         id: tz_guard
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          SOFIA_HOUR=$(TZ="Europe/Sofia" date +%H)
-          echo "Current Europe/Sofia hour: $SOFIA_HOUR"
-          if [ "$SOFIA_HOUR" = "12" ]; then
+          SOFIA_HM=$((10#$(TZ="Europe/Sofia" date +%H%M)))
+          echo "Current Europe/Sofia HHMM: $SOFIA_HM"
+          # Exact 1-hour disjoint window (11:45..12:44 Sofia) handles up to 57m cron lag with zero double-runs across EET/EEST
+          if [ "$SOFIA_HM" -ge 1145 ] && [ "$SOFIA_HM" -le 1244 ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"

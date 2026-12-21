@@ -388,22 +388,29 @@ def _strip_json_fences(text: str) -> str:
 _DISCOVERED_CATALOG_CACHE: Optional[List[str]] = None
 _WORKING_MODEL_BY_ROLE: Dict[str, str] = {}
 _QUOTA_BLOCKED_MODELS: set[str] = set()
+_DEAD_MODELS: set[str] = set()
 
 # Frontier priority lists (highest reasoning first for Agents 2 & 3; fast high-quota first for Agent 1)
 REASONING_MODEL_PRIORITY = [
     "gemini-4-carbon",
     "gemini-4-neon",
     "gemini-helium",
+    "gemini-4-helium",
     "gemini-4-hydrogen",
     "gemini-3.1-pro-preview",
     "gemini-3.8-flash",
+    "gemini-3.7-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
 ]
 SCOUT_MODEL_PRIORITY = [
     "gemini-helium",
+    "gemini-4-helium",
     "gemini-4-hydrogen",
     "gemini-3.8-flash",
+    "gemini-3.7-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
     "gemini-4-neon",
     "gemini-4-carbon",
 ]
@@ -427,6 +434,7 @@ def _fetch_live_model_catalog(api_key: str) -> List[str]:
             skip_tokens = (
                 "embedding", "aqa", "imagen", "veo", "tts", "audio", "robotics",
                 "computer-use", "image", "deep-research", "live", "translate", "nano-banana",
+                "transcribe", "argon",
             )
             for m in models:
                 methods = m.get("supportedGenerationMethods") or []
@@ -450,17 +458,18 @@ def _fetch_live_model_catalog(api_key: str) -> List[str]:
 def discover_gemini_models(api_key: str, role: str = "reasoning") -> List[str]:
     """
     Build the ordered model list for a specific syndicate role:
-      - role='reasoning' (Agents 2 & 3): Gemini 4 Carbon -> Neon -> Helium -> Hydrogen -> 3.1 Pro -> 3.8 Flash
-      - role='scout'     (Agent 1):      Gemini Helium -> 4 Hydrogen -> 3.8 Flash -> Flash-Lite
-    Always prioritizes the role's already-verified working model and skips zero-quota models cached this run.
+      - role='reasoning' (Agents 2 & 3): Gemini 4 Carbon -> Neon -> Helium -> 4-Helium -> Hydrogen -> 3.1 Pro -> 3.8/3.7 Flash
+      - role='scout'     (Agent 1):      Gemini Helium -> 4-Helium -> 4 Hydrogen -> 3.8/3.7 Flash -> Flash-Lite
+    Always prioritizes the role's already-verified working model and skips zero-quota or 404 models cached this run.
     """
+    blocked = _QUOTA_BLOCKED_MODELS | _DEAD_MODELS
     candidates: List[str] = []
     override = (os.getenv("VIGZERO_GEMINI_MODEL") or "").strip()
-    if override:
+    if override and override not in blocked:
         candidates.append(override)
 
     cached_ok = _WORKING_MODEL_BY_ROLE.get(role)
-    if cached_ok and cached_ok not in candidates and cached_ok not in _QUOTA_BLOCKED_MODELS:
+    if cached_ok and cached_ok not in candidates and cached_ok not in blocked:
         candidates.append(cached_ok)
 
     catalog = _fetch_live_model_catalog(api_key)
@@ -469,21 +478,21 @@ def discover_gemini_models(api_key: str, role: str = "reasoning") -> List[str]:
 
     # First add preferred models confirmed present in live catalog (or all preferred if catalog fetch failed)
     for mdl in preferred:
-        if mdl not in candidates and mdl not in _QUOTA_BLOCKED_MODELS and (not catalog_set or mdl in catalog_set):
+        if mdl not in candidates and mdl not in blocked and (not catalog_set or mdl in catalog_set):
             candidates.append(mdl)
 
     # Also include any newer gemini-4* or gemini-helium* models in the live catalog not yet listed
     for mdl in catalog:
         low = mdl.lower()
-        if (low.startswith("gemini-4") or "helium" in low) and mdl not in candidates and mdl not in _QUOTA_BLOCKED_MODELS:
+        if (low.startswith("gemini-4") or "helium" in low) and mdl not in candidates and mdl not in blocked:
             candidates.append(mdl)
 
     # Finally append remaining catalog fallbacks
     for mdl in catalog:
-        if mdl not in candidates and mdl not in _QUOTA_BLOCKED_MODELS:
+        if mdl not in candidates and mdl not in blocked:
             candidates.append(mdl)
 
-    return candidates[:6]
+    return candidates[:8]
 
 
 def call_gemini_json(
@@ -539,13 +548,13 @@ def call_gemini_json(
                     url,
                     params={"key": api_key},
                     json=body,
-                    timeout=(15, 120),
+                    timeout=(15, 90),
                 )
                 elapsed = time.monotonic() - t0
                 if resp.status_code in (500, 502, 503, 504):
                     last_err = RuntimeError(f"Model {mdl} HTTP {resp.status_code} after {elapsed:.1f}s")
                     print(f"[VIGZERO CLOUD] {last_err}", flush=True)
-                    time.sleep(3)
+                    time.sleep(4 * (attempt + 1))
                     continue
                 if resp.status_code == 429:
                     txt = resp.text[:220]
@@ -557,7 +566,7 @@ def call_gemini_json(
                         break
                     if attempt >= max_attempts - 1:
                         break
-                    time.sleep(4)
+                    time.sleep(5)
                     continue
                 if resp.status_code == 400 and effective_thinking and "thinking" in resp.text.lower():
                     if effective_thinking == "XHIGH":
@@ -567,7 +576,12 @@ def call_gemini_json(
                         effective_thinking = None
                         body["generationConfig"].pop("thinkingConfig", None)
                     continue
-                if resp.status_code in (400, 403, 404):
+                if resp.status_code == 404:
+                    _DEAD_MODELS.add(mdl)
+                    last_err = RuntimeError(f"Model {mdl} HTTP 404 (cached dead): {resp.text[:220]}")
+                    print(f"[VIGZERO CLOUD] {last_err}", flush=True)
+                    break
+                if resp.status_code in (400, 403):
                     last_err = RuntimeError(f"Model {mdl} HTTP {resp.status_code}: {resp.text[:220]}")
                     print(f"[VIGZERO CLOUD] {last_err}", flush=True)
                     break  # move to next model in fallback list
@@ -808,7 +822,24 @@ def run_agent2_pricing(
             )
             proposals_raw.extend(res.get("proposals") or [])
         except Exception as batch_err:
-            print(f"[VIGZERO CLOUD] Agent 2 batch {batch_num}/{total_batches} failed ({batch_err}); continuing remaining batches.", flush=True)
+            print(
+                f"[VIGZERO CLOUD] Agent 2 batch {batch_num}/{total_batches} hit transient API failure ({batch_err}); "
+                f"cooling down 15s and retrying at MEDIUM thinking...",
+                flush=True,
+            )
+            time.sleep(15)
+            try:
+                res_retry = call_gemini_json(
+                    api_key, sys_prompt, user_prompt,
+                    use_google_search=False, role="reasoning", thinking_level="MEDIUM",
+                )
+                proposals_raw.extend(res_retry.get("proposals") or [])
+            except Exception as retry_err:
+                print(
+                    f"[VIGZERO CLOUD] Agent 2 batch {batch_num}/{total_batches} failed after recovery retry ({retry_err}); "
+                    f"continuing remaining batches.",
+                    flush=True,
+                )
 
     # Hydrate proposals with exact canonical fixture metadata & Agent 0 line movement
     fx_by_id = {it["fixture"]["fixture_id"]: it["fixture"] for it in shortlist_items}
