@@ -872,6 +872,86 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertGreaterEqual(app_fb[0]["stake_units"], 0.50)
         self.assertLessEqual(app_fb[0]["stake_units"], 0.75)
 
+    def test_provisional_never_dropped_preserves_earliest_odds_and_logs_clv(self) -> None:
+        import vigzero_cloud_runner as cr
+
+        ledger = make_clean_ledger()
+        ledger["bets"].append(
+            {
+                "id": "VZ-20261221-mt_895249097",
+                "fixture_id": "mt_895249097",
+                "kickoff_eet": "2026-12-21T19:00:00+02:00",
+                "date_eet": "2026-12-21",
+                "home_team": "Trabzonspor",
+                "away_team": "Kocaelispor",
+                "league": "Trendyol Süper Lig",
+                "market_key": "AH::Away::1.0",
+                "market_type": "Asian Handicap",
+                "side": "Away",
+                "line": 1.0,
+                "selection": "Kocaelispor +1 AH",
+                "odds": 1.99,
+                "pinnacle_novig_prob": 0.4903,
+                "pinnacle_novig_odds": 2.0395,
+                "fair_prob": 0.52,
+                "ev_pct": 3.48,
+                "stake_units": 1.0,
+                "stake_pct": 1.0,
+                "status": "PROVISIONAL",
+                "created_eet": "2026-12-21T12:05:00+02:00",
+                "agent_notes": {"agent3_risk": {"steam_check": "PASS — Baseline 12:00"}},
+            }
+        )
+        # At 18:00, sharp steam pushed Kocaelispor +1 AH down to 1.78 (< 1.80, so absent from qualifying_selections, present in full markets)
+        slate_1800 = {
+            "fixtures": [
+                {
+                    "fixture_id": "mt_895249097",
+                    "qualifying_selections": [],
+                    "markets": {
+                        "Asian Handicap": {
+                            "-1": {
+                                "home_line": -1.0,
+                                "away_line": 1.0,
+                                "odds": {"Home": 2.13, "Away": 1.78},
+                                "novig_probs": {"Home": 0.4543, "Away": 0.5457},
+                            }
+                        }
+                    },
+                }
+            ]
+        }
+
+        promoted = cr.reconcile_provisional_bets_on_final_pass(ledger, slate_1800, approved_fids=set())
+        self.assertEqual(promoted, 1)
+        b = ledger["bets"][0]
+        self.assertEqual(b["status"], "PENDING")
+        # Earliest 12:00 odds preserved for all stats
+        self.assertAlmostEqual(b["odds"], 1.99, places=4)
+        self.assertAlmostEqual(b["earliest_odds"], 1.99, places=4)
+        # 18:00 steam/EV/CLV deltas recorded cleanly
+        upd = b["latest_market_update"]
+        self.assertAlmostEqual(upd["final_1800_odds"], 1.78, places=4)
+        self.assertEqual(upd["status_note"], "STEAM_CONFIRMED_BELOW_180")
+        self.assertGreater(upd["interim_clv_pct"], 7.0)
+        self.assertIn("18:00 Update [STEAM_CONFIRMED_BELOW_180]", b["agent_notes"]["agent3_risk"]["steam_check"])
+
+        # Also verify commit_approved_bets preserves earliest 12:00 odds when re-confirming a PROVISIONAL pick
+        ledger2 = make_clean_ledger()
+        ledger2["bets"].append(copy.deepcopy(ledger["bets"][0]))
+        ledger2["bets"][0]["status"] = "PROVISIONAL"
+        incoming_1800 = copy.deepcopy(ledger2["bets"][0])
+        incoming_1800["status"] = "PENDING"
+        incoming_1800["odds"] = 1.90
+        incoming_1800["pinnacle_novig_odds"] = 1.94
+        incoming_1800["ev_pct"] = 1.8
+        eng.commit_approved_bets(ledger2, [incoming_1800])
+        b2 = ledger2["bets"][0]
+        self.assertEqual(b2["status"], "PENDING")
+        self.assertAlmostEqual(b2["odds"], 1.99, places=4)
+        self.assertAlmostEqual(b2["latest_market_update"]["final_1800_odds"], 1.90, places=4)
+        self.assertGreater(b2["latest_market_update"]["interim_clv_pct"], 2.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

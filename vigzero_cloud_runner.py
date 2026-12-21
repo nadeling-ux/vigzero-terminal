@@ -1167,6 +1167,137 @@ def _stamp_ledger_sync(ledger: Dict[str, Any], rules_doc: Dict[str, Any]) -> Non
     eng.save_json(LEDGER_PATH, ledger)
 
 
+def _lookup_latest_market_quote_in_slate(
+    bet: Dict[str, Any],
+    slate: Dict[str, Any],
+) -> Tuple[Optional[float], Optional[float], Optional[float]]:
+    """
+    Look up the latest 18:00 (odds, novig_odds, novig_prob) for a PROVISIONAL bet directly
+    from Agent 0's full parsed markets — even if sharp steam shortened its odds below 1.80.
+    """
+    fid = str(bet.get("fixture_id") or "")
+    fx = next((f for f in (slate.get("fixtures") or []) if str(f.get("fixture_id") or "") == fid), None)
+    if not fx:
+        return None, None, None
+
+    # 1. Check qualifying_selections (>= 1.80) first
+    for s in fx.get("qualifying_selections") or []:
+        if s.get("market_key") == bet.get("market_key") or (
+            s.get("market_type") == bet.get("market_type")
+            and s.get("side") == bet.get("side")
+            and s.get("line") == bet.get("line")
+        ):
+            return float(s["odds"]), s.get("novig_odds"), s.get("novig_prob")
+
+    # 2. Fall back to full markets dict (captures lines that steamed below 1.80!)
+    mkts = fx.get("markets") or {}
+    mtype = bet.get("market_type")
+    side = bet.get("side")
+    line = bet.get("line")
+
+    if mtype == "1X2":
+        m1 = mkts.get("1X2") or {}
+        odd = (m1.get("odds") or {}).get(side)
+        prob = (m1.get("novig_probs") or {}).get(side)
+        if odd and prob and float(prob) > 0:
+            return round(float(odd), 4), round(1.0 / float(prob), 4), round(float(prob), 6)
+
+    elif mtype == "Asian Handicap" and line is not None:
+        target_line = round(float(line), 2)
+        for _lk, entry in (mkts.get("Asian Handicap") or {}).items():
+            line_for_side = entry.get("home_line") if side == "Home" else entry.get("away_line")
+            if line_for_side is not None and abs(float(line_for_side) - target_line) < 1e-6:
+                odd = (entry.get("odds") or {}).get(side)
+                prob = (entry.get("novig_probs") or {}).get(side)
+                if odd and prob and float(prob) > 0:
+                    return round(float(odd), 4), round(1.0 / float(prob), 4), round(float(prob), 6)
+
+    elif mtype == "Over/Under" and line is not None:
+        target_line = round(float(line), 2)
+        for lk, entry in (mkts.get("Over/Under") or {}).items():
+            try:
+                if abs(float(lk) - target_line) < 1e-6:
+                    odd = (entry.get("odds") or {}).get(side)
+                    prob = (entry.get("novig_probs") or {}).get(side)
+                    if odd and prob and float(prob) > 0:
+                        return round(float(odd), 4), round(1.0 / float(prob), 4), round(float(prob), 6)
+            except (TypeError, ValueError):
+                continue
+
+    return None, None, None
+
+
+def reconcile_provisional_bets_on_final_pass(
+    ledger: Dict[str, Any],
+    slate: Dict[str, Any],
+    approved_fids: set[str],
+) -> int:
+    """
+    Never drop 12:00 PROVISIONAL picks on the 18:00 final pass.
+    Promotes every remaining PROVISIONAL pick to PENDING, locking its earliest 12:00 odds
+    for all bankroll/EV/CLV stats while recording the 18:00 odds, EV, and interim CLV deltas.
+    """
+    promoted = 0
+    now_iso = a0.iso_sofia()
+    for b in ledger.get("bets", []):
+        if b.get("status") != "PROVISIONAL" or str(b.get("fixture_id") or "") in approved_fids:
+            continue
+
+        earliest_odds = float(b.get("earliest_odds") or b.get("odds") or 0.0)
+        b["earliest_odds"] = round(earliest_odds, 4)
+        b.setdefault("earliest_captured_eet", b.get("created_eet"))
+        b["odds"] = round(earliest_odds, 4)
+
+        latest_odds, latest_novig_odds, latest_novig_prob = _lookup_latest_market_quote_in_slate(b, slate)
+        fair_prob = float(b.get("fair_prob") or 0.0)
+        early_novig_prob = b.get("pinnacle_novig_prob")
+
+        interim_clv = eng.compute_clv_pct(earliest_odds, latest_novig_odds) if latest_novig_odds else None
+        latest_ev = eng.compute_ev_pct(latest_odds, fair_prob) if (latest_odds and fair_prob > 0) else None
+
+        if latest_odds:
+            lm = a0.classify_line_movement(earliest_odds, latest_odds, early_novig_prob, latest_novig_prob)
+            b["line_movement"] = lm
+            shift_pct = lm.get("implied_prob_shift_pct", 0.0)
+            if latest_odds < 1.80 and shift_pct > 0:
+                status_note = "STEAM_CONFIRMED_BELOW_180"
+            elif shift_pct >= 1.2:
+                status_note = "STEAM_CONFIRMED"
+            elif shift_pct <= -2.5:
+                status_note = "REVERSE_STEAM_NOTED"
+            else:
+                status_note = "PROMOTED_1800_STABLE"
+        else:
+            status_note = "PROMOTED_1800_LOCKED"
+
+        b["latest_market_update"] = {
+            "updated_eet": now_iso,
+            "earliest_odds": round(earliest_odds, 4),
+            "final_1800_odds": latest_odds,
+            "final_1800_novig_odds": latest_novig_odds,
+            "final_1800_novig_prob": latest_novig_prob,
+            "final_1800_ev_pct": latest_ev,
+            "interim_clv_pct": interim_clv,
+            "status_note": status_note,
+        }
+
+        clv_txt = f"{interim_clv:+.2f}%" if interim_clv is not None else "N/A"
+        ev_txt = f"{latest_ev:+.2f}%" if latest_ev is not None else "N/A"
+        odds_txt = f"{earliest_odds:.2f} → {latest_odds:.2f}" if latest_odds else f"@ {earliest_odds:.2f} (locked)"
+        update_note = (
+            f" | 18:00 Update [{status_note}]: {odds_txt} "
+            f"(Interim CLV {clv_txt}, 18:00 EV {ev_txt}; earliest @ {earliest_odds:.2f} locked for stats)"
+        )
+        a3_notes = b.setdefault("agent_notes", {}).setdefault("agent3_risk", {})
+        a3_notes["steam_check"] = str(a3_notes.get("steam_check") or "PASS") + update_note
+
+        b["status"] = "PENDING"
+        b["updated_eet"] = now_iso
+        promoted += 1
+
+    return promoted
+
+
 def run_cloud_pass(mode: str, date_str: str) -> int:
     print(f"[VIGZERO CLOUD] Starting {mode.upper()} pass for {date_str} ({a0.iso_sofia()})", flush=True)
 
@@ -1261,9 +1392,9 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
             approved.extend(approved_w2)
             rejected.extend(rejected_w2)
 
-    # Zero-Pick Optional Action Fallback: ONLY if core Waves 1+2 approved 0 picks AND no PENDING bets are already open
-    existing_pending = [b for b in ledger.get("bets", []) if b.get("status") == "PENDING"]
-    if len(approved) == 0 and len(existing_pending) == 0 and screen["items"]:
+    # Zero-Pick Optional Action Fallback: ONLY if core Waves 1+2 approved 0 picks AND no open bets exist
+    existing_open = [b for b in ledger.get("bets", []) if b.get("status") in ("PENDING", "PROVISIONAL")]
+    if len(approved) == 0 and len(existing_open) == 0 and screen["items"]:
         print(
             "[VIGZERO CLOUD] Core model yielded 0 picks; running Optional Action Fallback (1-2 OPTIONAL picks, 0.50-0.75u)...",
             flush=True,
@@ -1282,25 +1413,16 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
         except Exception as fb_err:
             print(f"[VIGZERO CLOUD] Optional Action Fallback failed ({fb_err}); continuing cleanly.", flush=True)
 
-    # On final pass, drop unconfirmed PROVISIONAL bets whose kickoff hasn't passed and were NOT re-approved
+    # On final pass, NEVER drop 12:00 PROVISIONAL picks — promote to PENDING preserving earliest odds & logging 18:00 EV/CLV deltas
     if mode == "final":
         approved_fids = {str(b.get("fixture_id")) for b in approved}
-        now_dt = a0.now_sofia()
-        kept_bets = []
-        dropped = 0
-        for b in ledger.get("bets", []):
-            if b.get("status") == "PROVISIONAL" and str(b.get("fixture_id")) not in approved_fids:
-                try:
-                    ko = a0.datetime.fromisoformat(b["kickoff_eet"])
-                    if ko > now_dt:
-                        dropped += 1
-                        continue
-                except Exception:
-                    pass
-            kept_bets.append(b)
-        if dropped:
-            ledger["bets"] = kept_bets
-            print(f"[VIGZERO CLOUD] Dropped {dropped} unconfirmed future PROVISIONAL pick(s) on final pass.", flush=True)
+        promoted = reconcile_provisional_bets_on_final_pass(ledger, slate, approved_fids)
+        if promoted:
+            print(
+                f"[VIGZERO CLOUD] Promoted {promoted} PROVISIONAL pick(s) to PENDING on final pass "
+                f"(earliest 12:00 odds preserved for stats; 18:00 EV/CLV deltas recorded).",
+                flush=True,
+            )
 
     _stamp_ledger_sync(ledger, rules_doc)
     print(

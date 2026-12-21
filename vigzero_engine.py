@@ -509,11 +509,74 @@ def evaluate_and_size_slate(
     return candidates, rejected
 
 
+def _merge_provisional_preserving_earliest_odds(
+    existing: Dict[str, Any],
+    incoming: Dict[str, Any],
+) -> Dict[str, Any]:
+    """
+    When a 12:00 PROVISIONAL pick is re-confirmed on the 18:00 pass for the same market/side,
+    keep the earliest identified 12:00 odds, EV, and stake for stats while logging 18:00
+    odds, EV, and interim CLV deltas in latest_market_update and Agent 3 notes.
+    """
+    same_market = (
+        existing.get("market_key") == incoming.get("market_key")
+        or (
+            existing.get("market_type") == incoming.get("market_type")
+            and existing.get("side") == incoming.get("side")
+            and existing.get("line") == incoming.get("line")
+        )
+    )
+    if existing.get("status") != "PROVISIONAL" or not same_market:
+        incoming["created_eet"] = existing.get("created_eet", incoming.get("created_eet"))
+        return incoming
+
+    earliest_odds = float(existing.get("earliest_odds") or existing.get("odds") or incoming["odds"])
+    latest_odds = float(incoming["odds"])
+    latest_novig_odds = incoming.get("pinnacle_novig_odds")
+    latest_novig_prob = incoming.get("pinnacle_novig_prob")
+    fair_prob = float(incoming.get("fair_prob") or existing.get("fair_prob") or 0.0)
+    interim_clv = compute_clv_pct(earliest_odds, latest_novig_odds)
+    latest_ev = compute_ev_pct(latest_odds, fair_prob) if latest_odds > 1.0 and fair_prob > 0 else None
+
+    merged = copy.deepcopy(incoming)
+    merged["id"] = existing.get("id", incoming["id"])
+    merged["created_eet"] = existing.get("created_eet", incoming.get("created_eet"))
+    merged["earliest_odds"] = round(earliest_odds, 4)
+    merged["earliest_captured_eet"] = existing.get("earliest_captured_eet") or existing.get("created_eet")
+    # Keep earliest identified odds/EV/stake for all bankroll, P&L, EV, and CLV statistics
+    merged["odds"] = round(earliest_odds, 4)
+    merged["pinnacle_novig_prob"] = existing.get("pinnacle_novig_prob", incoming.get("pinnacle_novig_prob"))
+    merged["pinnacle_novig_odds"] = existing.get("pinnacle_novig_odds", incoming.get("pinnacle_novig_odds"))
+    merged["ev_pct"] = existing.get("ev_pct", incoming.get("ev_pct"))
+    merged["stake_units"] = existing.get("stake_units", incoming.get("stake_units"))
+    merged["stake_pct"] = existing.get("stake_pct", incoming.get("stake_pct"))
+    merged["latest_market_update"] = {
+        "updated_eet": now_sofia_iso(),
+        "earliest_odds": round(earliest_odds, 4),
+        "final_1800_odds": round(latest_odds, 4),
+        "final_1800_novig_odds": latest_novig_odds,
+        "final_1800_novig_prob": latest_novig_prob,
+        "final_1800_ev_pct": latest_ev,
+        "interim_clv_pct": interim_clv,
+        "status_note": "RE-CONFIRMED_1800",
+    }
+
+    clv_txt = f"{interim_clv:+.2f}%" if interim_clv is not None else "N/A"
+    ev_txt = f"{latest_ev:+.2f}%" if latest_ev is not None else "N/A"
+    delta_note = (
+        f" | 18:00 Update: {earliest_odds:.2f} → {latest_odds:.2f} "
+        f"(Interim CLV {clv_txt}, 18:00 EV {ev_txt}; earliest @ {earliest_odds:.2f} locked for stats)"
+    )
+    a3_notes = merged.setdefault("agent_notes", {}).setdefault("agent3_risk", {})
+    a3_notes["steam_check"] = str(a3_notes.get("steam_check") or "PASS") + delta_note
+    return merged
+
+
 def commit_approved_bets(
     ledger: Dict[str, Any],
     approved_bets: List[Dict[str, Any]],
 ) -> Dict[str, Any]:
-    """Merge approved bets into ledger (updating PROVISIONAL bets on final pass)."""
+    """Merge approved bets into ledger (preserving earliest 12:00 odds on PROVISIONAL -> PENDING upgrades)."""
     by_id = {b["id"]: i for i, b in enumerate(ledger["bets"])}
     by_fid_open = {
         str(b.get("fixture_id") or b.get("match_id")): i
@@ -525,13 +588,13 @@ def commit_approved_bets(
         fid = str(bet.get("fixture_id") or bet.get("match_id") or "").strip()
         if bet["id"] in by_id:
             idx = by_id[bet["id"]]
-            bet["created_eet"] = ledger["bets"][idx].get("created_eet", bet["created_eet"])
-            ledger["bets"][idx] = bet
+            ledger["bets"][idx] = _merge_provisional_preserving_earliest_odds(ledger["bets"][idx], bet)
         elif fid and fid in by_fid_open:
             idx = by_fid_open[fid]
-            bet["created_eet"] = ledger["bets"][idx].get("created_eet", bet["created_eet"])
-            ledger["bets"][idx] = bet
+            ledger["bets"][idx] = _merge_provisional_preserving_earliest_odds(ledger["bets"][idx], bet)
         else:
+            bet.setdefault("earliest_odds", bet.get("odds"))
+            bet.setdefault("earliest_captured_eet", bet.get("created_eet"))
             ledger["bets"].append(bet)
 
     ledger["last_sync_eet"] = now_sofia_iso()
