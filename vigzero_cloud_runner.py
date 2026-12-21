@@ -1161,8 +1161,9 @@ def run_optional_fallback_slate(
 
 
 def _stamp_ledger_sync(ledger: Dict[str, Any], rules_doc: Dict[str, Any]) -> None:
-    """Refresh bankroll invariants and stamp live EET sync timestamp so dashboard always reflects latest run."""
+    """Refresh official bankroll invariants, separate optional_stats, and live EET sync timestamp."""
     eng.refresh_bankroll_state(ledger, rules_doc.get("active_rules") or {})
+    ledger["optional_stats"] = eng.compute_optional_stats(ledger.get("bets") or [])
     ledger["last_sync_eet"] = a0.iso_sofia()
     eng.save_json(LEDGER_PATH, ledger)
 

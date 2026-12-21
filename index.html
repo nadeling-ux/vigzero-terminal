@@ -1045,6 +1045,11 @@
     <!-- TAB 2: SETTLED HISTORY -->
     <section class="tab-panel" id="panel-history">
       <div class="filters-row">
+        <select class="filter-select" id="filterTier">
+          <option value="ALL">All Tiers</option>
+          <option value="OFFICIAL">Official (Standard)</option>
+          <option value="OPTIONAL">Optional Only</option>
+        </select>
         <select class="filter-select" id="filterLeague">
           <option value="ALL">All Leagues</option>
         </select>
@@ -1086,22 +1091,22 @@
       <div class="charts-grid">
         <div class="chart-card">
           <div class="card-title-row">
-            <span class="card-title">Equity Curve (Units)</span>
-            <span class="card-sub">Bankroll vs Peak</span>
+            <span class="card-title">Equity Curve (Official Units)</span>
+            <span class="card-sub">Official Bankroll vs Peak (Excl. Optional)</span>
           </div>
           <div class="chart-wrap"><canvas id="chartEquity"></canvas></div>
         </div>
         <div class="chart-card">
           <div class="card-title-row">
             <span class="card-title">Cumulative No-Vig CLV%</span>
-            <span class="card-sub">Process edge vs Pinnacle close</span>
+            <span class="card-sub">Official process edge vs Pinnacle close</span>
           </div>
           <div class="chart-wrap"><canvas id="chartClv"></canvas></div>
         </div>
         <div class="chart-card">
           <div class="card-title-row">
             <span class="card-title">Brier Calibration</span>
-            <span class="card-sub">Predicted Fair Prob vs Realized</span>
+            <span class="card-sub">Official Predicted Prob vs Realized</span>
           </div>
           <div class="chart-wrap"><canvas id="chartBrier"></canvas></div>
         </div>
@@ -1110,8 +1115,8 @@
       <div class="stats-bottom-grid">
         <div class="section-card">
           <div class="card-title-row">
-            <span class="card-title">League &amp; Market Performance Matrix</span>
-            <span class="card-sub">Anti-Overfitting Gate: &ge; 20 settled bets</span>
+            <span class="card-title">Official League &amp; Market Matrix</span>
+            <span class="card-sub">Core Anti-Overfitting Gate: &ge; 20 official bets</span>
           </div>
           <div class="table-scroll">
             <table class="matrix-table">
@@ -1137,6 +1142,51 @@
             <span class="card-sub" id="changelogCount">1 version</span>
           </div>
           <div class="changelog-list" id="changelogFeed"></div>
+        </div>
+      </div>
+
+      <!-- SEPARATE OPTIONAL PICKS TRACKER (EXCLUDED FROM OFFICIAL STATS) -->
+      <div class="section-card" style="margin-top:16px;border-color:rgba(245,158,11,0.32);">
+        <div class="card-title-row">
+          <span class="card-title" style="color:var(--amber);">Optional Picks Track (Excluded from Official Stats)</span>
+          <span class="card-sub" id="optionalTrackGate">Separate calibration &amp; self-improvement (&ge; 20 optional bets)</span>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:14px;">
+          <article class="kpi-card" style="padding:12px 14px;">
+            <div class="kpi-head"><span class="kpi-label">Optional Record</span></div>
+            <div class="kpi-value" style="font-size:18px;" id="optRecord">0 - 0 - 0</div>
+            <div class="kpi-sub"><span>WR <strong id="optWinRate">0.0%</strong></span><span>Open <strong id="optOpenCount">0 (0.00u)</strong></span></div>
+          </article>
+          <article class="kpi-card" style="padding:12px 14px;">
+            <div class="kpi-head"><span class="kpi-label">Optional P&amp;L / ROI</span></div>
+            <div class="kpi-value" style="font-size:18px;" id="optPnl">+0.00 u</div>
+            <div class="kpi-sub"><span>ROI <strong id="optRoi">0.00%</strong></span><span>Staked <strong id="optStaked">0.00u</strong></span></div>
+          </article>
+          <article class="kpi-card" style="padding:12px 14px;">
+            <div class="kpi-head"><span class="kpi-label">Optional CLV &amp; Brier</span></div>
+            <div class="kpi-value" style="font-size:18px;" id="optClv">--</div>
+            <div class="kpi-sub"><span>Brier <strong id="optBrier">--</strong></span><span>Avg EV <strong id="optEv">--</strong></span></div>
+          </article>
+          <article class="kpi-card" style="padding:12px 14px;">
+            <div class="kpi-head"><span class="kpi-label">Optional Rules</span></div>
+            <div class="kpi-value" style="font-size:18px;color:var(--amber);" id="optMinEv">+0.50% EV</div>
+            <div class="kpi-sub"><span>Cap <strong id="optStakeCap">0.50-0.75u / 0.95u</strong></span></div>
+          </article>
+        </div>
+        <div class="table-scroll">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Optional Tag / Reason</th>
+                <th>W-L-V</th>
+                <th>P&amp;L (u)</th>
+                <th>ROI%</th>
+                <th>Avg CLV%</th>
+                <th>Brier</th>
+              </tr>
+            </thead>
+            <tbody id="optionalMatrixBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -1380,11 +1430,16 @@
         return `<span class="steam-tag steam-flat" title="Stable line (${shift >= 0 ? '+' : ''}${shift.toFixed(1)}%)">&rarr; ${shift >= 0 ? '+' : ''}${shift.toFixed(1)}%</span>`;
       }
 
+      function isOptionalBet(b) {
+        return Boolean(b && (b.is_optional === true || String(b.risk_tier || '').toUpperCase() === 'OPTIONAL'));
+      }
+
       function recomputeBankrollMetrics() {
         const bk = ledger.bankroll;
         const start = Number(bk.starting ?? 100);
+        // Official bankroll strictly excludes OPTIONAL picks
         const settled = ledger.bets
-          .filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status))
+          .filter((b) => !isOptionalBet(b) && ['WON', 'LOST', 'VOID'].includes(b.status))
           .sort((a, b) => (a.settlement?.settled_eet || a.kickoff_eet || '').localeCompare(b.settlement?.settled_eet || b.kickoff_eet || ''));
 
         let cur = start;
@@ -1403,6 +1458,7 @@
           } else if (cur < trough) {
             trough = cur;
           }
+
           const dd = peak > 0 ? ((peak - cur) / peak) * 100 : 0;
           if (dd >= 15.0) {
             breakerActive = true;
@@ -1469,8 +1525,14 @@
       function renderHeaderAndKpis() {
         const bets = ledger.bets || [];
         const bk = ledger.bankroll || {};
-        const activeBets = bets.filter((b) => ['PENDING', 'PROVISIONAL'].includes(b.status));
-        const settledBets = bets.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
+        const allActiveBets = bets.filter((b) => ['PENDING', 'PROVISIONAL'].includes(b.status));
+        const allSettledBets = bets.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
+
+        // Official Core Statistics strictly exclude OPTIONAL picks
+        const officialBets = bets.filter((b) => !isOptionalBet(b));
+        const activeOfficial = officialBets.filter((b) => ['PENDING', 'PROVISIONAL'].includes(b.status));
+        const activeOptional = allActiveBets.filter((b) => isOptionalBet(b));
+        const settledBets = officialBets.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
         const nonVoid = settledBets.filter((b) => ['WON', 'LOST'].includes(b.status));
 
         const wins = nonVoid.filter((b) => b.status === 'WON').length;
@@ -1487,11 +1549,12 @@
           .filter((b) => b.settlement?.settled_eet && new Date(b.settlement.settled_eet).getTime() >= cutoff24h)
           .reduce((acc, b) => acc + Number(b.settlement?.pnl_units || 0), 0);
 
-        const openUnits = activeBets.reduce((acc, b) => acc + Number(b.stake_units || 0), 0);
+        const openUnits = activeOfficial.reduce((acc, b) => acc + Number(b.stake_units || 0), 0);
+        const openOptUnits = activeOptional.reduce((acc, b) => acc + Number(b.stake_units || 0), 0);
         const openPct = bk.current > 0 ? (openUnits / bk.current) * 100 : 0;
         const capRatio = Math.min(100, (openPct / 15.0) * 100);
-        const avgPendingOdds = activeBets.length
-          ? activeBets.reduce((acc, b) => acc + Number(b.odds || 0), 0) / activeBets.length
+        const avgPendingOdds = activeOfficial.length
+          ? activeOfficial.reduce((acc, b) => acc + Number(b.odds || 0), 0) / activeOfficial.length
           : null;
 
         const clvVals = nonVoid
@@ -1500,7 +1563,7 @@
           .map(Number);
         const avgClv = clvVals.length ? clvVals.reduce((a, b) => a + b, 0) / clvVals.length : null;
 
-        const evVals = bets.map((b) => Number(b.ev_pct)).filter((v) => !Number.isNaN(v));
+        const evVals = officialBets.map((b) => Number(b.ev_pct)).filter((v) => !Number.isNaN(v));
         const avgEv = evVals.length ? evVals.reduce((a, b) => a + b, 0) / evVals.length : null;
 
         const brierVals = nonVoid
@@ -1534,28 +1597,30 @@
         $('kpi24h').textContent = fmtUnits(pnl24h, true);
         $('kpi24h').className = pnl24h > 0 ? 'text-emerald' : pnl24h < 0 ? 'text-crimson' : '';
 
-        // KPI 3: Settled Record
+        // KPI 3: Settled Record (Official)
         $('kpiRecord').textContent = `${wins} - ${losses} - ${voids}`;
         $('kpiWinRate').textContent = `${winRate.toFixed(1)}%`;
         $('kpiSettledCount').textContent = String(settledBets.length);
 
-        // KPI 4: Active Exposure
+        // KPI 4: Active Exposure (Official + optional sub-note if any)
         $('kpiExposure').textContent = fmtUnits(openUnits);
         $('kpiCapPct').textContent = `${openPct.toFixed(1)}% / 15%`;
         $('kpiCapBar').style.width = `${capRatio.toFixed(1)}%`;
         $('kpiCapBar').style.background = openPct >= 14.5 ? 'var(--amber)' : 'var(--cyan)';
-        $('kpiPendingCount').textContent = String(activeBets.length);
+        $('kpiPendingCount').textContent = activeOptional.length
+          ? `${activeOfficial.length} (+${activeOptional.length} opt · ${openOptUnits.toFixed(2)}u)`
+          : String(activeOfficial.length);
         $('kpiAvgOdds').textContent = avgPendingOdds ? `@ ${avgPendingOdds.toFixed(2)}` : '--';
 
-        // KPI 5: Model Edge & CLV
+        // KPI 5: Model Edge & CLV (Official)
         $('kpiAvgClv').textContent = avgClv !== null ? fmtPct(avgClv, true) : '--';
         $('kpiAvgClv').className = `kpi-value ${avgClv !== null ? (avgClv >= 0 ? 'text-emerald' : 'text-crimson') : ''}`;
         $('kpiAvgEv').textContent = avgEv !== null ? fmtPct(avgEv, true) : '--';
         $('kpiBrier').textContent = avgBrier !== null ? avgBrier.toFixed(4) : '--';
 
-        // Tab counts
-        $('tabBtnActive').textContent = `Active Pending Slate (${activeBets.length})`;
-        $('tabBtnHistory').textContent = `Settled History (${settledBets.length})`;
+        // Tab counts (show all active/settled so optional picks remain visible & filterable)
+        $('tabBtnActive').textContent = `Active Pending Slate (${allActiveBets.length})`;
+        $('tabBtnHistory').textContent = `Settled History (${allSettledBets.length})`;
       }
 
       function buildRowsHtml(bets, isHistory = false) {
@@ -1706,12 +1771,14 @@
           leagues.map((lg) => `<option value="${esc(lg)}">${esc(lg)}</option>`).join('');
         if (leagues.includes(curLeague)) leagueSel.value = curLeague;
 
+        const fTier = $('filterTier') ? $('filterTier').value : 'ALL';
         const fLeague = $('filterLeague').value;
         const fMarket = $('filterMarket').value;
         const fResult = $('filterResult').value;
         const fSearch = ($('filterSearch').value || '').trim().toLowerCase();
 
         const filtered = settledAll
+          .filter((b) => fTier === 'ALL' || (fTier === 'OPTIONAL' ? isOptionalBet(b) : !isOptionalBet(b)))
           .filter((b) => fLeague === 'ALL' || b.league === fLeague)
           .filter((b) => fMarket === 'ALL' || b.market_type === fMarket)
           .filter((b) => fResult === 'ALL' || b.status === fResult)
@@ -1726,7 +1793,9 @@
 
       function renderStatsAndCharts() {
         const bets = ledger.bets || [];
-        const nonVoid = bets
+        // Official charts & matrix strictly exclude OPTIONAL picks
+        const officialBets = bets.filter((b) => !isOptionalBet(b));
+        const nonVoid = officialBets
           .filter((b) => ['WON', 'LOST'].includes(b.status))
           .sort((a, b) => (a.settlement?.settled_eet || a.kickoff_eet || '').localeCompare(b.settlement?.settled_eet || b.kickoff_eet || ''));
 
@@ -1881,10 +1950,10 @@
           },
         });
 
-        // League & Market Performance Matrix
+        // Official League & Market Performance Matrix (excludes OPTIONAL picks)
         const rules = rulesDoc?.active_rules || {};
         const marketKeys = ['1X2', 'Asian Handicap', 'Over/Under'];
-        const settledAll = bets.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
+        const settledAll = officialBets.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
         const leagueKeys = [...new Set([
           ...settledAll.map((b) => b.league).filter(Boolean),
           ...(rules.restricted_leagues || []),
@@ -1903,6 +1972,12 @@
           const briers = nv.map((b) => b.settlement?.brier_score).filter((x) => x !== null && x !== undefined).map(Number);
           return {
             record: `${w}-${l}-${v}`,
+            pnl,
+            staked,
+            wins: w,
+            losses: l,
+            voids: v,
+            nonVoidCount: nv.length,
             roi,
             clv: clvs.length ? clvs.reduce((a, b) => a + b, 0) / clvs.length : null,
             brier: briers.length ? briers.reduce((a, b) => a + b, 0) / briers.length : null,
@@ -1952,10 +2027,66 @@
           </tr>
         `).join('');
 
+        // Separate Optional Picks Track (excluded from Official Stats)
+        const optAll = bets.filter((b) => isOptionalBet(b));
+        const optOpen = optAll.filter((b) => ['PENDING', 'PROVISIONAL'].includes(b.status));
+        const optSettled = optAll.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
+        const optSum = summarizeGroup(optSettled);
+        const optOpenUnits = optOpen.reduce((a, b) => a + Number(b.stake_units || 0), 0);
+        const optEvs = optAll.map((b) => Number(b.ev_pct)).filter((v) => !Number.isNaN(v));
+        const optAvgEv = optEvs.length ? optEvs.reduce((a, b) => a + b, 0) / optEvs.length : null;
+        const optRules = rules.optional_rules || {};
+
+        $('optionalTrackGate').textContent = `Separate calibration & self-improvement (${optSum.nonVoidCount}/20 settled optional bets)`;
+        $('optRecord').textContent = `${optSum.wins} - ${optSum.losses} - ${optSum.voids}`;
+        $('optWinRate').textContent = optSum.nonVoidCount ? `${((optSum.wins / optSum.nonVoidCount) * 100).toFixed(1)}%` : '0.0%';
+        $('optOpenCount').textContent = `${optOpen.length} (${optOpenUnits.toFixed(2)}u)`;
+        $('optPnl').textContent = fmtUnits(optSum.pnl, true);
+        $('optPnl').className = `kpi-value ${optSum.pnl > 0 ? 'text-emerald' : optSum.pnl < 0 ? 'text-crimson' : ''}`;
+        $('optRoi').textContent = optSum.roi !== null ? fmtPct(optSum.roi, true) : '0.00%';
+        $('optStaked').textContent = `${optSum.staked.toFixed(2)}u`;
+        $('optClv').textContent = optSum.clv !== null ? fmtPct(optSum.clv, true) : '--';
+        $('optClv').className = `kpi-value ${optSum.clv !== null ? (optSum.clv >= 0 ? 'text-emerald' : 'text-crimson') : ''}`;
+        $('optBrier').textContent = optSum.brier !== null ? optSum.brier.toFixed(4) : '--';
+        $('optEv').textContent = optAvgEv !== null ? fmtPct(optAvgEv, true) : '--';
+        $('optMinEv').textContent = `+${Number(optRules.min_ev_pct_fallback ?? 0.5).toFixed(2)}% EV`;
+        $('optStakeCap').textContent = `0.50-${Number(optRules.fallback_max_stake_units ?? 0.75).toFixed(2)}u / ${Number(optRules.max_stake_units ?? 0.95).toFixed(2)}u`;
+
+        const byReason = {};
+        optSettled.forEach((b) => {
+          const tags = Array.isArray(b.optional_reasons) && b.optional_reasons.length ? b.optional_reasons : ['OPTIONAL_GENERAL'];
+          tags.forEach((t) => {
+            const k = String(t).split(' (')[0].trim();
+            if (!byReason[k]) byReason[k] = [];
+            byReason[k].push(b);
+          });
+        });
+        const optReasonKeys = Object.keys(byReason).sort();
+        $('optionalMatrixBody').innerHTML = optReasonKeys.length
+          ? optReasonKeys.map((k) => {
+              const s = summarizeGroup(byReason[k]);
+              return `
+                <tr>
+                  <td><span class="pill pill-optional">${esc(k)}</span></td>
+                  <td class="mono">${esc(s.record)}</td>
+                  <td class="mono ${s.pnl > 0 ? 'text-emerald' : s.pnl < 0 ? 'text-crimson' : 'text-muted'}">${fmtUnits(s.pnl, true)}</td>
+                  <td class="mono ${s.roi > 0 ? 'text-emerald' : s.roi < 0 ? 'text-crimson' : 'text-muted'}">${s.roi !== null ? fmtPct(s.roi, true, 1) : '--'}</td>
+                  <td class="mono ${s.clv > 0 ? 'text-emerald' : s.clv < 0 ? 'text-crimson' : 'text-muted'}">${s.clv !== null ? fmtPct(s.clv, true, 2) : '--'}</td>
+                  <td class="mono">${s.brier !== null ? s.brier.toFixed(4) : '--'}</td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:12px;">No settled optional picks yet (${optOpen.length} currently open). Optional picks are graded &amp; tuned separately here.</td></tr>`;
+
         // Rules Changelog feed
         const logs = [...(rulesDoc?.changelog || [])].reverse();
         $('changelogCount').textContent = `${logs.length} ${logs.length === 1 ? 'version' : 'versions'}`;
-        $('changelogFeed').innerHTML = logs.map((entry) => `
+        $('changelogFeed').innerHTML = logs.map((entry) => {
+          const snap = entry.metrics_snapshot || {};
+          const settledN = snap.total_settled ?? snap.optional_settled ?? 0;
+          const snapClv = snap.avg_clv_pct ?? snap.optional_avg_clv_pct;
+          const snapBrier = snap.avg_brier ?? snap.optional_avg_brier;
+          return `
           <div class="changelog-entry">
             <div class="changelog-top">
               <span class="version-pill">${esc(entry.version)}</span>
@@ -1964,12 +2095,13 @@
             <div class="changelog-summary">${esc(entry.summary)}</div>
             <div class="changelog-meta">
               <span>Author: ${esc(entry.author || 'Agent 4')}</span>
-              <span>Settled: ${entry.metrics_snapshot?.total_settled ?? 0}</span>
-              <span>Avg CLV: ${entry.metrics_snapshot?.avg_clv_pct !== null && entry.metrics_snapshot?.avg_clv_pct !== undefined ? fmtPct(entry.metrics_snapshot.avg_clv_pct, true) : '--'}</span>
-              <span>Brier: ${entry.metrics_snapshot?.avg_brier !== null && entry.metrics_snapshot?.avg_brier !== undefined ? Number(entry.metrics_snapshot.avg_brier).toFixed(4) : '--'}</span>
+              <span>Settled: ${settledN}</span>
+              <span>Avg CLV: ${snapClv !== null && snapClv !== undefined ? fmtPct(snapClv, true) : '--'}</span>
+              <span>Brier: ${snapBrier !== null && snapBrier !== undefined ? Number(snapBrier).toFixed(4) : '--'}</span>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       function renderAll() {
@@ -1989,9 +2121,11 @@
         });
       });
 
-      ['filterLeague', 'filterMarket', 'filterResult', 'filterSearch'].forEach((id) => {
-        $(id).addEventListener('input', renderTables);
-        $(id).addEventListener('change', renderTables);
+      ['filterTier', 'filterLeague', 'filterMarket', 'filterResult', 'filterSearch'].forEach((id) => {
+        if ($(id)) {
+          $(id).addEventListener('input', renderTables);
+          $(id).addEventListener('change', renderTables);
+        }
       });
 
       // Row click / Notes toggle & Settle button delegation

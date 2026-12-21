@@ -195,6 +195,11 @@ def _get_min_ev_floor(
     return floor, None
 
 
+def is_optional_bet(bet: Dict[str, Any]) -> bool:
+    """Return True if a bet is classified as OPTIONAL (excluded from official core statistics)."""
+    return bool(bet.get("is_optional") is True or str(bet.get("risk_tier") or "").upper() == "OPTIONAL")
+
+
 def evaluate_and_size_slate(
     proposals: List[Dict[str, Any]],
     ledger: Dict[str, Any],
@@ -210,6 +215,12 @@ def evaluate_and_size_slate(
     metrics are read cleanly via refresh_bankroll_state).
     """
     rules = rules_doc.get("active_rules", {})
+    opt_rules = rules.get("optional_rules") or {}
+    opt_fallback_min_ev = float(opt_rules.get("min_ev_pct_fallback", 0.5))
+    opt_fallback_max_u = float(opt_rules.get("fallback_max_stake_units", 0.75))
+    opt_max_u = float(opt_rules.get("max_stake_units", 0.95))
+    opt_blacklisted_leagues = {str(x).lower() for x in (opt_rules.get("blacklisted_optional_leagues") or [])}
+
     bk = refresh_bankroll_state(ledger, rules)
     bankroll = bk["current"]
     active_kelly = bk["active_kelly_multiplier"]
@@ -264,9 +275,11 @@ def evaluate_and_size_slate(
 
         ev_pct = compute_ev_pct(odds, fair_prob) if odds > 1.0 else -100.0
         min_ev_floor, block_reason = _get_min_ev_floor(league, country, market_type, liquidity_tier, rules)
-        effective_ev_floor = 0.5 if (is_fallback_opt and block_reason is None) else min_ev_floor
+        effective_ev_floor = opt_fallback_min_ev if (is_fallback_opt and block_reason is None) else min_ev_floor
         if block_reason:
             reasons.append(block_reason)
+        elif is_fallback_opt and league.lower() in opt_blacklisted_leagues:
+            reasons.append(f"OPTIONAL_BLACKLISTED_LEAGUE ({league})")
         elif effective_ev_floor is not None and ev_pct < effective_ev_floor:
             reasons.append(f"EV_BELOW_FLOOR ({ev_pct:+.2f}% < +{effective_ev_floor:.1f}%)")
 
@@ -359,7 +372,7 @@ def evaluate_and_size_slate(
             opt_pct = min(raw_stake_pct * opt_damp, single_cap_pct)
             opt_units = round(bankroll * (opt_pct / 100.0), 2)
             # Fallback optional picks cap tighter (0.50 u - 0.75 u); other optional picks cap 0.50 u - 0.95 u
-            opt_ceiling = 0.75 if is_fallback_opt else 0.95
+            opt_ceiling = opt_fallback_max_u if is_fallback_opt else opt_max_u
             stake_units = round(min(max_single_units, max(0.50, min(opt_units, opt_ceiling))), 2)
             capped_stake_pct = round((stake_units / bankroll) * 100.0, 3) if bankroll > 0 else 0.0
             tier_math_note = f" → OPTIONAL tier ({', '.join(optional_reasons)}): {stake_units:.2f} u"
@@ -782,6 +795,65 @@ def _bump_version(version_str: str) -> str:
     return version_str + ".1"
 
 
+def compute_optional_stats(bets: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Compute completely separate performance statistics for OPTIONAL picks
+    (excluded from official core bankroll, ROI, win rate, CLV%, and Brier stats).
+    """
+    opt_bets = [b for b in bets if is_optional_bet(b)]
+    open_opt = [b for b in opt_bets if b.get("status") in ("PENDING", "PROVISIONAL")]
+    settled_opt = [b for b in opt_bets if b.get("status") in ("WON", "LOST", "VOID")]
+
+    def _agg_opt(group_bets: List[Dict[str, Any]]) -> Dict[str, Any]:
+        nv = [b for b in group_bets if b.get("status") in ("WON", "LOST")]
+        w = sum(1 for b in nv if b["status"] == "WON")
+        l = sum(1 for b in nv if b["status"] == "LOST")
+        v = sum(1 for b in group_bets if b["status"] == "VOID")
+        staked = sum(float(b.get("stake_units") or 0.0) for b in nv)
+        pnl = sum(float((b.get("settlement") or {}).get("pnl_units") or 0.0) for b in group_bets)
+        clvs = [
+            float(b["settlement"]["clv_pct"])
+            for b in nv
+            if (b.get("settlement") or {}).get("clv_pct") is not None
+        ]
+        briers = [
+            float(b["settlement"]["brier_score"])
+            for b in nv
+            if (b.get("settlement") or {}).get("brier_score") is not None
+        ]
+        evs = [float(b.get("ev_pct") or 0.0) for b in nv]
+        return {
+            "total": len(group_bets),
+            "settled_non_void": len(nv),
+            "wins": w,
+            "losses": l,
+            "voids": v,
+            "win_rate_pct": round((w / len(nv)) * 100.0, 2) if nv else 0.0,
+            "staked_units": round(staked, 2),
+            "pnl_units": round(pnl, 2),
+            "roi_pct": round((pnl / staked) * 100.0, 2) if staked > 0 else 0.0,
+            "avg_clv_pct": round(sum(clvs) / len(clvs), 3) if clvs else None,
+            "avg_brier": round(sum(briers) / len(briers), 4) if briers else None,
+            "avg_ev_pct": round(sum(evs) / len(evs), 3) if evs else None,
+        }
+
+    by_reason_raw: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    by_league_raw: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    for b in settled_opt:
+        by_league_raw[b.get("league") or "Unknown"].append(b)
+        reasons = b.get("optional_reasons") or ["OPTIONAL_GENERAL"]
+        for r in reasons:
+            tag = str(r).split(" (", 1)[0].strip()
+            by_reason_raw[tag].append(b)
+
+    summary = _agg_opt(settled_opt)
+    summary["open_count"] = len(open_opt)
+    summary["open_units"] = round(sum(float(b.get("stake_units") or 0.0) for b in open_opt), 2)
+    summary["by_reason"] = {k: _agg_opt(v) for k, v in sorted(by_reason_raw.items())}
+    summary["by_league"] = {k: _agg_opt(v) for k, v in sorted(by_league_raw.items())}
+    return summary
+
+
 def run_agent4_audit(
     ledger: Dict[str, Any],
     rules_doc: Dict[str, Any],
@@ -789,16 +861,19 @@ def run_agent4_audit(
 ) -> Dict[str, Any]:
     """
     Execute Agent 4 (Quant Auditor & Self-Improver):
-      1. Grade all newly finished singles (W/L/V), update bankroll & peak_bankroll.
-      2. Compute No-Vig CLV%, Brier Score, and bankroll history curve.
-      3. Run strict Anti-Overfitting Self-Improvement Protocol (>= 20 settled bets).
-      4. Version and log any rule changes in rules_changelog.json.
+      1. Grade ALL newly finished singles (W/L/V) with No-Vig CLV% & Brier Score.
+      2. Official core stats, bankroll, peak_bankroll, and core self-improvement ONLY include
+         STANDARD bets (OPTIONAL picks are excluded from official statistics).
+      3. OPTIONAL picks are tracked separately in ledger["optional_stats"] with their own
+         anti-overfitting (>= 20 optional bets) self-improvement loop under optional_rules.
     """
     rules = rules_doc["active_rules"]
     bets_by_id = {b["id"]: b for b in ledger.get("bets", [])}
     now_iso = now_sofia_iso()
 
     newly_settled: List[Dict[str, Any]] = []
+    newly_settled_official: List[Dict[str, Any]] = []
+    newly_settled_optional: List[Dict[str, Any]] = []
 
     for item in settlement_items:
         bet_id = item.get("bet_id")
@@ -838,24 +913,26 @@ def run_agent4_audit(
         if isinstance(post_xg, dict) and post_xg.get("xg_home") is not None and post_xg.get("xg_away") is not None:
             xg_suffix = f" [Match xG: {post_xg['xg_home']:.2f} - {post_xg['xg_away']:.2f}]"
 
+        opt_flag = is_optional_bet(bet)
+        tier_prefix = "[OPTIONAL TRACK] " if opt_flag else ""
         lesson = item.get("lesson")
         if not lesson:
             if status == "VOID":
-                lesson = "Match voided/pushed; stake refunded, excluded from Brier calibration."
+                lesson = f"{tier_prefix}Match voided/pushed; stake refunded, excluded from Brier calibration."
             elif clv_pct is not None and clv_pct > 0:
                 lesson = (
-                    f"Positive process (+{clv_pct:.2f}% No-Vig CLV vs closing {closing_odds:.2f}); "
+                    f"{tier_prefix}Positive process (+{clv_pct:.2f}% No-Vig CLV vs closing {closing_odds:.2f}); "
                     + ("variance aligned with edge." if status == "WON" else "short-term variance against positive CLV process.")
                     + xg_suffix
                 )
             elif clv_pct is not None:
                 lesson = (
-                    f"Negative closing line value ({clv_pct:.2f}% CLV vs closing {closing_odds:.2f}); "
+                    f"{tier_prefix}Negative closing line value ({clv_pct:.2f}% CLV vs closing {closing_odds:.2f}); "
                     + "review pre-match pricing assumptions."
                     + xg_suffix
                 )
             else:
-                lesson = "Settled without Pinnacle closing quote; track liquidity coverage." + xg_suffix
+                lesson = f"{tier_prefix}Settled without Pinnacle closing quote; track liquidity coverage." + xg_suffix
 
         bet.setdefault("agent_notes", {})["agent4_audit"] = {
             "closing_novig_odds": closing_odds,
@@ -865,13 +942,18 @@ def run_agent4_audit(
             "lesson": lesson,
         }
 
-        # Update bankroll incrementally
-        ledger["bankroll"]["current"] = round(float(ledger["bankroll"]["current"]) + pnl_units, 4)
-        refresh_bankroll_state(ledger, rules)
         newly_settled.append(bet)
+        if opt_flag:
+            newly_settled_optional.append(bet)
+        else:
+            # Update official bankroll ONLY for STANDARD (official) picks
+            ledger["bankroll"]["current"] = round(float(ledger["bankroll"]["current"]) + pnl_units, 4)
+            refresh_bankroll_state(ledger, rules)
+            newly_settled_official.append(bet)
 
-    # Refresh global metrics & append bankroll history snapshot if any bet settled
-    non_void_all = [b for b in ledger["bets"] if b.get("status") in ("WON", "LOST")]
+    # Refresh OFFICIAL metrics (STANDARD bets only — OPTIONAL picks excluded)
+    official_bets = [b for b in ledger["bets"] if not is_optional_bet(b)]
+    non_void_all = [b for b in official_bets if b.get("status") in ("WON", "LOST")]
     clvs_all = [
         float(b["settlement"]["clv_pct"])
         for b in non_void_all
@@ -885,7 +967,7 @@ def run_agent4_audit(
     avg_clv_all = round(sum(clvs_all) / len(clvs_all), 3) if clvs_all else None
     avg_brier_all = round(sum(briers_all) / len(briers_all), 4) if briers_all else None
 
-    if newly_settled:
+    if newly_settled_official:
         ledger.setdefault("bankroll_history", []).append(
             {
                 "timestamp_eet": now_iso,
@@ -895,11 +977,15 @@ def run_agent4_audit(
                 "cumulative_pnl": round(ledger["bankroll"]["current"] - ledger["bankroll"]["starting"], 2),
                 "cumulative_clv_pct": avg_clv_all if avg_clv_all is not None else 0.0,
                 "settled_count": len(non_void_all),
-                "label": f"Audit ({len(newly_settled)} settled)",
+                "label": f"Audit ({len(newly_settled_official)} settled)",
             }
         )
 
-    # Anti-Overfitting Self-Improvement Protocol
+    # Refresh SEPARATE OPTIONAL statistics
+    optional_stats = compute_optional_stats(ledger["bets"])
+    ledger["optional_stats"] = optional_stats
+
+    # Anti-Overfitting Self-Improvement Protocol (OFFICIAL CORE)
     ao = rules.get("anti_overfitting", {})
     min_any_change = int(ao.get("min_settled_bets_before_any_change", 20))
     min_seg_bets = int(ao.get("min_segment_bets_for_restriction", 20))
@@ -912,11 +998,11 @@ def run_agent4_audit(
     max_kelly = float(rules.get("max_kelly_multiplier", 0.35))
     restricted_ev = float(rules.get("restricted_min_ev_pct", 3.5))
 
-    segments = compute_segment_metrics(ledger["bets"])
+    segments = compute_segment_metrics(official_bets)
     diffs: List[Dict[str, Any]] = []
 
     if len(non_void_all) >= min_any_change:
-        # 1. League-level CLV audit
+        # 1. League-level CLV audit (Official only)
         for league_name, stats in segments["by_league"].items():
             n_seg = stats["settled_non_void"]
             seg_clv = stats["avg_clv_pct"]
@@ -937,7 +1023,7 @@ def run_agent4_audit(
                         "scope": "league",
                         "target": league_name,
                         "action": "BLACKLISTED",
-                        "reason": f"Avg No-Vig CLV {seg_clv:+.2f}% < {neg_clv_blacklist:+.1f}% over {n_seg} settled bets.",
+                        "reason": f"Avg No-Vig CLV {seg_clv:+.2f}% < {neg_clv_blacklist:+.1f}% over {n_seg} official settled bets.",
                     }
                 )
             elif seg_clv < neg_clv_restrict and league_name not in rs_list and league_name not in bl_list:
@@ -949,11 +1035,11 @@ def run_agent4_audit(
                         "target": league_name,
                         "action": "RESTRICTED",
                         "new_min_ev_pct": restricted_ev,
-                        "reason": f"Avg No-Vig CLV {seg_clv:+.2f}% < {neg_clv_restrict:+.1f}% over {n_seg} settled bets; min EV raised to +{restricted_ev:.1f}%.",
+                        "reason": f"Avg No-Vig CLV {seg_clv:+.2f}% < {neg_clv_restrict:+.1f}% over {n_seg} official settled bets; min EV raised to +{restricted_ev:.1f}%.",
                     }
                 )
 
-        # 2. Market-level CLV audit
+        # 2. Market-level CLV audit (Official only)
         for market_name, stats in segments["by_market"].items():
             n_seg = stats["settled_non_void"]
             seg_clv = stats["avg_clv_pct"]
@@ -974,7 +1060,7 @@ def run_agent4_audit(
                         "scope": "market",
                         "target": market_name,
                         "action": "BLACKLISTED",
-                        "reason": f"Avg No-Vig CLV {seg_clv:+.2f}% < {neg_clv_blacklist:+.1f}% over {n_seg} settled bets.",
+                        "reason": f"Avg No-Vig CLV {seg_clv:+.2f}% < {neg_clv_blacklist:+.1f}% over {n_seg} official settled bets.",
                     }
                 )
             elif seg_clv < neg_clv_restrict and market_name not in rs_m and market_name not in bl_m:
@@ -986,11 +1072,11 @@ def run_agent4_audit(
                         "target": market_name,
                         "action": "RESTRICTED",
                         "new_min_ev_pct": restricted_ev,
-                        "reason": f"Avg No-Vig CLV {seg_clv:+.2f}% < {neg_clv_restrict:+.1f}% over {n_seg} settled bets; min EV raised to +{restricted_ev:.1f}%.",
+                        "reason": f"Avg No-Vig CLV {seg_clv:+.2f}% < {neg_clv_restrict:+.1f}% over {n_seg} official settled bets; min EV raised to +{restricted_ev:.1f}%.",
                     }
                 )
 
-        # 3. Global Kelly scaling on 50+ bets with proven positive CLV & Brier calibration
+        # 3. Global Kelly scaling on 50+ official bets with proven positive CLV & Brier calibration
         if (
             len(non_void_all) >= min_upscale_bets
             and avg_clv_all is not None
@@ -1015,11 +1101,58 @@ def run_agent4_audit(
                         "old_value": cur_base_kelly,
                         "new_value": new_kelly,
                         "reason": (
-                            f"Proven edge over {len(non_void_all)} bets: Avg CLV +{avg_clv_all:.2f}% > +{pos_clv_upscale:.1f}%, "
+                            f"Proven edge over {len(non_void_all)} official bets: Avg CLV +{avg_clv_all:.2f}% > +{pos_clv_upscale:.1f}%, "
                             f"Brier {avg_brier_all:.4f} <= {max_brier_upscale:.2f}, calibration drift {calib_err:.3f} <= 0.04."
                         ),
                     }
                 )
+
+    # Separate Optional-Tier Self-Improvement Protocol (>= 20 settled optional bets; never mutates official rules)
+    opt_diffs: List[Dict[str, Any]] = []
+    opt_rules = rules.setdefault(
+        "optional_rules",
+        {
+            "min_ev_pct_fallback": 0.5,
+            "max_stake_units": 0.95,
+            "fallback_max_stake_units": 0.75,
+            "blacklisted_optional_leagues": [],
+        },
+    )
+    if optional_stats["settled_non_void"] >= min_any_change:
+        opt_clv = optional_stats.get("avg_clv_pct")
+        cur_fb_ev = float(opt_rules.get("min_ev_pct_fallback", 0.5))
+        if opt_clv is not None and opt_clv < neg_clv_restrict and cur_fb_ev < 1.5:
+            new_fb_ev = round(min(1.5, cur_fb_ev + 0.25), 2)
+            opt_rules["min_ev_pct_fallback"] = new_fb_ev
+            opt_diffs.append(
+                {
+                    "scope": "optional_portfolio",
+                    "target": "optional_rules.min_ev_pct_fallback",
+                    "action": "TIGHTEN_EV",
+                    "old_value": cur_fb_ev,
+                    "new_value": new_fb_ev,
+                    "reason": (
+                        f"Optional track Avg CLV {opt_clv:+.2f}% < {neg_clv_restrict:+.1f}% over "
+                        f"{optional_stats['settled_non_void']} optional bets; raising optional fallback EV floor to +{new_fb_ev:.2f}%."
+                    ),
+                }
+            )
+        opt_bl = opt_rules.setdefault("blacklisted_optional_leagues", [])
+        for lg_name, lg_st in (optional_stats.get("by_league") or {}).items():
+            if lg_st["settled_non_void"] >= min_seg_bets and lg_st["avg_clv_pct"] is not None:
+                if lg_st["avg_clv_pct"] < neg_clv_blacklist and lg_name not in opt_bl:
+                    opt_bl.append(lg_name)
+                    opt_diffs.append(
+                        {
+                            "scope": "optional_league",
+                            "target": lg_name,
+                            "action": "OPTIONAL_BLACKLISTED",
+                            "reason": (
+                                f"Optional track Avg CLV {lg_st['avg_clv_pct']:+.2f}% < {neg_clv_blacklist:+.1f}% "
+                                f"over {lg_st['settled_non_void']} optional bets."
+                            ),
+                        }
+                    )
 
     if diffs:
         old_ver = rules_doc.get("current_version", "vigzero_v1.0")
@@ -1044,18 +1177,44 @@ def run_agent4_audit(
                 "diffs": diffs,
             }
         )
-    else:
+
+    if opt_diffs:
+        cur_ver = rules_doc.get("current_version", "vigzero_v1.0")
+        rules_doc["last_audit_eet"] = now_iso
+        opt_summary = [f"{d['target']} -> {d['action']}" for d in opt_diffs]
+        rules_doc.setdefault("changelog", []).append(
+            {
+                "version": f"{cur_ver}-opt",
+                "timestamp_eet": now_iso,
+                "author": "Agent 4 (Optional Track Auditor)",
+                "change_type": "OPTIONAL_SELF_IMPROVEMENT",
+                "summary": "Separate Optional-Track calibration update: " + "; ".join(opt_summary),
+                "metrics_snapshot": {
+                    "optional_settled": optional_stats["settled_non_void"],
+                    "optional_avg_clv_pct": optional_stats["avg_clv_pct"],
+                    "optional_avg_brier": optional_stats["avg_brier"],
+                    "optional_pnl_units": optional_stats["pnl_units"],
+                },
+                "diffs": opt_diffs,
+            }
+        )
+
+    if not diffs and not opt_diffs:
         rules_doc["last_audit_eet"] = now_iso
 
     ledger["last_sync_eet"] = now_iso
 
     return {
         "newly_settled_count": len(newly_settled),
+        "newly_settled_official_count": len(newly_settled_official),
+        "newly_settled_optional_count": len(newly_settled_optional),
         "total_settled_non_void": len(non_void_all),
         "avg_clv_pct": avg_clv_all,
         "avg_brier": avg_brier_all,
         "bankroll": copy.deepcopy(ledger["bankroll"]),
+        "optional_stats": copy.deepcopy(optional_stats),
         "rule_changes": diffs,
+        "optional_rule_changes": opt_diffs,
         "model_version": rules_doc["current_version"],
         "segments": segments,
     }

@@ -952,6 +952,63 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertAlmostEqual(b2["latest_market_update"]["final_1800_odds"], 1.90, places=4)
         self.assertGreater(b2["latest_market_update"]["interim_clv_pct"], 2.0)
 
+    def test_optional_picks_excluded_from_official_stats_and_tracked_separately(self) -> None:
+        ledger = make_clean_ledger()
+        rules_doc = make_clean_rules()
+
+        # 20 OPTIONAL bets with negative CLV -> MUST NOT change official bankroll or official core rules,
+        # MUST populate optional_stats and trigger separate OPTIONAL_SELF_IMPROVEMENT
+        settlements = []
+        for i in range(20):
+            bid = f"VZ-OPT-{i}"
+            ledger["bets"].append(
+                {
+                    "id": bid,
+                    "fixture_id": f"mt_opt_{i}",
+                    "date_eet": "2026-12-21",
+                    "league": "Optional Test League",
+                    "market_type": "1X2",
+                    "side": "Home",
+                    "line": None,
+                    "selection": "Home (1X2)",
+                    "odds": 2.10,
+                    "fair_prob": 0.50,
+                    "ev_pct": 5.0,
+                    "stake_units": 0.75,
+                    "risk_tier": "OPTIONAL",
+                    "is_optional": True,
+                    "optional_reasons": ["OPTIONAL_FALLBACK_SLATE", "NO_XG_DATA"],
+                    "status": "PENDING",
+                }
+            )
+            settlements.append(
+                {
+                    "bet_id": bid,
+                    "home_goals_90": 0,
+                    "away_goals_90": 1,
+                    "closing_novig_odds": 2.16,  # negative CLV (-2.78%)
+                }
+            )
+
+        rep = eng.run_agent4_audit(ledger, rules_doc, settlements)
+        # Official bankroll & official core stats MUST remain 100% untouched!
+        self.assertAlmostEqual(ledger["bankroll"]["current"], 100.0, places=4)
+        self.assertEqual(rep["total_settled_non_void"], 0)
+        self.assertEqual(len(rep["rule_changes"]), 0)
+        self.assertEqual(rules_doc["current_version"], "vigzero_v1.0")
+        self.assertNotIn("Optional Test League", rules_doc["active_rules"]["blacklisted_leagues"])
+
+        # Separate optional track MUST record all 20 bets & self-improve optional_rules
+        opt = ledger["optional_stats"]
+        self.assertEqual(opt["settled_non_void"], 20)
+        self.assertEqual(opt["losses"], 20)
+        self.assertAlmostEqual(opt["pnl_units"], -15.0, places=2)
+        self.assertIn("OPTIONAL_FALLBACK_SLATE", opt["by_reason"])
+        self.assertIn("NO_XG_DATA", opt["by_reason"])
+        self.assertGreater(len(rep["optional_rule_changes"]), 0)
+        self.assertGreater(rules_doc["active_rules"]["optional_rules"]["min_ev_pct_fallback"], 0.5)
+        self.assertIn("Optional Test League", rules_doc["active_rules"]["optional_rules"]["blacklisted_optional_leagues"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
