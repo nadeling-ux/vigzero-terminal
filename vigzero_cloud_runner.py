@@ -336,6 +336,7 @@ def _strip_json_fences(text: str) -> str:
 
 _DISCOVERED_CATALOG_CACHE: Optional[List[str]] = None
 _WORKING_MODEL_BY_ROLE: Dict[str, str] = {}
+_QUOTA_BLOCKED_MODELS: set[str] = set()
 
 # Frontier priority lists (highest reasoning first for Agents 2 & 3; fast high-quota first for Agent 1)
 REASONING_MODEL_PRIORITY = [
@@ -385,11 +386,11 @@ def _fetch_live_model_catalog(api_key: str) -> List[str]:
                 if not low.startswith("gemini-") or any(tok in low for tok in skip_tokens):
                     continue
                 valid.append(name)
-            print(f"[VIGZERO CLOUD] Discovered {len(valid)} active text Gemini models: {valid}")
+            print(f"[VIGZERO CLOUD] Discovered {len(valid)} active text Gemini models: {valid}", flush=True)
         else:
-            print(f"[VIGZERO CLOUD] Model catalog lookup returned HTTP {resp.status_code}: {resp.text[:200]}")
+            print(f"[VIGZERO CLOUD] Model catalog lookup returned HTTP {resp.status_code}: {resp.text[:200]}", flush=True)
     except Exception as exc:
-        print(f"[VIGZERO CLOUD] Model catalog lookup failed ({exc}); using built-in Gemini 4 priority list.")
+        print(f"[VIGZERO CLOUD] Model catalog lookup failed ({exc}); using built-in Gemini 4 priority list.", flush=True)
 
     _DISCOVERED_CATALOG_CACHE = valid
     return list(valid)
@@ -400,7 +401,7 @@ def discover_gemini_models(api_key: str, role: str = "reasoning") -> List[str]:
     Build the ordered model list for a specific syndicate role:
       - role='reasoning' (Agents 2 & 3): Gemini 4 Carbon -> Neon -> Helium -> Hydrogen -> 3.1 Pro -> 3.8 Flash
       - role='scout'     (Agent 1):      Gemini Helium -> 4 Hydrogen -> 3.8 Flash -> Flash-Lite
-    Always prioritizes the role's already-verified working model on subsequent calls.
+    Always prioritizes the role's already-verified working model and skips zero-quota models cached this run.
     """
     candidates: List[str] = []
     override = (os.getenv("VIGZERO_GEMINI_MODEL") or "").strip()
@@ -408,7 +409,7 @@ def discover_gemini_models(api_key: str, role: str = "reasoning") -> List[str]:
         candidates.append(override)
 
     cached_ok = _WORKING_MODEL_BY_ROLE.get(role)
-    if cached_ok and cached_ok not in candidates:
+    if cached_ok and cached_ok not in candidates and cached_ok not in _QUOTA_BLOCKED_MODELS:
         candidates.append(cached_ok)
 
     catalog = _fetch_live_model_catalog(api_key)
@@ -417,21 +418,21 @@ def discover_gemini_models(api_key: str, role: str = "reasoning") -> List[str]:
 
     # First add preferred models confirmed present in live catalog (or all preferred if catalog fetch failed)
     for mdl in preferred:
-        if mdl not in candidates and (not catalog_set or mdl in catalog_set):
+        if mdl not in candidates and mdl not in _QUOTA_BLOCKED_MODELS and (not catalog_set or mdl in catalog_set):
             candidates.append(mdl)
 
     # Also include any newer gemini-4* or gemini-helium* models in the live catalog not yet listed
     for mdl in catalog:
         low = mdl.lower()
-        if (low.startswith("gemini-4") or "helium" in low) and mdl not in candidates:
+        if (low.startswith("gemini-4") or "helium" in low) and mdl not in candidates and mdl not in _QUOTA_BLOCKED_MODELS:
             candidates.append(mdl)
 
     # Finally append remaining catalog fallbacks
     for mdl in catalog:
-        if mdl not in candidates:
+        if mdl not in candidates and mdl not in _QUOTA_BLOCKED_MODELS:
             candidates.append(mdl)
 
-    return candidates[:10]
+    return candidates[:6]
 
 
 def call_gemini_json(
@@ -474,22 +475,36 @@ def call_gemini_json(
         else:
             body["generationConfig"]["responseMimeType"] = "application/json"
 
-        for attempt in range(3):
+        max_attempts = 2
+        for attempt in range(max_attempts):
+            t0 = time.monotonic()
             try:
+                print(
+                    f"[VIGZERO CLOUD] Calling Gemini: role={role} model={mdl} "
+                    f"thinking={effective_thinking or 'default'} search={use_google_search} attempt={attempt + 1}/{max_attempts}",
+                    flush=True,
+                )
                 resp = requests.post(
                     url,
                     params={"key": api_key},
                     json=body,
-                    timeout=240,
+                    timeout=(15, 120),
                 )
+                elapsed = time.monotonic() - t0
                 if resp.status_code in (500, 502, 503, 504):
-                    time.sleep(3 * (attempt + 1))
+                    last_err = RuntimeError(f"Model {mdl} HTTP {resp.status_code} after {elapsed:.1f}s")
+                    print(f"[VIGZERO CLOUD] {last_err}", flush=True)
+                    time.sleep(3)
                     continue
                 if resp.status_code == 429:
                     txt = resp.text[:220]
                     last_err = RuntimeError(f"Model {mdl} rate-limited (429): {txt}")
-                    print(f"[VIGZERO CLOUD] {last_err}")
-                    if "limit: 0" in resp.text or "check your plan" in resp.text.lower() or attempt >= 1:
+                    print(f"[VIGZERO CLOUD] {last_err}", flush=True)
+                    if "limit: 0" in resp.text or "check your plan" in resp.text.lower():
+                        if not use_google_search:
+                            _QUOTA_BLOCKED_MODELS.add(mdl)
+                        break
+                    if attempt >= max_attempts - 1:
                         break
                     time.sleep(4)
                     continue
@@ -503,7 +518,7 @@ def call_gemini_json(
                     continue
                 if resp.status_code in (400, 403, 404):
                     last_err = RuntimeError(f"Model {mdl} HTTP {resp.status_code}: {resp.text[:220]}")
-                    print(f"[VIGZERO CLOUD] {last_err}")
+                    print(f"[VIGZERO CLOUD] {last_err}", flush=True)
                     break  # move to next model in fallback list
                 resp.raise_for_status()
                 payload = resp.json()
@@ -517,12 +532,27 @@ def call_gemini_json(
                     raise RuntimeError(f"Expected top-level JSON object from Gemini ({mdl})")
                 if not use_google_search:
                     _WORKING_MODEL_BY_ROLE[role] = mdl
-                print(f"[VIGZERO CLOUD] Gemini call succeeded: role={role} model={mdl} thinking={effective_thinking or 'default'} search={use_google_search}")
+                print(
+                    f"[VIGZERO CLOUD] Gemini call succeeded in {elapsed:.1f}s: "
+                    f"role={role} model={mdl} thinking={effective_thinking or 'default'} search={use_google_search}",
+                    flush=True,
+                )
                 return parsed
+            except requests.exceptions.Timeout as exc:
+                elapsed = time.monotonic() - t0
+                last_err = RuntimeError(f"Model {mdl} timed out after {elapsed:.1f}s (thinking={effective_thinking})")
+                print(f"[VIGZERO CLOUD] {last_err}", flush=True)
+                if effective_thinking == "XHIGH":
+                    effective_thinking = "HIGH"
+                    body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": "HIGH"}
+                    print(f"[VIGZERO CLOUD] Stepping {mdl} thinking XHIGH -> HIGH for retry.", flush=True)
+                    continue
+                break
             except Exception as exc:
                 last_err = exc
-                if attempt < 2:
-                    time.sleep(2 * (attempt + 1))
+                print(f"[VIGZERO CLOUD] Model {mdl} error on attempt {attempt + 1}: {exc}", flush=True)
+                if attempt < max_attempts - 1:
+                    time.sleep(2)
 
     raise RuntimeError(f"Gemini API call failed across models {models_to_try}: {last_err}")
 
@@ -535,7 +565,7 @@ def _fetch_google_news_headlines(home_team: str, away_team: str, league: str, li
     query = f'"{home_team}" "{away_team}" football injury OR lineup OR preview'
     url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
     try:
-        resp = requests.get(url, timeout=12, headers={"User-Agent": "VIGZERO-Syndicate/1.0"})
+        resp = requests.get(url, timeout=8, headers={"User-Agent": "VIGZERO-Syndicate/1.0"})
         if resp.status_code != 200:
             return []
         root = ET.fromstring(resp.text)
@@ -551,7 +581,9 @@ def _fetch_google_news_headlines(home_team: str, away_team: str, league: str, li
 
 
 def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode: str) -> Dict[str, Dict[str, Any]]:
-    """Agent 1 (Deep Context Scout): Live Google Search grounding (with RSS news fallback), ZERO odds/EV visibility."""
+    """Agent 1 (Deep Context Scout): Live Google Search grounding (with parallel RSS news fallback), ZERO odds/EV visibility."""
+    from concurrent.futures import ThreadPoolExecutor
+
     fixture_stubs = [
         {
             "fixture_id": it["fixture"]["fixture_id"],
@@ -570,6 +602,7 @@ def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode
         "Gather factual, verified pre-match intelligence ONLY. "
         "You have ZERO access to odds or betting lines. Never fabricate injuries or lineups—if reliable "
         "team news is unavailable for a smaller league, explicitly state 'Thin public reporting'. "
+        "Keep each field concise (1-2 sentences max). "
         "Return ONLY a valid JSON object matching: "
         '{"briefs": [{"fixture_id": "...", "team_news": "...", "tactics": "...", '
         '"motivation": "...", "weather": "...", "sentiment": "...", "public_hype_side": "NONE|Home|Away|Over|Under"}]}.'
@@ -585,14 +618,22 @@ def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode
             use_google_search=True, max_models=2, role="scout", thinking_level="LOW",
         )
     except Exception as search_err:
-        print(f"[VIGZERO CLOUD] Native Google Search grounding unavailable ({search_err}); falling back to live Google News RSS + Gemini.")
-        enriched_stubs = []
-        for st in fixture_stubs:
+        print(
+            f"[VIGZERO CLOUD] Native Google Search grounding unavailable ({search_err}); "
+            f"falling back to parallel live Google News RSS + Gemini.",
+            flush=True,
+        )
+
+        def _enrich_one(st: Dict[str, Any]) -> Dict[str, Any]:
             st_copy = dict(st)
             st_copy["live_news_headlines"] = _fetch_google_news_headlines(st["home_team"], st["away_team"], st["league"])
-            enriched_stubs.append(st_copy)
+            return st_copy
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            enriched_stubs = list(pool.map(_enrich_one, fixture_stubs))
+
         fallback_prompt = (
-            f"Pass mode: {mode}. Synthesize factual 5-point pre-match briefs using the live Google News headlines "
+            f"Pass mode: {mode}. Synthesize concise 5-point pre-match briefs using the live Google News headlines "
             f"provided for each fixture (if headlines are empty, explicitly write 'Thin public reporting' and never invent injuries):\n"
             + json.dumps(enriched_stubs, indent=2, ensure_ascii=False)
         )
@@ -636,8 +677,9 @@ def run_agent2_pricing(
     briefs_map: Dict[str, Dict[str, Any]],
     rules_doc: Dict[str, Any],
     mode: str,
+    batch_size: int = 6,
 ) -> List[Dict[str, Any]]:
-    """Agent 2 (Sharp Pricing & +EV Analyst): Clean context, Pinnacle No-Vig + xG + Agent 1 briefs."""
+    """Agent 2 (Sharp Pricing & +EV Analyst): Clean context, chunked into 6-fixture XHIGH batches for fast, deep analysis."""
     pricing_pack = []
     for it in shortlist_items:
         fx = it["fixture"]
@@ -685,23 +727,36 @@ def run_agent2_pricing(
         "\"pinnacle_novig_prob\": 0.48, \"fair_prob\": 0.505, \"thesis\": \"...\"}]}. "
         "If no fixture truly has +EV, return {\"proposals\": []}."
     )
-    user_prompt = (
-        f"Pass mode: {mode}. Active syndicate rules:\n"
-        + json.dumps(rules_doc.get("active_rules", {}), indent=2)
-        + "\n\nEvaluate these fixtures and propose ONLY genuine +EV singles:\n"
-        + json.dumps(pricing_pack, indent=2, ensure_ascii=False)
-    )
-    res = call_gemini_json(
-        api_key, sys_prompt, user_prompt,
-        use_google_search=False, role="reasoning", thinking_level="XHIGH",
-    )
-    proposals_raw = res.get("proposals") or []
+
+    proposals_raw: List[Dict[str, Any]] = []
+    total_batches = max(1, (len(pricing_pack) + batch_size - 1) // batch_size)
+    for b_idx in range(0, len(pricing_pack), batch_size):
+        chunk = pricing_pack[b_idx : b_idx + batch_size]
+        batch_num = (b_idx // batch_size) + 1
+        print(f"[VIGZERO CLOUD] Agent 2 pricing batch {batch_num}/{total_batches} ({len(chunk)} fixtures)...", flush=True)
+        user_prompt = (
+            f"Pass mode: {mode}. Batch {batch_num}/{total_batches}. Active syndicate rules:\n"
+            + json.dumps(rules_doc.get("active_rules", {}), indent=2)
+            + "\n\nEvaluate these fixtures and propose ONLY genuine +EV singles:\n"
+            + json.dumps(chunk, indent=2, ensure_ascii=False)
+        )
+        try:
+            res = call_gemini_json(
+                api_key, sys_prompt, user_prompt,
+                use_google_search=False, role="reasoning", thinking_level="XHIGH",
+            )
+            proposals_raw.extend(res.get("proposals") or [])
+        except Exception as batch_err:
+            print(f"[VIGZERO CLOUD] Agent 2 batch {batch_num}/{total_batches} failed ({batch_err}); continuing remaining batches.", flush=True)
 
     # Hydrate proposals with exact canonical fixture metadata & Agent 0 line movement
     fx_by_id = {it["fixture"]["fixture_id"]: it["fixture"] for it in shortlist_items}
     hydrated: List[Dict[str, Any]] = []
+    seen_fids: set[str] = set()
     for p in proposals_raw:
         fid = str(p.get("fixture_id") or "")
+        if not fid or fid in seen_fids:
+            continue
         fx = fx_by_id.get(fid)
         if not fx:
             continue
@@ -720,6 +775,7 @@ def run_agent2_pricing(
         fair_prob = float(p.get("fair_prob") or 0.0)
         if not (0.05 <= fair_prob <= 0.95):
             continue
+        seen_fids.add(fid)
         hm, am, min_xg_m = _fixture_xg_sample(fx)
         hydrated.append(
             {

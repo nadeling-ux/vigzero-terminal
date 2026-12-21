@@ -17,7 +17,7 @@ concurrency:
 jobs:
   early-syndicate-scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Check Europe/Sofia local hour (DST guard)
         id: tz_guard
@@ -53,6 +53,7 @@ jobs:
       - name: Run Headless 5-Agent Early Pass (12:00 EET)
         if: steps.tz_guard.outputs.run == 'true'
         env:
+          PYTHONUNBUFFERED: "1"
           THESTATSAPI_API_KEY: ${{ secrets.THESTATSAPI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
@@ -60,7 +61,7 @@ jobs:
             echo "::warning::THESTATSAPI_API_KEY secret is not set in GitHub Actions Repository Secrets; skipping run."
             exit 0
           fi
-          python3 vigzero_cloud_runner.py --mode early
+          python3 -u vigzero_cloud_runner.py --mode early
 
       - name: Commit & push updated dashboard ledgers (guaranteed retry)
         if: always() && steps.tz_guard.outputs.run == 'true'
