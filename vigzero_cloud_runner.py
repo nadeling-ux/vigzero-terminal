@@ -547,6 +547,11 @@ def call_gemini_json(
                     body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": "HIGH"}
                     print(f"[VIGZERO CLOUD] Stepping {mdl} thinking XHIGH -> HIGH for retry.", flush=True)
                     continue
+                if effective_thinking == "HIGH":
+                    effective_thinking = "MEDIUM"
+                    body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": "MEDIUM"}
+                    print(f"[VIGZERO CLOUD] Stepping {mdl} thinking HIGH -> MEDIUM for retry.", flush=True)
+                    continue
                 break
             except Exception as exc:
                 last_err = exc
@@ -677,9 +682,9 @@ def run_agent2_pricing(
     briefs_map: Dict[str, Dict[str, Any]],
     rules_doc: Dict[str, Any],
     mode: str,
-    batch_size: int = 6,
+    batch_size: int = 4,
 ) -> List[Dict[str, Any]]:
-    """Agent 2 (Sharp Pricing & +EV Analyst): Clean context, chunked into 6-fixture XHIGH batches for fast, deep analysis."""
+    """Agent 2 (Sharp Pricing & +EV Analyst): Clean context, chunked into 4-fixture HIGH batches for reliable deep pricing."""
     pricing_pack = []
     for it in shortlist_items:
         fx = it["fixture"]
@@ -743,7 +748,7 @@ def run_agent2_pricing(
         try:
             res = call_gemini_json(
                 api_key, sys_prompt, user_prompt,
-                use_google_search=False, role="reasoning", thinking_level="XHIGH",
+                use_google_search=False, role="reasoning", thinking_level="HIGH",
             )
             proposals_raw.extend(res.get("proposals") or [])
         except Exception as batch_err:
