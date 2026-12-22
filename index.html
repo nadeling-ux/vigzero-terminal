@@ -220,15 +220,15 @@
     }
     .local-banner.visible { display: flex; flex-wrap: wrap; }
 
-    /* ============ 5 KPI CARDS ============ */
+    /* ============ 5 OFFICIAL KPI CARDS + SEPARATE OPTIONAL TRACK CARD ============ */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
       margin-bottom: 20px;
     }
 
-    @media (max-width: 1200px) {
+    @media (max-width: 1360px) {
       .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 760px) {
@@ -239,7 +239,7 @@
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px 18px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -248,6 +248,13 @@
     }
 
     .kpi-card:hover { border-color: var(--border-strong); }
+
+    .kpi-card-optional {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, var(--bg-surface) 100%);
+      cursor: pointer;
+    }
+    .kpi-card-optional:hover { border-color: rgba(245, 158, 11, 0.65); }
 
     .kpi-head {
       display: flex;
@@ -1006,13 +1013,27 @@
           <span>Brier <strong id="kpiBrier">--</strong></span>
         </div>
       </article>
+
+      <article class="kpi-card kpi-card-optional" id="kpiCardOptional" title="Tracked separately — excluded from official bankroll & stats. Click to view Optional History.">
+        <div class="kpi-head">
+          <span class="kpi-label" style="color:var(--amber);">Optional Track</span>
+          <span class="pill pill-optional" style="font-size:9.5px;padding:1px 5px;">EXCL. OFFICIAL</span>
+        </div>
+        <div class="kpi-value" id="kpiOptRecord">0 - 0 - 0</div>
+        <div class="kpi-sub">
+          <span>P&amp;L <strong id="kpiOptPnl">+0.00u</strong></span>
+          <span>CLV <strong id="kpiOptClv">--</strong></span>
+          <span>Open <strong id="kpiOptOpen">0</strong></span>
+        </div>
+      </article>
     </section>
 
-    <!-- 3 NAVIGATION TABS -->
+    <!-- 4 NAVIGATION TABS -->
     <nav class="tabs-bar" aria-label="Terminal Views">
       <div class="tabs-list" role="tablist">
         <button class="tab-btn active" role="tab" data-tab="active" id="tabBtnActive">Active Pending Slate (0)</button>
-        <button class="tab-btn" role="tab" data-tab="history" id="tabBtnHistory">Settled History (0)</button>
+        <button class="tab-btn" role="tab" data-tab="history" id="tabBtnHistory">Official History (0)</button>
+        <button class="tab-btn" role="tab" data-tab="optional" id="tabBtnOptional" style="color:var(--amber);">Optional History (0)</button>
         <button class="tab-btn" role="tab" data-tab="stats" id="tabBtnStats">Statistics &amp; Model</button>
       </div>
       <div class="meta-strip">
@@ -1042,14 +1063,9 @@
       </div>
     </section>
 
-    <!-- TAB 2: SETTLED HISTORY -->
+    <!-- TAB 2: OFFICIAL SETTLED HISTORY (EXCLUDES OPTIONAL PICKS) -->
     <section class="tab-panel" id="panel-history">
       <div class="filters-row">
-        <select class="filter-select" id="filterTier">
-          <option value="ALL">All Tiers</option>
-          <option value="OFFICIAL">Official (Standard)</option>
-          <option value="OPTIONAL">Optional Only</option>
-        </select>
         <select class="filter-select" id="filterLeague">
           <option value="ALL">All Leagues</option>
         </select>
@@ -1065,7 +1081,7 @@
           <option value="LOST">LOST</option>
           <option value="VOID">VOID</option>
         </select>
-        <input type="search" class="filter-input" id="filterSearch" placeholder="Search match or selection..." />
+        <input type="search" class="filter-input" id="filterSearch" placeholder="Search official match or selection..." />
       </div>
       <div class="table-card">
         <div class="table-scroll">
@@ -1081,6 +1097,45 @@
               </tr>
             </thead>
             <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: OPTIONAL SETTLED HISTORY (SEPARATE TRACK) -->
+    <section class="tab-panel" id="panel-optional">
+      <div class="filters-row">
+        <select class="filter-select" id="filterOptLeague">
+          <option value="ALL">All Leagues</option>
+        </select>
+        <select class="filter-select" id="filterOptMarket">
+          <option value="ALL">All Markets</option>
+          <option value="1X2">1X2</option>
+          <option value="Asian Handicap">Asian Handicap</option>
+          <option value="Over/Under">Over/Under</option>
+        </select>
+        <select class="filter-select" id="filterOptResult">
+          <option value="ALL">All Results</option>
+          <option value="WON">WON</option>
+          <option value="LOST">LOST</option>
+          <option value="VOID">VOID</option>
+        </select>
+        <input type="search" class="filter-input" id="filterOptSearch" placeholder="Search optional match or selection..." />
+      </div>
+      <div class="table-card" style="border-color:rgba(245,158,11,0.32);">
+        <div class="table-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Kickoff (EET)</th>
+                <th>Match &amp; League</th>
+                <th>Pick &amp; Odds</th>
+                <th>Stake / EV</th>
+                <th>Status</th>
+                <th>Label &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody id="optionalHistoryTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -1618,9 +1673,32 @@
         $('kpiAvgEv').textContent = avgEv !== null ? fmtPct(avgEv, true) : '--';
         $('kpiBrier').textContent = avgBrier !== null ? avgBrier.toFixed(4) : '--';
 
-        // Tab counts (show all active/settled so optional picks remain visible & filterable)
+        // KPI 6: Optional Track (Separate — Excluded from Official Stats)
+        const settledOptional = allSettledBets.filter((b) => isOptionalBet(b));
+        const optNonVoid = settledOptional.filter((b) => ['WON', 'LOST'].includes(b.status));
+        const optWins = optNonVoid.filter((b) => b.status === 'WON').length;
+        const optLosses = optNonVoid.filter((b) => b.status === 'LOST').length;
+        const optVoids = settledOptional.filter((b) => b.status === 'VOID').length;
+        const optPnl = settledOptional.reduce((acc, b) => acc + Number(b.settlement?.pnl_units || 0), 0);
+        const optClvVals = optNonVoid
+          .map((b) => b.settlement?.clv_pct)
+          .filter((v) => v !== null && v !== undefined && !Number.isNaN(Number(v)))
+          .map(Number);
+        const optAvgClv = optClvVals.length ? optClvVals.reduce((a, b) => a + b, 0) / optClvVals.length : null;
+
+        $('kpiOptRecord').textContent = `${optWins} - ${optLosses} - ${optVoids}`;
+        $('kpiOptPnl').textContent = `${optPnl >= 0 ? '+' : ''}${optPnl.toFixed(2)}u`;
+        $('kpiOptPnl').className = optPnl > 0 ? 'text-emerald' : optPnl < 0 ? 'text-crimson' : '';
+        $('kpiOptClv').textContent = optAvgClv !== null ? fmtPct(optAvgClv, true) : '--';
+        $('kpiOptClv').className = optAvgClv !== null ? (optAvgClv >= 0 ? 'text-emerald' : 'text-crimson') : '';
+        $('kpiOptOpen').textContent = activeOptional.length
+          ? `${activeOptional.length} (${openOptUnits.toFixed(2)}u)`
+          : '0';
+
+        // Tab counts (Official History and Optional History strictly separated)
         $('tabBtnActive').textContent = `Active Pending Slate (${allActiveBets.length})`;
-        $('tabBtnHistory').textContent = `Settled History (${allSettledBets.length})`;
+        $('tabBtnHistory').textContent = `Official History (${settledBets.length})`;
+        $('tabBtnOptional').textContent = `Optional History (${settledOptional.length})`;
       }
 
       function buildRowsHtml(bets, isHistory = false) {
@@ -1762,23 +1840,21 @@
 
         $('activeTableBody').innerHTML = buildRowsHtml(active, false);
 
-        // Populate league filter options
-        const settledAll = bets.filter((b) => ['WON', 'LOST', 'VOID'].includes(b.status));
+        // ---- OFFICIAL SETTLED HISTORY (EXCLUDES OPTIONAL PICKS) ----
+        const settledOfficial = bets.filter((b) => !isOptionalBet(b) && ['WON', 'LOST', 'VOID'].includes(b.status));
         const leagueSel = $('filterLeague');
         const curLeague = leagueSel.value;
-        const leagues = [...new Set(settledAll.map((b) => b.league).filter(Boolean))].sort();
+        const leagues = [...new Set(settledOfficial.map((b) => b.league).filter(Boolean))].sort();
         leagueSel.innerHTML = '<option value="ALL">All Leagues</option>' +
           leagues.map((lg) => `<option value="${esc(lg)}">${esc(lg)}</option>`).join('');
         if (leagues.includes(curLeague)) leagueSel.value = curLeague;
 
-        const fTier = $('filterTier') ? $('filterTier').value : 'ALL';
         const fLeague = $('filterLeague').value;
         const fMarket = $('filterMarket').value;
         const fResult = $('filterResult').value;
         const fSearch = ($('filterSearch').value || '').trim().toLowerCase();
 
-        const filtered = settledAll
-          .filter((b) => fTier === 'ALL' || (fTier === 'OPTIONAL' ? isOptionalBet(b) : !isOptionalBet(b)))
+        const filteredOfficial = settledOfficial
           .filter((b) => fLeague === 'ALL' || b.league === fLeague)
           .filter((b) => fMarket === 'ALL' || b.market_type === fMarket)
           .filter((b) => fResult === 'ALL' || b.status === fResult)
@@ -1788,7 +1864,33 @@
           })
           .sort((a, b) => (b.kickoff_eet || '').localeCompare(a.kickoff_eet || ''));
 
-        $('historyTableBody').innerHTML = buildRowsHtml(filtered, true);
+        $('historyTableBody').innerHTML = buildRowsHtml(filteredOfficial, true);
+
+        // ---- OPTIONAL SETTLED HISTORY (SEPARATE TRACK) ----
+        const settledOptional = bets.filter((b) => isOptionalBet(b) && ['WON', 'LOST', 'VOID'].includes(b.status));
+        const optLeagueSel = $('filterOptLeague');
+        const curOptLeague = optLeagueSel.value;
+        const optLeagues = [...new Set(settledOptional.map((b) => b.league).filter(Boolean))].sort();
+        optLeagueSel.innerHTML = '<option value="ALL">All Leagues</option>' +
+          optLeagues.map((lg) => `<option value="${esc(lg)}">${esc(lg)}</option>`).join('');
+        if (optLeagues.includes(curOptLeague)) optLeagueSel.value = curOptLeague;
+
+        const fOptLeague = $('filterOptLeague').value;
+        const fOptMarket = $('filterOptMarket').value;
+        const fOptResult = $('filterOptResult').value;
+        const fOptSearch = ($('filterOptSearch').value || '').trim().toLowerCase();
+
+        const filteredOptional = settledOptional
+          .filter((b) => fOptLeague === 'ALL' || b.league === fOptLeague)
+          .filter((b) => fOptMarket === 'ALL' || b.market_type === fOptMarket)
+          .filter((b) => fOptResult === 'ALL' || b.status === fOptResult)
+          .filter((b) => {
+            if (!fOptSearch) return true;
+            return `${b.home_team} ${b.away_team} ${b.selection} ${b.league}`.toLowerCase().includes(fOptSearch);
+          })
+          .sort((a, b) => (b.kickoff_eet || '').localeCompare(a.kickoff_eet || ''));
+
+        $('optionalHistoryTableBody').innerHTML = buildRowsHtml(filteredOptional, true);
       }
 
       function renderStatsAndCharts() {
@@ -2121,12 +2223,22 @@
         });
       });
 
-      ['filterTier', 'filterLeague', 'filterMarket', 'filterResult', 'filterSearch'].forEach((id) => {
+      [
+        'filterLeague', 'filterMarket', 'filterResult', 'filterSearch',
+        'filterOptLeague', 'filterOptMarket', 'filterOptResult', 'filterOptSearch',
+      ].forEach((id) => {
         if ($(id)) {
           $(id).addEventListener('input', renderTables);
           $(id).addEventListener('change', renderTables);
         }
       });
+
+      if ($('kpiCardOptional')) {
+        $('kpiCardOptional').addEventListener('click', () => {
+          const optTab = document.querySelector('.tab-btn[data-tab="optional"]');
+          if (optTab) optTab.click();
+        });
+      }
 
       // Row click / Notes toggle & Settle button delegation
       document.addEventListener('click', (e) => {
