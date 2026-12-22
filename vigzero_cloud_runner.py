@@ -1232,16 +1232,38 @@ def reconcile_provisional_bets_on_final_pass(
     ledger: Dict[str, Any],
     slate: Dict[str, Any],
     approved_fids: set[str],
-) -> int:
+    rejected_proposals: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     """
-    Never drop 12:00 PROVISIONAL picks on the 18:00 final pass.
-    Promotes every remaining PROVISIONAL pick to PENDING, locking its earliest 12:00 odds
-    for all bankroll/EV/CLV stats while recording the 18:00 odds, EV, and interim CLV deltas.
+    Reconcile remaining 12:00 PROVISIONAL picks on the 18:00 final pass:
+      1. NEVER drop a pick if the market moved IN FAVOR of it (shift_pct > 0, even if odds fell
+         below 1.80) or stayed stable/flat (shift_pct > -1.2). Promote to PENDING and lock the
+         earliest 12:00 odds for all stats while logging 18:00 odds/EV/interim CLV deltas.
+      2. ONLY drop a pick from the slate if BOTH:
+         (a) The market moved AGAINST our side (shift_pct <= -1.2), AND
+         (b) Established rules / 18:00 Agent 3 evidence invalidate the bet:
+             - Heavy sharp steam against our side (shift_pct <= -2.5, HEAVY_STEAM_AGAINST)
+               without justifying public news, OR
+             - Adverse market drift (shift_pct <= -1.2) combined with an explicit 18:00
+               Agent 3 / engine veto (e.g. contrarian hype, negative lineup news, EV breach).
     """
     promoted = 0
+    dropped = 0
+    dropped_details: List[Dict[str, Any]] = []
     now_iso = a0.iso_sofia()
+
+    # Index 18:00 rejections by fixture_id (and fixture_id + market_key) for evidence lookup
+    rej_by_fid: Dict[str, List[Dict[str, Any]]] = {}
+    for rej in rejected_proposals or []:
+        rfid = str(rej.get("fixture_id") or "")
+        if rfid:
+            rej_by_fid.setdefault(rfid, []).append(rej)
+
+    kept_bets: List[Dict[str, Any]] = []
     for b in ledger.get("bets", []):
-        if b.get("status") != "PROVISIONAL" or str(b.get("fixture_id") or "") in approved_fids:
+        fid = str(b.get("fixture_id") or "")
+        if b.get("status") != "PROVISIONAL" or fid in approved_fids:
+            kept_bets.append(b)
             continue
 
         earliest_odds = float(b.get("earliest_odds") or b.get("odds") or 0.0)
@@ -1256,16 +1278,70 @@ def reconcile_provisional_bets_on_final_pass(
         interim_clv = eng.compute_clv_pct(earliest_odds, latest_novig_odds) if latest_novig_odds else None
         latest_ev = eng.compute_ev_pct(latest_odds, fair_prob) if (latest_odds and fair_prob > 0) else None
 
+        shift_pct = 0.0
+        lm: Dict[str, Any] = {}
         if latest_odds:
             lm = a0.classify_line_movement(earliest_odds, latest_odds, early_novig_prob, latest_novig_prob)
             b["line_movement"] = lm
-            shift_pct = lm.get("implied_prob_shift_pct", 0.0)
+            shift_pct = float(lm.get("implied_prob_shift_pct") or 0.0)
+
+        # Look up any explicit 18:00 rejection/veto evidence for this same fixture & side
+        matching_rejs = [
+            r for r in rej_by_fid.get(fid, [])
+            if not r.get("market_key") or r.get("market_key") == b.get("market_key")
+        ]
+        rej_reasons: List[str] = []
+        public_news_explains_steam = False
+        for r in matching_rejs:
+            for rr in (r.get("rejection_reasons") or []):
+                if rr and str(rr) not in rej_reasons:
+                    rej_reasons.append(str(rr))
+            if r.get("public_news_explains_steam") is True:
+                public_news_explains_steam = True
+
+        # Only consider dropping if the market actually moved AGAINST our pick (shift_pct <= -1.2)
+        should_drop = False
+        drop_reason = ""
+        if latest_odds and shift_pct <= -1.2:
+            if shift_pct <= -2.5 and not public_news_explains_steam:
+                should_drop = True
+                drop_reason = (
+                    f"DROPPED_HEAVY_STEAM_AGAINST ({earliest_odds:.2f} → {latest_odds:.2f}, "
+                    f"shift {shift_pct:+.2f}% against without public news"
+                    + (f"; 18:00 veto: {', '.join(rej_reasons)}" if rej_reasons else "")
+                    + ")"
+                )
+            elif rej_reasons:
+                should_drop = True
+                drop_reason = (
+                    f"DROPPED_ADVERSE_MOVE_AND_VETO ({earliest_odds:.2f} → {latest_odds:.2f}, "
+                    f"shift {shift_pct:+.2f}% against; 18:00 rule/evidence veto: {', '.join(rej_reasons)})"
+                )
+
+        if should_drop:
+            dropped += 1
+            dropped_details.append(
+                {
+                    "id": b.get("id"),
+                    "fixture_id": fid,
+                    "match": f"{b.get('home_team')} vs {b.get('away_team')}",
+                    "selection": b.get("selection"),
+                    "earliest_odds": round(earliest_odds, 4),
+                    "final_1800_odds": latest_odds,
+                    "shift_pct": round(shift_pct, 2),
+                    "reason": drop_reason,
+                }
+            )
+            continue
+
+        # Market moved IN FAVOR, stayed stable, or had only mild drift without rule/evidence veto -> KEEP & PROMOTE
+        if latest_odds:
             if latest_odds < 1.80 and shift_pct > 0:
                 status_note = "STEAM_CONFIRMED_BELOW_180"
             elif shift_pct >= 1.2:
                 status_note = "STEAM_CONFIRMED"
-            elif shift_pct <= -2.5:
-                status_note = "REVERSE_STEAM_NOTED"
+            elif shift_pct <= -1.2:
+                status_note = "REVERSE_DRIFT_NOTED"
             else:
                 status_note = "PROMOTED_1800_STABLE"
         else:
@@ -1294,9 +1370,11 @@ def reconcile_provisional_bets_on_final_pass(
 
         b["status"] = "PENDING"
         b["updated_eet"] = now_iso
+        kept_bets.append(b)
         promoted += 1
 
-    return promoted
+    ledger["bets"] = kept_bets
+    return {"promoted": promoted, "dropped": dropped, "dropped_details": dropped_details}
 
 
 def run_cloud_pass(mode: str, date_str: str) -> int:
@@ -1393,6 +1471,28 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
             approved.extend(approved_w2)
             rejected.extend(rejected_w2)
 
+    # On final pass, reconcile 12:00 PROVISIONAL picks BEFORE checking Zero-Pick Fallback:
+    # - Keep & promote (locking earliest 12:00 odds) whenever market moved IN FAVOR or stayed stable
+    # - Drop ONLY if market moved AGAINST our side AND established rules / 18:00 Agent 3 evidence invalidate it
+    if mode == "final":
+        approved_fids = {str(b.get("fixture_id")) for b in approved}
+        rec = reconcile_provisional_bets_on_final_pass(
+            ledger, slate, approved_fids, rejected_proposals=rejected
+        )
+        if rec["promoted"]:
+            print(
+                f"[VIGZERO CLOUD] Promoted {rec['promoted']} PROVISIONAL pick(s) to PENDING on final pass "
+                f"(earliest 12:00 odds preserved for stats; 18:00 EV/CLV deltas recorded).",
+                flush=True,
+            )
+        if rec["dropped"]:
+            for d in rec["dropped_details"]:
+                print(
+                    f"[VIGZERO CLOUD] Dropped PROVISIONAL pick {d['id']} ({d['match']} — {d['selection']}): "
+                    f"{d['reason']}",
+                    flush=True,
+                )
+
     # Zero-Pick Optional Action Fallback: ONLY if core Waves 1+2 approved 0 picks AND no open bets exist
     existing_open = [b for b in ledger.get("bets", []) if b.get("status") in ("PENDING", "PROVISIONAL")]
     if len(approved) == 0 and len(existing_open) == 0 and screen["items"]:
@@ -1413,17 +1513,6 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
             )
         except Exception as fb_err:
             print(f"[VIGZERO CLOUD] Optional Action Fallback failed ({fb_err}); continuing cleanly.", flush=True)
-
-    # On final pass, NEVER drop 12:00 PROVISIONAL picks — promote to PENDING preserving earliest odds & logging 18:00 EV/CLV deltas
-    if mode == "final":
-        approved_fids = {str(b.get("fixture_id")) for b in approved}
-        promoted = reconcile_provisional_bets_on_final_pass(ledger, slate, approved_fids)
-        if promoted:
-            print(
-                f"[VIGZERO CLOUD] Promoted {promoted} PROVISIONAL pick(s) to PENDING on final pass "
-                f"(earliest 12:00 odds preserved for stats; 18:00 EV/CLV deltas recorded).",
-                flush=True,
-            )
 
     _stamp_ledger_sync(ledger, rules_doc)
     print(

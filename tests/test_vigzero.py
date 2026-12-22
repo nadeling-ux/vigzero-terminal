@@ -922,8 +922,16 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
             ]
         }
 
-        promoted = cr.reconcile_provisional_bets_on_final_pass(ledger, slate_1800, approved_fids=set())
-        self.assertEqual(promoted, 1)
+        rec = cr.reconcile_provisional_bets_on_final_pass(
+            ledger,
+            slate_1800,
+            approved_fids=set(),
+            rejected_proposals=[
+                {"fixture_id": "mt_895249097", "market_key": "AH::Away::1.0", "rejection_reasons": ["ODDS_BELOW_1_80"]}
+            ],
+        )
+        self.assertEqual(rec["promoted"], 1)
+        self.assertEqual(rec["dropped"], 0)
         b = ledger["bets"][0]
         self.assertEqual(b["status"], "PENDING")
         # Earliest 12:00 odds preserved for all stats
@@ -935,6 +943,105 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertEqual(upd["status_note"], "STEAM_CONFIRMED_BELOW_180")
         self.assertGreater(upd["interim_clv_pct"], 7.0)
         self.assertIn("18:00 Update [STEAM_CONFIRMED_BELOW_180]", b["agent_notes"]["agent3_risk"]["steam_check"])
+
+        # Case 2: Heavy sharp steam AGAINST (shift <= -2.5%, no public news) -> DROPPED from slate
+        ledger_adv = make_clean_ledger()
+        ledger_adv["bets"].append(
+            {
+                "id": "VZ-ADV-HEAVY",
+                "fixture_id": "mt_adv_heavy",
+                "home_team": "Team A",
+                "away_team": "Team B",
+                "league": "Test League",
+                "market_key": "1X2::Home",
+                "market_type": "1X2",
+                "side": "Home",
+                "selection": "Team A Win",
+                "odds": 2.00,
+                "pinnacle_novig_prob": 0.49,
+                "fair_prob": 0.52,
+                "status": "PROVISIONAL",
+                "agent_notes": {"agent3_risk": {"steam_check": "PASS"}},
+            }
+        )
+        # Case 3: Moderate drift AGAINST (-1.2%..-2.5%) + explicit 18:00 Agent 3 veto -> DROPPED
+        ledger_adv["bets"].append(
+            {
+                "id": "VZ-ADV-VETO",
+                "fixture_id": "mt_adv_veto",
+                "home_team": "Team C",
+                "away_team": "Team D",
+                "league": "Test League",
+                "market_key": "1X2::Home",
+                "market_type": "1X2",
+                "side": "Home",
+                "selection": "Team C Win",
+                "odds": 2.00,
+                "pinnacle_novig_prob": 0.49,
+                "fair_prob": 0.52,
+                "status": "PROVISIONAL",
+                "agent_notes": {"agent3_risk": {"steam_check": "PASS"}},
+            }
+        )
+        # Case 4: Moderate drift AGAINST (-1.2%..-2.5%) WITHOUT any 18:00 veto -> KEPT & promoted
+        ledger_adv["bets"].append(
+            {
+                "id": "VZ-ADV-KEEP",
+                "fixture_id": "mt_adv_keep",
+                "home_team": "Team E",
+                "away_team": "Team F",
+                "league": "Test League",
+                "market_key": "1X2::Home",
+                "market_type": "1X2",
+                "side": "Home",
+                "selection": "Team E Win",
+                "odds": 2.00,
+                "pinnacle_novig_prob": 0.49,
+                "fair_prob": 0.52,
+                "status": "PROVISIONAL",
+                "agent_notes": {"agent3_risk": {"steam_check": "PASS"}},
+            }
+        )
+        slate_adv = {
+            "fixtures": [
+                {
+                    "fixture_id": "mt_adv_heavy",
+                    "qualifying_selections": [
+                        {"market_key": "1X2::Home", "odds": 2.35, "novig_odds": 2.40, "novig_prob": 0.4167}
+                    ],
+                },
+                {
+                    "fixture_id": "mt_adv_veto",
+                    "qualifying_selections": [
+                        {"market_key": "1X2::Home", "odds": 2.12, "novig_odds": 2.16, "novig_prob": 0.472}
+                    ],
+                },
+                {
+                    "fixture_id": "mt_adv_keep",
+                    "qualifying_selections": [
+                        {"market_key": "1X2::Home", "odds": 2.12, "novig_odds": 2.16, "novig_prob": 0.472}
+                    ],
+                },
+            ]
+        }
+        rec_adv = cr.reconcile_provisional_bets_on_final_pass(
+            ledger_adv,
+            slate_adv,
+            approved_fids=set(),
+            rejected_proposals=[
+                {
+                    "fixture_id": "mt_adv_veto",
+                    "market_key": "1X2::Home",
+                    "rejection_reasons": ["AGENT3_VETO: Key striker ruled out in confirmed XI"],
+                }
+            ],
+        )
+        self.assertEqual(rec_adv["dropped"], 2)
+        self.assertEqual(rec_adv["promoted"], 1)
+        remaining_ids = [x["id"] for x in ledger_adv["bets"]]
+        self.assertEqual(remaining_ids, ["VZ-ADV-KEEP"])
+        self.assertEqual(ledger_adv["bets"][0]["status"], "PENDING")
+        self.assertEqual(ledger_adv["bets"][0]["latest_market_update"]["status_note"], "REVERSE_DRIFT_NOTED")
 
         # Also verify commit_approved_bets preserves earliest 12:00 odds when re-confirming a PROVISIONAL pick
         ledger2 = make_clean_ledger()
