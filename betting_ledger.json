@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-21T19:11:59+02:00",
+  "last_sync_eet": "2026-12-22T12:47:54+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 108.0543,
@@ -892,21 +892,31 @@
       "stake_pct": 0.694,
       "stake_units": 0.75,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "VOID",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-21T19:11:59+02:00",
-      "updated_eet": "2026-12-21T19:11:59+02:00",
+      "updated_eet": "2026-12-22T12:31:36+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
+        "settled_eet": "2026-12-22T12:31:36+02:00",
+        "final_score": "3-4",
+        "home_goals_90": 3,
+        "away_goals_90": 4,
         "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "pnl_units": 0.0,
+        "closing_novig_odds": 2.7153,
+        "closing_novig_prob": 0.36829,
+        "clv_pct": -4.615,
+        "brier_score": null,
+        "post_match_xg": {
+          "xg_home": 0.66,
+          "xg_away": 2.73,
+          "big_chances_home": 1,
+          "big_chances_away": 4,
+          "shots_home": 7,
+          "shots_away": 15,
+          "possession_home": 44,
+          "possession_away": 56
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -934,10 +944,20 @@
           "kelly_math": "f*=7.48% × 0.25x = 1.87% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE): 0.75 u"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
+          "closing_novig_odds": 2.7153,
+          "clv_pct": -4.615,
           "brier_score": null,
-          "lesson": null
+          "post_match_xg": {
+            "xg_home": 0.66,
+            "xg_away": 2.73,
+            "big_chances_home": 1,
+            "big_chances_away": 4,
+            "shots_home": 7,
+            "shots_away": 15,
+            "possession_home": 44,
+            "possession_away": 56
+          },
+          "lesson": "[OPTIONAL TRACK] Match voided/pushed; stake refunded, excluded from Brier calibration."
         }
       }
     },
@@ -984,21 +1004,31 @@
       "stake_pct": 0.694,
       "stake_units": 0.75,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-21T19:11:59+02:00",
-      "updated_eet": "2026-12-21T19:11:59+02:00",
+      "updated_eet": "2026-12-22T12:31:36+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-22T12:31:36+02:00",
+        "final_score": "6-0",
+        "home_goals_90": 6,
+        "away_goals_90": 0,
+        "outcome_numeric": 0.0,
+        "pnl_units": -0.75,
+        "closing_novig_odds": 3.6281,
+        "closing_novig_prob": 0.275624,
+        "clv_pct": -12.351,
+        "brier_score": 0.119025,
+        "post_match_xg": {
+          "xg_home": 2.84,
+          "xg_away": 0.47,
+          "big_chances_home": 4,
+          "big_chances_away": 0,
+          "shots_home": 20,
+          "shots_away": 9,
+          "possession_home": 73,
+          "possession_away": 27
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -1027,12 +1057,284 @@
           "kelly_math": "f*=4.45% × 0.25x = 1.11% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE, LOW_LIQUIDITY): 0.75 u"
         },
         "agent4_audit": {
+          "closing_novig_odds": 3.6281,
+          "clv_pct": -12.351,
+          "brier_score": 0.119025,
+          "post_match_xg": {
+            "xg_home": 2.84,
+            "xg_away": 0.47,
+            "big_chances_home": 4,
+            "big_chances_away": 0,
+            "shots_home": 20,
+            "shots_away": 9,
+            "possession_home": 73,
+            "possession_away": 27
+          },
+          "lesson": "[OPTIONAL TRACK] Negative closing line value (-12.35% CLV vs closing 3.63); review pre-match pricing assumptions. [Match xG: 2.84 - 0.47]"
+        }
+      }
+    },
+    {
+      "id": "VZ-20261222-mt_733753943",
+      "fixture_id": "mt_733753943",
+      "kickoff_eet": "2026-12-22T20:45:00+02:00",
+      "date_eet": "2026-12-22",
+      "home_team": "Sporting Braga",
+      "away_team": "Académico Viseu FC",
+      "league": "Liga Portugal Betclic",
+      "country": "Portugal",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 1.0,
+      "selection": "Académico Viseu FC +1 AH",
+      "odds": 2.14,
+      "pinnacle_novig_prob": 0.452266,
+      "pinnacle_novig_odds": 2.2111,
+      "fair_prob": 0.482,
+      "ev_pct": 3.148,
+      "line_movement": {
+        "early_odds_1200": 2.69,
+        "final_odds_1800": 2.14,
+        "delta_odds": -0.55,
+        "implied_prob_shift_pct": 9.554,
+        "direction": "HEAVY_STEAM_FOR",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 2.761,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.925,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-22T12:40:30+02:00",
+      "updated_eet": "2026-12-22T12:40:30+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting. Headlines consist only of older player stat profiles.",
+          "tactics": "Thin public reporting.",
+          "motivation": "Liga Portugal Betclic fixture between Sporting Braga and Académico Viseu FC.",
+          "weather": "No weather alerts reported.",
+          "sentiment": "Minimal pre-match media buzz."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 48.2,
+          "pinnacle_novig_prob_pct": 45.23,
+          "ev_pct": 3.148,
+          "data_tier": "XG",
+          "thesis": "Both teams are level on 21 points after 14 matches (7th vs 8th), and the underlying xGD gap is only +0.698/match (Braga +0.325 vs Viseu -0.373). Even granting Braga ~0.35-0.40 home-field advantage (~1.05-1.10 goal margin), Poisson conditional non-push win probability on +1.0 AH sits around 0.490-0.520 (with pushes refunded on a 1-goal Braga win), outperforming Pinnacle's implied ~1.25 goal edge. Sharp market movement strongly confirms this side: Viseu +1.0 steamed from 2.69 to 2.14 (+9.55% implied probability shift) while Braga -1.25 drifted from 1.709 to 2.10 (-10.90%). Accounting conservatively for Viseu's defensive overperformance (19 GA vs 23.55 xGA) and thin public team-news reporting, we anchor tightly to Pinnacle no-vig (0.4523) at 0.482 fair probability (+3.15% EV, clearing the +2.0% sharp hurdle)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: Minimal pre-match buzz with public_hype_side=NONE; no public hype or media-narrative trap.",
+          "steam_check": "PASS (with CLV caution): Heavy sharp steam is FOR our side—Académico Viseu +1 AH crashed from 2.69 to 2.14 (+9.554% implied probability shift) alongside Braga -1.25 drifting from 1.709 to 2.10 (-10.90%). Zero reverse-steam violation. Caution: 55 ticks have already been taken out of the market, and thin English-language news leaves us blind to whether late sharp money is pricing in unconfirmed Braga rotation/injury news or already nearing fair value.",
+          "kelly_math": "f*=2.76% × 0.25x = 0.69% → STANDARD floor 1.00 u (0.93%) (1.00 u)"
+        },
+        "agent4_audit": {
           "closing_novig_odds": null,
           "clv_pct": null,
           "brier_score": null,
           "lesson": null
         }
+      },
+      "earliest_odds": 2.14,
+      "earliest_captured_eet": "2026-12-22T12:40:30+02:00"
+    },
+    {
+      "id": "VZ-20261222-mt_467770812",
+      "fixture_id": "mt_467770812",
+      "kickoff_eet": "2026-12-22T20:00:00+02:00",
+      "date_eet": "2026-12-22",
+      "home_team": "Ghazl El Mahalla",
+      "away_team": "Al-Mokawloon",
+      "league": "Egyptian Premier League",
+      "country": "Egypt",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY",
+        "EXPANDED_SHORTLIST_WAVE2"
+      ],
+      "shortlist_wave": 2,
+      "market_key": "AH::Home::0.0",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 0.0,
+      "selection": "Ghazl El Mahalla 0.0 AH",
+      "odds": 2.23,
+      "pinnacle_novig_prob": 0.425814,
+      "pinnacle_novig_odds": 2.3484,
+      "fair_prob": 0.464,
+      "ev_pct": 3.472,
+      "line_movement": {
+        "early_odds_1200": 2.27,
+        "final_odds_1800": 2.23,
+        "delta_odds": -0.04,
+        "implied_prob_shift_pct": 0.79,
+        "direction": "STABLE",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 2.823,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.528,
+      "stake_units": 0.57,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-22T12:47:54+02:00",
+      "updated_eet": "2026-12-22T12:47:54+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting; no current injury or lineup news available for Ghazl El Mahalla or Al-Mokawloon.",
+          "tactics": "No current tactical updates reported for Khaled Galal's side or Samy Elsoudany's Al-Mokawloon.",
+          "motivation": "Standard Egyptian Premier League points at stake.",
+          "weather": "No verified weather information reported in headlines.",
+          "sentiment": "Very low international media coverage."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 46.4,
+          "pinnacle_novig_prob_pct": 42.58,
+          "ev_pct": 3.472,
+          "data_tier": "XG",
+          "thesis": "Verified 11-match xG sample shows a massive 5.53-goal luck distortion between league perceptions: Al-Mokawloon (+2.17 GF-xGF, 12 GA vs 13.87 xGA; +4.04 net) actually have a worse xGA/m (1.261 vs 1.186) than Ghazl El Mahalla (+0.46 GF-xGF, 15 GA vs 13.05 xGA; -1.49 net). With home-field advantage (Poisson lambdas 1.195 vs 1.094), superior recent form (DLWWW vs LDWLW), and heavy Pinnacle steam against Al-Mokawloon (-3.29% 1X2 Away, -3.57% Away -0.25 AH), fair DNB probability sits meaningfully above Pinnacle's 42.58% no-vig; anchored conservatively to 46.4% (+3.47% EV, clearing 3.0% low-liquidity threshold). Preferred over 1X2 Home @ 3.55 to respect longshot discipline (>3.50 odds, slight steam against 1X2) and gain draw-push protection in a high-draw Egyptian Premier League matchup."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY",
+            "EXPANDED_SHORTLIST_WAVE2"
+          ],
+          "contrarian_check": "PASS: Very low international media coverage and public_hype_side is NONE. Thesis is driven by xG differential regression and market pricing rather than public media hype or recency bias.",
+          "steam_check": "PASS: Ghazl El Mahalla 0.0 AH moved slightly in our favor from 2.27 to 2.23 (+0.79% implied probability shift, direction STABLE), well clear of the -2.5% reverse-steam threshold, alongside reported steam against Al-Mokawloon.",
+          "kelly_math": "f*=2.82% × 0.25x = 0.71% → OPTIONAL tier (LOW_LIQUIDITY, EXPANDED_SHORTLIST_WAVE2): 0.57 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.23,
+      "earliest_captured_eet": "2026-12-22T12:47:54+02:00"
+    }
+  ],
+  "optional_stats": {
+    "total": 2,
+    "settled_non_void": 1,
+    "wins": 0,
+    "losses": 1,
+    "voids": 1,
+    "win_rate_pct": 0.0,
+    "staked_units": 0.75,
+    "pnl_units": -0.75,
+    "roi_pct": -100.0,
+    "avg_clv_pct": -12.351,
+    "avg_brier": 0.119,
+    "avg_ev_pct": 9.71,
+    "open_count": 1,
+    "open_units": 0.57,
+    "by_reason": {
+      "LOW_LIQUIDITY": {
+        "total": 1,
+        "settled_non_void": 1,
+        "wins": 0,
+        "losses": 1,
+        "voids": 0,
+        "win_rate_pct": 0.0,
+        "staked_units": 0.75,
+        "pnl_units": -0.75,
+        "roi_pct": -100.0,
+        "avg_clv_pct": -12.351,
+        "avg_brier": 0.119,
+        "avg_ev_pct": 9.71
+      },
+      "OPTIONAL_FALLBACK_SLATE": {
+        "total": 2,
+        "settled_non_void": 1,
+        "wins": 0,
+        "losses": 1,
+        "voids": 1,
+        "win_rate_pct": 0.0,
+        "staked_units": 0.75,
+        "pnl_units": -0.75,
+        "roi_pct": -100.0,
+        "avg_clv_pct": -12.351,
+        "avg_brier": 0.119,
+        "avg_ev_pct": 9.71
+      }
+    },
+    "by_league": {
+      "Liga Portugal Betclic": {
+        "total": 1,
+        "settled_non_void": 0,
+        "wins": 0,
+        "losses": 0,
+        "voids": 1,
+        "win_rate_pct": 0.0,
+        "staked_units": 0,
+        "pnl_units": 0.0,
+        "roi_pct": 0.0,
+        "avg_clv_pct": null,
+        "avg_brier": null,
+        "avg_ev_pct": null
+      },
+      "Romanian Super Liga": {
+        "total": 1,
+        "settled_non_void": 1,
+        "wins": 0,
+        "losses": 1,
+        "voids": 0,
+        "win_rate_pct": 0.0,
+        "staked_units": 0.75,
+        "pnl_units": -0.75,
+        "roi_pct": -100.0,
+        "avg_clv_pct": -12.351,
+        "avg_brier": 0.119,
+        "avg_ev_pct": 9.71
       }
     }
-  ]
+  }
 }

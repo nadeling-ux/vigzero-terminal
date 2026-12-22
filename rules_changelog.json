@@ -1,6 +1,6 @@
 {
   "current_version": "vigzero_v1.0",
-  "last_audit_eet": "2026-12-21T12:39:48+02:00",
+  "last_audit_eet": "2026-12-22T12:31:36+02:00",
   "active_rules": {
     "bet_type": "SINGLES_ONLY",
     "allowed_markets": [
@@ -49,7 +49,13 @@
     "restricted_leagues": [],
     "blacklisted_leagues": [],
     "restricted_markets": [],
-    "blacklisted_markets": []
+    "blacklisted_markets": [],
+    "optional_rules": {
+      "min_ev_pct_fallback": 0.5,
+      "max_stake_units": 0.95,
+      "fallback_max_stake_units": 0.75,
+      "blacklisted_optional_leagues": []
+    }
   },
   "changelog": [
     {
