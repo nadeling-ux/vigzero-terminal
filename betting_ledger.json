@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-22T12:47:54+02:00",
+  "last_sync_eet": "2026-12-22T18:32:43+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 108.0543,
@@ -1103,22 +1103,21 @@
       "fair_prob": 0.482,
       "ev_pct": 3.148,
       "line_movement": {
-        "early_odds_1200": 2.69,
-        "final_odds_1800": 2.14,
-        "delta_odds": -0.55,
-        "implied_prob_shift_pct": 9.554,
-        "direction": "HEAVY_STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.14,
+        "final_odds_1800": 2.25,
+        "delta_odds": 0.11,
+        "implied_prob_shift_pct": -2.359,
+        "direction": "STEAM_AGAINST"
       },
       "kelly_full_pct": 2.761,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 0.925,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-22T12:40:30+02:00",
-      "updated_eet": "2026-12-22T12:40:30+02:00",
+      "updated_eet": "2026-12-22T18:32:43+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -1151,7 +1150,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS: Minimal pre-match buzz with public_hype_side=NONE; no public hype or media-narrative trap.",
-          "steam_check": "PASS (with CLV caution): Heavy sharp steam is FOR our side—Académico Viseu +1 AH crashed from 2.69 to 2.14 (+9.554% implied probability shift) alongside Braga -1.25 drifting from 1.709 to 2.10 (-10.90%). Zero reverse-steam violation. Caution: 55 ticks have already been taken out of the market, and thin English-language news leaves us blind to whether late sharp money is pricing in unconfirmed Braga rotation/injury news or already nearing fair value.",
+          "steam_check": "PASS (with CLV caution): Heavy sharp steam is FOR our side—Académico Viseu +1 AH crashed from 2.69 to 2.14 (+9.554% implied probability shift) alongside Braga -1.25 drifting from 1.709 to 2.10 (-10.90%). Zero reverse-steam violation. Caution: 55 ticks have already been taken out of the market, and thin English-language news leaves us blind to whether late sharp money is pricing in unconfirmed Braga rotation/injury news or already nearing fair value. | 18:00 Update [REVERSE_DRIFT_NOTED]: 2.14 → 2.25 (Interim CLV -8.27%, 18:00 EV +8.45%; earliest @ 2.14 locked for stats)",
           "kelly_math": "f*=2.76% × 0.25x = 0.69% → STANDARD floor 1.00 u (0.93%) (1.00 u)"
         },
         "agent4_audit": {
@@ -1162,56 +1161,62 @@
         }
       },
       "earliest_odds": 2.14,
-      "earliest_captured_eet": "2026-12-22T12:40:30+02:00"
+      "earliest_captured_eet": "2026-12-22T12:40:30+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-22T18:32:43+02:00",
+        "earliest_odds": 2.14,
+        "final_1800_odds": 2.25,
+        "final_1800_novig_odds": 2.3328,
+        "final_1800_novig_prob": 0.428671,
+        "final_1800_ev_pct": 8.45,
+        "interim_clv_pct": -8.265,
+        "status_note": "REVERSE_DRIFT_NOTED"
+      }
     },
     {
-      "id": "VZ-20261222-mt_467770812",
-      "fixture_id": "mt_467770812",
-      "kickoff_eet": "2026-12-22T20:00:00+02:00",
+      "id": "VZ-20261222-mt_208055339",
+      "fixture_id": "mt_208055339",
+      "kickoff_eet": "2026-12-22T21:45:00+02:00",
       "date_eet": "2026-12-22",
-      "home_team": "Ghazl El Mahalla",
-      "away_team": "Al-Mokawloon",
-      "league": "Egyptian Premier League",
-      "country": "Egypt",
+      "home_team": "Mansfield Town",
+      "away_team": "Leyton Orient",
+      "league": "League One",
+      "country": "England",
       "league_id": null,
-      "liquidity_tier": "low_liquidity",
+      "liquidity_tier": "sharp",
       "bookmaker": "Pinnacle",
       "data_tier": "XG",
       "xg_available": true,
-      "risk_tier": "OPTIONAL",
-      "is_optional": true,
-      "optional_reasons": [
-        "LOW_LIQUIDITY",
-        "EXPANDED_SHORTLIST_WAVE2"
-      ],
-      "shortlist_wave": 2,
-      "market_key": "AH::Home::0.0",
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::-0.5",
       "market_type": "Asian Handicap",
       "side": "Home",
-      "line": 0.0,
-      "selection": "Ghazl El Mahalla 0.0 AH",
-      "odds": 2.23,
-      "pinnacle_novig_prob": 0.425814,
-      "pinnacle_novig_odds": 2.3484,
-      "fair_prob": 0.464,
-      "ev_pct": 3.472,
+      "line": -0.5,
+      "selection": "Mansfield Town -0.5 AH",
+      "odds": 2.05,
+      "pinnacle_novig_prob": 0.472825,
+      "pinnacle_novig_odds": 2.1149,
+      "fair_prob": 0.505,
+      "ev_pct": 3.525,
       "line_movement": {
-        "early_odds_1200": 2.27,
-        "final_odds_1800": 2.23,
-        "delta_odds": -0.04,
-        "implied_prob_shift_pct": 0.79,
-        "direction": "STABLE",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.08,
+        "final_odds_1800": 2.05,
+        "delta_odds": -0.03,
+        "implied_prob_shift_pct": 0.989,
+        "direction": "STABLE"
       },
-      "kelly_full_pct": 2.823,
+      "kelly_full_pct": 3.357,
       "kelly_multiplier_used": 0.25,
-      "stake_pct": 0.528,
-      "stake_units": 0.57,
+      "stake_pct": 0.925,
+      "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v1.0",
-      "created_eet": "2026-12-22T12:47:54+02:00",
-      "updated_eet": "2026-12-22T12:47:54+02:00",
+      "created_eet": "2026-12-22T18:32:43+02:00",
+      "updated_eet": "2026-12-22T18:32:43+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -1226,29 +1231,26 @@
       },
       "agent_notes": {
         "agent1_context": {
-          "team_news": "Thin public reporting; no current injury or lineup news available for Ghazl El Mahalla or Al-Mokawloon.",
-          "tactics": "No current tactical updates reported for Khaled Galal's side or Samy Elsoudany's Al-Mokawloon.",
-          "motivation": "Standard Egyptian Premier League points at stake.",
-          "weather": "No verified weather information reported in headlines.",
-          "sentiment": "Very low international media coverage."
+          "team_news": "Mansfield Town defender Deji Oshilaja delivered a fighting pre-match comment ahead of hosting Leyton Orient; EFL pre-match stat pack available.",
+          "tactics": "Nigel Clough's Mansfield Town take on Richie Wellens's Leyton Orient in League One; their previous April 2026 meeting ended 0-0.",
+          "motivation": "Competitive mid-season League One clash with Mansfield eager to bounce back at home.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Local press highlights a competitive, physical matchup following the previous goalless draw."
         },
         "agent2_pricing": {
-          "fair_prob_pct": 46.4,
-          "pinnacle_novig_prob_pct": 42.58,
-          "ev_pct": 3.472,
+          "fair_prob_pct": 50.5,
+          "pinnacle_novig_prob_pct": 47.28,
+          "ev_pct": 3.525,
           "data_tier": "XG",
-          "thesis": "Verified 11-match xG sample shows a massive 5.53-goal luck distortion between league perceptions: Al-Mokawloon (+2.17 GF-xGF, 12 GA vs 13.87 xGA; +4.04 net) actually have a worse xGA/m (1.261 vs 1.186) than Ghazl El Mahalla (+0.46 GF-xGF, 15 GA vs 13.05 xGA; -1.49 net). With home-field advantage (Poisson lambdas 1.195 vs 1.094), superior recent form (DLWWW vs LDWLW), and heavy Pinnacle steam against Al-Mokawloon (-3.29% 1X2 Away, -3.57% Away -0.25 AH), fair DNB probability sits meaningfully above Pinnacle's 42.58% no-vig; anchored conservatively to 46.4% (+3.47% EV, clearing 3.0% low-liquidity threshold). Preferred over 1X2 Home @ 3.55 to respect longshot discipline (>3.50 odds, slight steam against 1X2) and gain draw-push protection in a high-draw Egyptian Premier League matchup."
+          "thesis": "Strong 18-match xG mismatch masked by surface form and table position: 19th-place Mansfield (DLLLD) carry +0.199 xGD/m (-4.49 G-xGF unlucky) versus 11th-place Leyton Orient (LLWWW) at -0.382 xGD/m (+5.58 G-xGF and -9.30 GA-xGA, nearly +15 goals lucky). That +0.581 xGD/m advantage before home edge supports Mansfield slightly above 50% to win outright (0.505 fair prob, +3.53% EV). Confirmed by consistent Pinnacle steam across Mansfield's entire AH ladder (-0.5 to -1.25) and drift against Orient (0.0/+0.25), while -0.5 AH @ 2.05 dominates the identical 1X2 Home market (@ 2.04) with lower margin (2.92% vs 3.82%)."
         },
         "agent3_risk": {
           "verdict": "APPROVE",
-          "risk_tier": "OPTIONAL",
-          "optional_reasons": [
-            "LOW_LIQUIDITY",
-            "EXPANDED_SHORTLIST_WAVE2"
-          ],
-          "contrarian_check": "PASS: Very low international media coverage and public_hype_side is NONE. Thesis is driven by xG differential regression and market pricing rather than public media hype or recency bias.",
-          "steam_check": "PASS: Ghazl El Mahalla 0.0 AH moved slightly in our favor from 2.27 to 2.23 (+0.79% implied probability shift, direction STABLE), well clear of the -2.5% reverse-steam threshold, alongside reported steam against Al-Mokawloon.",
-          "kelly_math": "f*=2.82% × 0.25x = 0.71% → OPTIONAL tier (LOW_LIQUIDITY, EXPANDED_SHORTLIST_WAVE2): 0.57 u"
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: public_hype_side is NONE, and backing 19th-place Mansfield (DLLLD) against 11th-place Leyton Orient (LLWWW) actively fades surface form and recency bias.",
+          "steam_check": "PASS: Pinnacle line moved +0.989% in our favor (2.08 to 2.05) across Mansfield's AH ladder.",
+          "kelly_math": "f*=3.36% × 0.25x = 0.84% → STANDARD floor 1.00 u (0.93%) (1.00 u)"
         },
         "agent4_audit": {
           "closing_novig_odds": null,
@@ -1257,8 +1259,97 @@
           "lesson": null
         }
       },
-      "earliest_odds": 2.23,
-      "earliest_captured_eet": "2026-12-22T12:47:54+02:00"
+      "earliest_odds": 2.05,
+      "earliest_captured_eet": "2026-12-22T18:32:43+02:00"
+    },
+    {
+      "id": "VZ-20261222-mt_022032410",
+      "fixture_id": "mt_022032410",
+      "kickoff_eet": "2026-12-22T22:45:00+02:00",
+      "date_eet": "2026-12-22",
+      "home_team": "Sporting",
+      "away_team": "Estoril Praia",
+      "league": "Liga Portugal Betclic",
+      "country": "Portugal",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::2.0",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 2.0,
+      "selection": "Estoril Praia +2 AH",
+      "odds": 1.98,
+      "pinnacle_novig_prob": 0.490481,
+      "pinnacle_novig_odds": 2.0388,
+      "fair_prob": 0.52,
+      "ev_pct": 2.96,
+      "line_movement": {
+        "early_odds_1200": 2.02,
+        "final_odds_1800": 1.98,
+        "delta_odds": -0.04,
+        "implied_prob_shift_pct": 1.076,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 3.02,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.925,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-22T18:32:43+02:00",
+      "updated_eet": "2026-12-22T18:32:43+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Pre-match previews and predicted lineups are widely circulating across Sports Mole, Football Whispers, and Sportsgambler, though no specific injury headlines are listed.",
+          "tactics": "Paulo Fonseca's Sporting host Sergio Miguel Marques Raimundo's Estoril Praia in Liga Portugal Betclic.",
+          "motivation": "Key league fixture with Sporting looking to assert home dominance against Estoril Praia.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Heavy mainstream preview coverage centered on Sporting's home fixture."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 52.0,
+          "pinnacle_novig_prob_pct": 49.05,
+          "ev_pct": 2.96,
+          "data_tier": "XG",
+          "thesis": "Extreme scoreline-vs-xG variance (Sporting +5.18 G-xGF vs Estoril -6.15 G-xGF; 11.3-goal combined finishing swing) overstates the gap relative to underlying xGD (+0.921 vs -0.649, +1.57/m before home edge) while Agent 1 flags public hype on Home. Pinnacle money has steadily moved onto Estoril across the entire ladder (+2 AH from 2.04 open / 2.02 early to 1.98 final; Sporting -2 drifted from 1.793 to 1.909). Low 2.89% margin with whole-line push protection at a 2-goal Sporting win supports a conservative +2.96% EV edge vs no-vig."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: Mainstream preview hype is centered on Sporting (public_hype_side='Home'); backing Estoril Praia +2 AH fades public sentiment.",
+          "steam_check": "PASS: Pinnacle line moved +1.076% in our favor (2.02 to 1.98), with Sporting -2 drifting from 1.793 to 1.909.",
+          "kelly_math": "f*=3.02% × 0.25x = 0.76% → STANDARD floor 1.00 u (0.93%) (1.00 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.98,
+      "earliest_captured_eet": "2026-12-22T18:32:43+02:00"
     }
   ],
   "optional_stats": {
@@ -1274,8 +1365,8 @@
     "avg_clv_pct": -12.351,
     "avg_brier": 0.119,
     "avg_ev_pct": 9.71,
-    "open_count": 1,
-    "open_units": 0.57,
+    "open_count": 0,
+    "open_units": 0,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 1,
