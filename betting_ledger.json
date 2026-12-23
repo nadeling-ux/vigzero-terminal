@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-23T12:32:14+02:00",
+  "last_sync_eet": "2026-12-23T18:36:17+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 107.0543,
@@ -1420,6 +1420,188 @@
       },
       "earliest_odds": 1.98,
       "earliest_captured_eet": "2026-12-22T18:32:43+02:00"
+    },
+    {
+      "id": "VZ-20261223-mt_378886145",
+      "fixture_id": "mt_378886145",
+      "kickoff_eet": "2026-12-23T20:00:00+02:00",
+      "date_eet": "2026-12-23",
+      "home_team": "Smouha",
+      "away_team": "Pyramids FC",
+      "league": "Egyptian Premier League",
+      "country": "Egypt",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 1.0,
+      "selection": "Smouha +1 AH",
+      "odds": 1.854,
+      "pinnacle_novig_prob": 0.520059,
+      "pinnacle_novig_odds": 1.9229,
+      "fair_prob": 0.556,
+      "ev_pct": 3.082,
+      "line_movement": {
+        "early_odds_1200": 1.847,
+        "final_odds_1800": 1.854,
+        "delta_odds": 0.007,
+        "implied_prob_shift_pct": -0.23,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 3.609,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.673,
+      "stake_units": 0.72,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-23T18:36:17+02:00",
+      "updated_eet": "2026-12-23T18:36:17+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on specific injuries; Pyramids FC enter on a 11-game league winning streak under Rulani Mokwena.",
+          "tactics": "Thin public reporting on tactical setups, though Pyramids have maintained consistent dominance in league play.",
+          "motivation": "Pyramids FC aim to preserve their perfect record and momentum after Mokwena won a third straight EPFA Coach of the Month award.",
+          "weather": "No specific weather alerts reported in headlines.",
+          "sentiment": "Strong media focus on Pyramids FC's perfect run and winning streak against Smouha."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 55.6,
+          "pinnacle_novig_prob_pct": 52.01,
+          "ev_pct": 3.082,
+          "data_tier": "XG",
+          "thesis": "Fading extreme Pyramids FC public hype (11-0-0 streak, coach award) and unsustainable variance: Pyramids have scored 25 goals from 15.66 xG (+9.34 G-xGF) and conceded just 4 from 7.95 xGA (+13.29 total GD-xGD overperformance in 11 matches). Smouha allow just 0.636 GA/m (0.893 xGA/m) in low-event matches. Crucially, Totals experienced heavy steam to the Under (Under 2.0: 2.08 -> 1.813, +7.25% shift; Under 1.75: +6.24%) while AH +1.0 stayed flat from 12:00 to 18:00 (1.847 -> 1.854). Lower expected total goals materially increase the draw/one-goal-margin push cushion on Smouha +1 AH; even under a strong 2.3:1 away superiority ratio at ~2.0 total goals, no-push win probability exceeds 0.60. Conservatively anchored at 0.556 fair_prob (+3.08% EV, +6.91% vs Pinnacle no-vig)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS - Active contrarian fade of public media hype around Pyramids FC (11-game win streak).",
+          "steam_check": "PASS - Implied probability shift of -0.23% is stable. Heavy totals steam to Under (Under 2.0: +7.25% shift) increases draw/push cushion for Smouha +1 AH.",
+          "kelly_math": "f*=3.61% × 0.25x = 0.90% → OPTIONAL tier (LOW_LIQUIDITY): 0.72 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.854,
+      "earliest_captured_eet": "2026-12-23T18:36:17+02:00"
+    },
+    {
+      "id": "VZ-20261223-mt_208586309",
+      "fixture_id": "mt_208586309",
+      "kickoff_eet": "2026-12-23T20:00:00+02:00",
+      "date_eet": "2026-12-23",
+      "home_team": "Olympiacos FC",
+      "away_team": "AEK Athens",
+      "league": "Stoiximan Super League",
+      "country": "Greece",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "OU::Over::2.5",
+      "market_type": "Over/Under",
+      "side": "Over",
+      "line": 2.5,
+      "selection": "Over 2.5 Goals",
+      "odds": 1.833,
+      "pinnacle_novig_prob": 0.529331,
+      "pinnacle_novig_odds": 1.8892,
+      "fair_prob": 0.558,
+      "ev_pct": 2.281,
+      "line_movement": {
+        "early_odds_1200": 2.0,
+        "final_odds_1800": 1.833,
+        "delta_odds": -0.167,
+        "implied_prob_shift_pct": 4.597,
+        "direction": "HEAVY_STEAM_FOR"
+      },
+      "kelly_full_pct": 2.739,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.934,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-23T18:36:17+02:00",
+      "updated_eet": "2026-12-23T18:36:17+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on current matchday injuries; headlines are largely historical or transfer-related.",
+          "tactics": "Thin public reporting.",
+          "motivation": "High-profile Greek derby between Olympiacos and reigning champions AEK Athens.",
+          "weather": "No specific weather alerts reported in headlines.",
+          "sentiment": "No fresh pre-match buzz in provided headlines."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 55.8,
+          "pinnacle_novig_prob_pct": 52.93,
+          "ev_pct": 2.281,
+          "data_tier": "XG",
+          "thesis": "Fundamentals, xGA regression, and sharp Pinnacle steam all align on Over 2.5 in a low-margin (3.34%) market with solid 14-match xG samples. Both sides average ~2.93 xG/m (Olympiacos: 2.111 xGF + 0.816 xGA; AEK: 2.017 xGF + 0.918 xGA), and both defenses have substantially outperformed xGA (Olympiacos 8 GA vs 11.43 xGA; AEK 8 GA vs 12.85 xGA; combined -8.28 GA-xGA), signaling upward scoring regression. Poisson (lambdas 1.596 / 1.290, total 2.886) prices Over 2.5 at 0.5508 before accounting for persistent sharp steam across the entire Over ladder between 12:00 and 18:00 (Over 2.5: 2.00 -> 1.833, +4.60%; Over 2.75: +4.98%; Over 3.0: +5.39%; Over 3.5: +3.97%). Fair_prob 0.558 nudges Poisson minimally (+0.0072) to reflect continuing sharp demand (+2.28% EV, +5.42% vs Pinnacle no-vig)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS - No public hype trap detected.",
+          "steam_check": "PASS - Heavy sharp Pinnacle steam (+4.60% implied probability shift) directly favors Over 2.5.",
+          "kelly_math": "f*=2.74% × 0.25x = 0.68% → STANDARD floor 1.00 u (0.93%) (1.00 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.833,
+      "earliest_captured_eet": "2026-12-23T18:36:17+02:00"
     }
   ],
   "optional_stats": {
@@ -1435,8 +1617,8 @@
     "avg_clv_pct": -12.351,
     "avg_brier": 0.119,
     "avg_ev_pct": 9.71,
-    "open_count": 0,
-    "open_units": 0,
+    "open_count": 1,
+    "open_units": 0.72,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 1,
