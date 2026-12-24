@@ -3,13 +3,13 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-23T18:36:17+02:00",
+  "last_sync_eet": "2026-12-24T12:45:34+02:00",
   "bankroll": {
     "starting": 100.0,
-    "current": 107.0543,
+    "current": 106.0543,
     "peak": 108.0543,
-    "trough_since_peak": 107.0543,
-    "drawdown_pct": 0.925,
+    "trough_since_peak": 106.0543,
+    "drawdown_pct": 1.851,
     "circuit_breaker_active": false,
     "circuit_breaker_recovery_target": null,
     "active_kelly_multiplier": 0.25,
@@ -88,6 +88,16 @@
       "cumulative_clv_pct": -1.13,
       "settled_count": 9,
       "label": "Audit (3 settled)"
+    },
+    {
+      "timestamp_eet": "2026-12-24T12:37:41+02:00",
+      "date": "2026-12-24",
+      "bankroll": 106.05,
+      "peak": 108.05,
+      "cumulative_pnl": 6.05,
+      "cumulative_clv_pct": -1.256,
+      "settled_count": 10,
+      "label": "Audit (1 settled)"
     }
   ],
   "bets": [
@@ -1463,21 +1473,31 @@
       "stake_pct": 0.673,
       "stake_units": 0.72,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "WON",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-23T18:36:17+02:00",
-      "updated_eet": "2026-12-23T18:36:17+02:00",
+      "updated_eet": "2026-12-24T12:37:41+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-24T12:37:41+02:00",
+        "final_score": "0-0",
+        "home_goals_90": 0,
+        "away_goals_90": 0,
+        "outcome_numeric": 1.0,
+        "pnl_units": 0.6149,
+        "closing_novig_odds": 1.9144,
+        "closing_novig_prob": 0.522363,
+        "clv_pct": -3.155,
+        "brier_score": 0.197136,
+        "post_match_xg": {
+          "xg_home": 0.597,
+          "xg_away": 0.914,
+          "big_chances_home": 2,
+          "big_chances_away": 2,
+          "shots_home": 6,
+          "shots_away": 12,
+          "possession_home": 31,
+          "possession_away": 69
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -1505,10 +1525,20 @@
           "kelly_math": "f*=3.61% × 0.25x = 0.90% → OPTIONAL tier (LOW_LIQUIDITY): 0.72 u"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 1.9144,
+          "clv_pct": -3.155,
+          "brier_score": 0.197136,
+          "post_match_xg": {
+            "xg_home": 0.597,
+            "xg_away": 0.914,
+            "big_chances_home": 2,
+            "big_chances_away": 2,
+            "shots_home": 6,
+            "shots_away": 12,
+            "possession_home": 31,
+            "possession_away": 69
+          },
+          "lesson": "[OPTIONAL TRACK] Negative closing line value (-3.15% CLV vs closing 1.91); review pre-match pricing assumptions. [Match xG: 0.60 - 0.91]"
         }
       },
       "earliest_odds": 1.854,
@@ -1554,21 +1584,31 @@
       "stake_pct": 0.934,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-23T18:36:17+02:00",
-      "updated_eet": "2026-12-23T18:36:17+02:00",
+      "updated_eet": "2026-12-24T12:37:41+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-24T12:37:41+02:00",
+        "final_score": "1-1",
+        "home_goals_90": 1,
+        "away_goals_90": 1,
+        "outcome_numeric": 0.0,
+        "pnl_units": -1.0,
+        "closing_novig_odds": 1.878,
+        "closing_novig_prob": 0.532486,
+        "clv_pct": -2.396,
+        "brier_score": 0.311364,
+        "post_match_xg": {
+          "xg_home": 1.025,
+          "xg_away": 1.021,
+          "big_chances_home": 2,
+          "big_chances_away": 4,
+          "shots_home": 12,
+          "shots_away": 14,
+          "possession_home": 46,
+          "possession_away": 54
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -1594,45 +1634,149 @@
           "kelly_math": "f*=2.74% × 0.25x = 0.68% → STANDARD floor 1.00 u (0.93%) (1.00 u)"
         },
         "agent4_audit": {
+          "closing_novig_odds": 1.878,
+          "clv_pct": -2.396,
+          "brier_score": 0.311364,
+          "post_match_xg": {
+            "xg_home": 1.025,
+            "xg_away": 1.021,
+            "big_chances_home": 2,
+            "big_chances_away": 4,
+            "shots_home": 12,
+            "shots_away": 14,
+            "possession_home": 46,
+            "possession_away": 54
+          },
+          "lesson": "Negative closing line value (-2.40% CLV vs closing 1.88); review pre-match pricing assumptions. [Match xG: 1.02 - 1.02]"
+        }
+      },
+      "earliest_odds": 1.833,
+      "earliest_captured_eet": "2026-12-23T18:36:17+02:00"
+    },
+    {
+      "id": "VZ-20261224-mt_981117232",
+      "fixture_id": "mt_981117232",
+      "kickoff_eet": "2026-12-24T20:00:00+02:00",
+      "date_eet": "2026-12-24",
+      "home_team": "Petrojet",
+      "away_team": "Modern Sport FC",
+      "league": "Egyptian Premier League",
+      "country": "Egypt",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "OU::Over::2.25",
+      "market_type": "Over/Under",
+      "side": "Over",
+      "line": 2.25,
+      "selection": "Over 2.25 Goals",
+      "odds": 2.05,
+      "pinnacle_novig_prob": 0.465414,
+      "pinnacle_novig_odds": 2.1486,
+      "fair_prob": 0.504,
+      "ev_pct": 3.32,
+      "line_movement": {
+        "early_odds_1200": 2.15,
+        "final_odds_1800": 2.05,
+        "delta_odds": -0.1,
+        "implied_prob_shift_pct": 2.269,
+        "direction": "STEAM_FOR",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 3.162,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.594,
+      "stake_units": 0.63,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-24T12:45:34+02:00",
+      "updated_eet": "2026-12-24T12:45:34+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting; headlines consist solely of player stat pages and historical match links.",
+          "tactics": "Sayed Eid leads Petrojet at home against Amine Benhchem's Modern Sport FC.",
+          "motivation": "Regular-season Egyptian Premier League points on the line.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Minimal pre-match media buzz."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 50.4,
+          "pinnacle_novig_prob_pct": 46.54,
+          "ev_pct": 3.32,
+          "data_tier": "XG",
+          "thesis": "Pinnacle Over 2.25 no-vig (0.4654, novig odds 2.1486) implies ~2.30 total goals, materially below both underlying xG and actual scoring rates across 11 matches per side. Petrojet (18th, LLLDL) average 2.594 xG/match and 3.182 actual goals/match (22 GA vs 14.56 xGA), while Modern Sport average 2.278 xG/match and 2.364 actual goals/match. The combined xG expectation is 2.436 (actual 2.773; Poisson lambdas 1.268+1.226=2.494). Quarter-line Poisson pricing at a conservative 2.44 total goals (no extra bump for Petrojet's +7.44 GA-xGA leak) gives 1.0332 expected return (binary-equivalent fair_prob 0.504, +3.32% EV), rising to +6.04% at lambda=2.494. Market flow actively confirms: Over 2.25 steamed from 2.15 to 2.05 (+2.27%), Over 2.5 from 2.48 to 2.36 (+2.05%), and Under 2.25/2.0 drifted sharply (-3.83% / -4.03%). Lowest-margin total line (4.34%) with half-loss protection at exactly 2 goals."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS: Public media buzz is minimal (public_hype_side=NONE) with no hype trap on Over 2.25. Crucially, Agent 2 resists recency bias from Petrojet's 3.182 actual goals/match and +7.44 GA-xGA leak (22 GA vs 14.56 xGA; GF actually slightly underperformed at 13 vs 13.97 xGF), pricing conservatively off xG (lambda 2.44) rather than raw scorelines.",
+          "steam_check": "PASS: Pinnacle moved +2.27% FOR our side (2.15 to 2.05, direction=STEAM_FOR), corroborated by Over 2.5 steaming +2.05% (2.48 to 2.36) and Under 2.25/2.0 drifting sharply (-3.83%/-4.03%; consistent with vig tightening alongside genuine upward total repricing). No reverse-steam threshold triggered. Caution: no public news confirms the move in thin Egyptian Premier League reporting, and entering at 2.05 means paying post-steam price (-4.59% vs Pinnacle's current 2.1486 no-vig fair odds) rather than capturing the 2.15 opener.",
+          "kelly_math": "f*=3.16% × 0.25x = 0.79% → OPTIONAL tier (LOW_LIQUIDITY): 0.63 u"
+        },
+        "agent4_audit": {
           "closing_novig_odds": null,
           "clv_pct": null,
           "brier_score": null,
           "lesson": null
         }
       },
-      "earliest_odds": 1.833,
-      "earliest_captured_eet": "2026-12-23T18:36:17+02:00"
+      "earliest_odds": 2.05,
+      "earliest_captured_eet": "2026-12-24T12:45:34+02:00"
     }
   ],
   "optional_stats": {
-    "total": 2,
-    "settled_non_void": 1,
-    "wins": 0,
+    "total": 3,
+    "settled_non_void": 2,
+    "wins": 1,
     "losses": 1,
     "voids": 1,
-    "win_rate_pct": 0.0,
-    "staked_units": 0.75,
-    "pnl_units": -0.75,
-    "roi_pct": -100.0,
-    "avg_clv_pct": -12.351,
-    "avg_brier": 0.119,
-    "avg_ev_pct": 9.71,
+    "win_rate_pct": 50.0,
+    "staked_units": 1.47,
+    "pnl_units": -0.14,
+    "roi_pct": -9.19,
+    "avg_clv_pct": -7.753,
+    "avg_brier": 0.1581,
+    "avg_ev_pct": 6.396,
     "open_count": 1,
-    "open_units": 0.72,
+    "open_units": 0.63,
     "by_reason": {
       "LOW_LIQUIDITY": {
-        "total": 1,
-        "settled_non_void": 1,
-        "wins": 0,
+        "total": 2,
+        "settled_non_void": 2,
+        "wins": 1,
         "losses": 1,
         "voids": 0,
-        "win_rate_pct": 0.0,
-        "staked_units": 0.75,
-        "pnl_units": -0.75,
-        "roi_pct": -100.0,
-        "avg_clv_pct": -12.351,
-        "avg_brier": 0.119,
-        "avg_ev_pct": 9.71
+        "win_rate_pct": 50.0,
+        "staked_units": 1.47,
+        "pnl_units": -0.14,
+        "roi_pct": -9.19,
+        "avg_clv_pct": -7.753,
+        "avg_brier": 0.1581,
+        "avg_ev_pct": 6.396
       },
       "OPTIONAL_FALLBACK_SLATE": {
         "total": 2,
@@ -1650,6 +1794,20 @@
       }
     },
     "by_league": {
+      "Egyptian Premier League": {
+        "total": 1,
+        "settled_non_void": 1,
+        "wins": 1,
+        "losses": 0,
+        "voids": 0,
+        "win_rate_pct": 100.0,
+        "staked_units": 0.72,
+        "pnl_units": 0.61,
+        "roi_pct": 85.4,
+        "avg_clv_pct": -3.155,
+        "avg_brier": 0.1971,
+        "avg_ev_pct": 3.082
+      },
       "Liga Portugal Betclic": {
         "total": 1,
         "settled_non_void": 0,
