@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-24T12:45:34+02:00",
+  "last_sync_eet": "2026-12-24T18:32:31+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.0543,
@@ -1684,22 +1684,21 @@
       "fair_prob": 0.504,
       "ev_pct": 3.32,
       "line_movement": {
-        "early_odds_1200": 2.15,
-        "final_odds_1800": 2.05,
-        "delta_odds": -0.1,
-        "implied_prob_shift_pct": 2.269,
-        "direction": "STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.05,
+        "final_odds_1800": 2.02,
+        "delta_odds": -0.03,
+        "implied_prob_shift_pct": 0.775,
+        "direction": "STABLE"
       },
       "kelly_full_pct": 3.162,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 0.594,
       "stake_units": 0.63,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-24T12:45:34+02:00",
-      "updated_eet": "2026-12-24T12:45:34+02:00",
+      "updated_eet": "2026-12-24T18:32:31+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -1734,7 +1733,7 @@
             "LOW_LIQUIDITY"
           ],
           "contrarian_check": "PASS: Public media buzz is minimal (public_hype_side=NONE) with no hype trap on Over 2.25. Crucially, Agent 2 resists recency bias from Petrojet's 3.182 actual goals/match and +7.44 GA-xGA leak (22 GA vs 14.56 xGA; GF actually slightly underperformed at 13 vs 13.97 xGF), pricing conservatively off xG (lambda 2.44) rather than raw scorelines.",
-          "steam_check": "PASS: Pinnacle moved +2.27% FOR our side (2.15 to 2.05, direction=STEAM_FOR), corroborated by Over 2.5 steaming +2.05% (2.48 to 2.36) and Under 2.25/2.0 drifting sharply (-3.83%/-4.03%; consistent with vig tightening alongside genuine upward total repricing). No reverse-steam threshold triggered. Caution: no public news confirms the move in thin Egyptian Premier League reporting, and entering at 2.05 means paying post-steam price (-4.59% vs Pinnacle's current 2.1486 no-vig fair odds) rather than capturing the 2.15 opener.",
+          "steam_check": "PASS: Pinnacle moved +2.27% FOR our side (2.15 to 2.05, direction=STEAM_FOR), corroborated by Over 2.5 steaming +2.05% (2.48 to 2.36) and Under 2.25/2.0 drifting sharply (-3.83%/-4.03%; consistent with vig tightening alongside genuine upward total repricing). No reverse-steam threshold triggered. Caution: no public news confirms the move in thin Egyptian Premier League reporting, and entering at 2.05 means paying post-steam price (-4.59% vs Pinnacle's current 2.1486 no-vig fair odds) rather than capturing the 2.15 opener. | 18:00 Update [PROMOTED_1800_STABLE]: 2.05 → 2.02 (Interim CLV -3.00%, 18:00 EV +1.81%; earliest @ 2.05 locked for stats)",
           "kelly_math": "f*=3.16% × 0.25x = 0.79% → OPTIONAL tier (LOW_LIQUIDITY): 0.63 u"
         },
         "agent4_audit": {
@@ -1745,7 +1744,110 @@
         }
       },
       "earliest_odds": 2.05,
-      "earliest_captured_eet": "2026-12-24T12:45:34+02:00"
+      "earliest_captured_eet": "2026-12-24T12:45:34+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-24T18:32:31+02:00",
+        "earliest_odds": 2.05,
+        "final_1800_odds": 2.02,
+        "final_1800_novig_odds": 2.1134,
+        "final_1800_novig_prob": 0.47316,
+        "final_1800_ev_pct": 1.808,
+        "interim_clv_pct": -3.0,
+        "status_note": "PROMOTED_1800_STABLE"
+      }
+    },
+    {
+      "id": "VZ-20261224-mt_739994564",
+      "fixture_id": "mt_739994564",
+      "kickoff_eet": "2026-12-24T20:00:00+02:00",
+      "date_eet": "2026-12-24",
+      "home_team": "Ceramica Cleopatra",
+      "away_team": "Al Ahly FC",
+      "league": "Egyptian Premier League",
+      "country": "Egypt",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "OU::Under::2.5",
+      "market_type": "Over/Under",
+      "side": "Under",
+      "line": 2.5,
+      "selection": "Under 2.5 Goals",
+      "odds": 1.8,
+      "pinnacle_novig_prob": 0.534586,
+      "pinnacle_novig_odds": 1.8706,
+      "fair_prob": 0.574,
+      "ev_pct": 3.32,
+      "line_movement": {
+        "early_odds_1200": 1.806,
+        "final_odds_1800": 1.8,
+        "delta_odds": -0.006,
+        "implied_prob_shift_pct": 0.215,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 4.15,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.783,
+      "stake_units": 0.83,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-24T18:32:31+02:00",
+      "updated_eet": "2026-12-24T18:32:31+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on matchday injuries; recent Al Ahly coverage focuses on winter transfer rumors involving Mohanad Lasheen and Ramy Rabia.",
+          "tactics": "Momen Soliman's Ceramica Cleopatra host Houcine Ammouta's Al Ahly FC in a high-profile Egyptian Premier League clash.",
+          "motivation": "Al Ahly are consistently driven by title expectations while Ceramica Cleopatra aim to take points off the league giants.",
+          "weather": "Mild evening conditions typical for Egypt in late December.",
+          "sentiment": "Media attention centers on Al Ahly's transfer window activity rather than confirmed matchday lineups."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 57.4,
+          "pinnacle_novig_prob_pct": 53.46,
+          "ev_pct": 3.32,
+          "data_tier": "XG",
+          "thesis": "Anchor Pinnacle No-Vig Under 2.5 is 0.5346 (implied total lambda ~2.54), which appears skewed by actual goals/match (2.364 Ceramica, 2.818 Al Ahly). Verified 11-match XG data shows both sides overperforming finishing sharply (+3.93 G-xG for Ceramica, +4.96 G-xG for Al Ahly; +8.89 combined) while both concede just 0.909 GA/m. Underlying combined xG totals average only 2.194/m (2.113 Ceramica, 2.275 Al Ahly) and model Poisson lambdas sum to 2.312 (59.3% Under 2.5). Adjusting conservatively upward to lambda ~2.38 to respect Al Ahly's finishing quality yields fair_prob 0.574 (+3.32% EV at 1.80, clearing the +3.0% low-liquidity threshold), aligned with gentle downward odds drift (1.813 -> 1.806 -> 1.80) in a tight 4th-vs-2nd fixture."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS: We are backing Under 2.5 Goals, not the Away public-hype side (Al Ahly FC). Media attention centers on Al Ahly transfer rumors, and recent actual match totals (2.364 Ceramica, 2.818 Al Ahly; 2.591 avg) run above 2.5, so this play is contrarian to both big-club hype and recent goals-based recency bias.",
+          "steam_check": "PASS: No reverse steam against our side. Pinnacle Under 2.5 odds edged slightly shorter from 1.806 (12:00) to 1.800 (18:00), delta -0.006, implied_prob_shift_pct +0.215% (direction: STABLE, continuing gentle 1.813 -> 1.806 -> 1.80 drift).",
+          "kelly_math": "f*=4.15% × 0.25x = 1.04% → OPTIONAL tier (LOW_LIQUIDITY): 0.83 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.8,
+      "earliest_captured_eet": "2026-12-24T18:32:31+02:00"
     }
   ],
   "optional_stats": {
@@ -1761,8 +1863,8 @@
     "avg_clv_pct": -7.753,
     "avg_brier": 0.1581,
     "avg_ev_pct": 6.396,
-    "open_count": 1,
-    "open_units": 0.63,
+    "open_count": 2,
+    "open_units": 1.46,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 2,
