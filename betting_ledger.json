@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-24T18:32:31+02:00",
+  "last_sync_eet": "2026-12-25T12:29:00+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.0543,
@@ -1695,21 +1695,31 @@
       "stake_pct": 0.594,
       "stake_units": 0.63,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-24T12:45:34+02:00",
-      "updated_eet": "2026-12-24T18:32:31+02:00",
+      "updated_eet": "2026-12-25T12:29:00+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-25T12:29:00+02:00",
+        "final_score": "0-1",
+        "home_goals_90": 0,
+        "away_goals_90": 1,
+        "outcome_numeric": 0.0,
+        "pnl_units": -0.63,
+        "closing_novig_odds": 2.1238,
+        "closing_novig_prob": 0.470845,
+        "clv_pct": -3.475,
+        "brier_score": 0.254016,
+        "post_match_xg": {
+          "xg_home": 1.135,
+          "xg_away": 0.533,
+          "big_chances_home": 1,
+          "big_chances_away": 1,
+          "shots_home": 12,
+          "shots_away": 7,
+          "possession_home": 64,
+          "possession_away": 36
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -1737,10 +1747,20 @@
           "kelly_math": "f*=3.16% × 0.25x = 0.79% → OPTIONAL tier (LOW_LIQUIDITY): 0.63 u"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 2.1238,
+          "clv_pct": -3.475,
+          "brier_score": 0.254016,
+          "post_match_xg": {
+            "xg_home": 1.135,
+            "xg_away": 0.533,
+            "big_chances_home": 1,
+            "big_chances_away": 1,
+            "shots_home": 12,
+            "shots_away": 7,
+            "possession_home": 64,
+            "possession_away": 36
+          },
+          "lesson": "[OPTIONAL TRACK] Negative closing line value (-3.48% CLV vs closing 2.12); review pre-match pricing assumptions. [Match xG: 1.14 - 0.53]"
         }
       },
       "earliest_odds": 2.05,
@@ -1798,21 +1818,31 @@
       "stake_pct": 0.783,
       "stake_units": 0.83,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-24T18:32:31+02:00",
-      "updated_eet": "2026-12-24T18:32:31+02:00",
+      "updated_eet": "2026-12-25T12:29:00+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-25T12:29:00+02:00",
+        "final_score": "2-2",
+        "home_goals_90": 2,
+        "away_goals_90": 2,
+        "outcome_numeric": 0.0,
+        "pnl_units": -0.83,
+        "closing_novig_odds": 1.8065,
+        "closing_novig_prob": 0.553566,
+        "clv_pct": -0.36,
+        "brier_score": 0.329476,
+        "post_match_xg": {
+          "xg_home": 0.997,
+          "xg_away": 1.97,
+          "big_chances_home": 0,
+          "big_chances_away": 2,
+          "shots_home": 9,
+          "shots_away": 27,
+          "possession_home": 38,
+          "possession_away": 62
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -1840,10 +1870,20 @@
           "kelly_math": "f*=4.15% × 0.25x = 1.04% → OPTIONAL tier (LOW_LIQUIDITY): 0.83 u"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 1.8065,
+          "clv_pct": -0.36,
+          "brier_score": 0.329476,
+          "post_match_xg": {
+            "xg_home": 0.997,
+            "xg_away": 1.97,
+            "big_chances_home": 0,
+            "big_chances_away": 2,
+            "shots_home": 9,
+            "shots_away": 27,
+            "possession_home": 38,
+            "possession_away": 62
+          },
+          "lesson": "[OPTIONAL TRACK] Negative closing line value (-0.36% CLV vs closing 1.81); review pre-match pricing assumptions. [Match xG: 1.00 - 1.97]"
         }
       },
       "earliest_odds": 1.8,
@@ -1851,34 +1891,34 @@
     }
   ],
   "optional_stats": {
-    "total": 3,
-    "settled_non_void": 2,
+    "total": 5,
+    "settled_non_void": 4,
     "wins": 1,
-    "losses": 1,
+    "losses": 3,
     "voids": 1,
-    "win_rate_pct": 50.0,
-    "staked_units": 1.47,
-    "pnl_units": -0.14,
-    "roi_pct": -9.19,
-    "avg_clv_pct": -7.753,
-    "avg_brier": 0.1581,
-    "avg_ev_pct": 6.396,
-    "open_count": 2,
-    "open_units": 1.46,
+    "win_rate_pct": 25.0,
+    "staked_units": 2.93,
+    "pnl_units": -1.6,
+    "roi_pct": -54.44,
+    "avg_clv_pct": -4.835,
+    "avg_brier": 0.2249,
+    "avg_ev_pct": 4.858,
+    "open_count": 0,
+    "open_units": 0,
     "by_reason": {
       "LOW_LIQUIDITY": {
-        "total": 2,
-        "settled_non_void": 2,
+        "total": 4,
+        "settled_non_void": 4,
         "wins": 1,
-        "losses": 1,
+        "losses": 3,
         "voids": 0,
-        "win_rate_pct": 50.0,
-        "staked_units": 1.47,
-        "pnl_units": -0.14,
-        "roi_pct": -9.19,
-        "avg_clv_pct": -7.753,
-        "avg_brier": 0.1581,
-        "avg_ev_pct": 6.396
+        "win_rate_pct": 25.0,
+        "staked_units": 2.93,
+        "pnl_units": -1.6,
+        "roi_pct": -54.44,
+        "avg_clv_pct": -4.835,
+        "avg_brier": 0.2249,
+        "avg_ev_pct": 4.858
       },
       "OPTIONAL_FALLBACK_SLATE": {
         "total": 2,
@@ -1897,18 +1937,18 @@
     },
     "by_league": {
       "Egyptian Premier League": {
-        "total": 1,
-        "settled_non_void": 1,
+        "total": 3,
+        "settled_non_void": 3,
         "wins": 1,
-        "losses": 0,
+        "losses": 2,
         "voids": 0,
-        "win_rate_pct": 100.0,
-        "staked_units": 0.72,
-        "pnl_units": 0.61,
-        "roi_pct": 85.4,
-        "avg_clv_pct": -3.155,
-        "avg_brier": 0.1971,
-        "avg_ev_pct": 3.082
+        "win_rate_pct": 33.33,
+        "staked_units": 2.18,
+        "pnl_units": -0.85,
+        "roi_pct": -38.77,
+        "avg_clv_pct": -2.33,
+        "avg_brier": 0.2602,
+        "avg_ev_pct": 3.241
       },
       "Liga Portugal Betclic": {
         "total": 1,
