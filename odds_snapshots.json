@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "timezone": "Europe/Sofia",
-  "last_updated_eet": "2026-12-25T12:29:01+02:00",
+  "last_updated_eet": "2026-12-25T18:23:30+02:00",
   "snapshots": {
     "2026-12-19": {
       "mt_511976982": {
@@ -244807,6 +244807,348 @@
               "novig_odds": 3.7863
             }
           }
+        },
+        "final_1800": {
+          "captured_eet": "2026-12-25T18:23:30+02:00",
+          "bookmaker": "Pinnacle",
+          "is_pinnacle": true,
+          "markets": {
+            "1X2": {
+              "odds": {
+                "Home": 2.6,
+                "Draw": 2.64,
+                "Away": 3.41
+              },
+              "opening_odds": {
+                "Home": 2.57,
+                "Draw": 2.94,
+                "Away": 3.04
+              },
+              "novig_probs": {
+                "Home": 0.365552,
+                "Draw": 0.359721,
+                "Away": 0.274727
+              },
+              "margin_pct": 5.666
+            },
+            "Asian Handicap": {
+              "-1": {
+                "home_line": -1.0,
+                "away_line": 1.0,
+                "odds": {
+                  "Home": 4.59,
+                  "Away": 1.191
+                },
+                "opening_odds": {
+                  "Home": 4.06,
+                  "Away": 1.219
+                },
+                "novig_probs": {
+                  "Home": 0.179053,
+                  "Away": 0.820947
+                },
+                "margin_pct": 5.75
+              },
+              "-0.75": {
+                "home_line": -0.75,
+                "away_line": 0.75,
+                "odds": {
+                  "Home": 3.16,
+                  "Away": 1.35
+                },
+                "opening_odds": {
+                  "Home": 3.09,
+                  "Away": 1.363
+                },
+                "novig_probs": {
+                  "Home": 0.28152,
+                  "Away": 0.71848
+                },
+                "margin_pct": 5.72
+              },
+              "-0.5": {
+                "home_line": -0.5,
+                "away_line": 0.5,
+                "odds": {
+                  "Home": 2.57,
+                  "Away": 1.518
+                },
+                "opening_odds": {
+                  "Home": 2.52,
+                  "Away": 1.518
+                },
+                "novig_probs": {
+                  "Home": 0.361966,
+                  "Away": 0.638034
+                },
+                "margin_pct": 4.787
+              },
+              "-0.25": {
+                "home_line": -0.25,
+                "away_line": 0.25,
+                "odds": {
+                  "Home": 2.15,
+                  "Away": 1.746
+                },
+                "opening_odds": {
+                  "Home": 2.16,
+                  "Away": 1.714
+                },
+                "novig_probs": {
+                  "Home": 0.445213,
+                  "Away": 0.554787
+                },
+                "margin_pct": 3.785
+              },
+              "0": {
+                "home_line": 0.0,
+                "away_line": 0.0,
+                "odds": {
+                  "Home": 1.68,
+                  "Away": 2.21
+                },
+                "opening_odds": {
+                  "Home": 1.775,
+                  "Away": 2.1
+                },
+                "novig_probs": {
+                  "Home": 0.573044,
+                  "Away": 0.426956
+                },
+                "margin_pct": 4.773
+              },
+              "+0.25": {
+                "home_line": 0.25,
+                "away_line": -0.25,
+                "odds": {
+                  "Home": 1.44,
+                  "Away": 2.76
+                },
+                "opening_odds": {
+                  "Home": 1.526,
+                  "Away": 2.55
+                },
+                "novig_probs": {
+                  "Home": 0.670882,
+                  "Away": 0.329118
+                },
+                "margin_pct": 5.676
+              },
+              "+0.5": {
+                "home_line": 0.5,
+                "away_line": -0.5,
+                "odds": {
+                  "Home": 1.325,
+                  "Away": 3.3
+                },
+                "opening_odds": {
+                  "Home": 1.39,
+                  "Away": 2.96
+                },
+                "novig_probs": {
+                  "Home": 0.732715,
+                  "Away": 0.267285
+                },
+                "margin_pct": 5.775
+              }
+            },
+            "Over/Under": {
+              "1.5": {
+                "line": 1.5,
+                "odds": {
+                  "Over": 1.543,
+                  "Under": 2.42
+                },
+                "opening_odds": {
+                  "Over": 1.427,
+                  "Under": 2.77
+                },
+                "novig_probs": {
+                  "Over": 0.621092,
+                  "Under": 0.378908
+                },
+                "margin_pct": 6.131
+              },
+              "1.75": {
+                "line": 1.75,
+                "odds": {
+                  "Over": 1.729,
+                  "Under": 2.11
+                },
+                "opening_odds": {
+                  "Over": 1.543,
+                  "Under": 2.42
+                },
+                "novig_probs": {
+                  "Over": 0.553565,
+                  "Under": 0.446435
+                },
+                "margin_pct": 5.23
+              },
+              "2": {
+                "line": 2.0,
+                "odds": {
+                  "Over": 2.08,
+                  "Under": 1.781
+                },
+                "opening_odds": {
+                  "Over": 1.757,
+                  "Under": 2.07
+                },
+                "novig_probs": {
+                  "Over": 0.45882,
+                  "Under": 0.54118
+                },
+                "margin_pct": 4.225
+              },
+              "2.25": {
+                "line": 2.25,
+                "odds": {
+                  "Over": 2.46,
+                  "Under": 1.549
+                },
+                "opening_odds": {
+                  "Over": 2.09,
+                  "Under": 1.769
+                },
+                "novig_probs": {
+                  "Over": 0.377356,
+                  "Under": 0.622644
+                },
+                "margin_pct": 5.208
+              },
+              "2.5": {
+                "line": 2.5,
+                "odds": {
+                  "Over": 2.81,
+                  "Under": 1.418
+                },
+                "opening_odds": {
+                  "Over": 2.39,
+                  "Under": 1.581
+                },
+                "novig_probs": {
+                  "Over": 0.319802,
+                  "Under": 0.680198
+                },
+                "margin_pct": 6.109
+              },
+              "2.75": {
+                "line": 2.75,
+                "odds": {
+                  "Over": 3.38,
+                  "Under": 1.304
+                },
+                "opening_odds": {
+                  "Over": 2.79,
+                  "Under": 1.423
+                },
+                "novig_probs": {
+                  "Over": 0.256574,
+                  "Under": 0.743426
+                },
+                "margin_pct": 6.273
+              }
+            }
+          },
+          "selections": {
+            "1X2::Home": {
+              "odds": 2.6,
+              "opening_odds": 2.57,
+              "novig_prob": 0.365552,
+              "novig_odds": 2.7356
+            },
+            "1X2::Draw": {
+              "odds": 2.64,
+              "opening_odds": 2.94,
+              "novig_prob": 0.359721,
+              "novig_odds": 2.7799
+            },
+            "1X2::Away": {
+              "odds": 3.41,
+              "opening_odds": 3.04,
+              "novig_prob": 0.274727,
+              "novig_odds": 3.64
+            },
+            "AH::Home::-1.0": {
+              "odds": 4.59,
+              "opening_odds": 4.06,
+              "novig_prob": 0.179053,
+              "novig_odds": 5.5849
+            },
+            "AH::Home::-0.75": {
+              "odds": 3.16,
+              "opening_odds": 3.09,
+              "novig_prob": 0.28152,
+              "novig_odds": 3.5521
+            },
+            "AH::Home::-0.5": {
+              "odds": 2.57,
+              "opening_odds": 2.52,
+              "novig_prob": 0.361966,
+              "novig_odds": 2.7627
+            },
+            "AH::Home::-0.25": {
+              "odds": 2.15,
+              "opening_odds": 2.16,
+              "novig_prob": 0.445213,
+              "novig_odds": 2.2461
+            },
+            "AH::Away::0.0": {
+              "odds": 2.21,
+              "opening_odds": 2.1,
+              "novig_prob": 0.426956,
+              "novig_odds": 2.3422
+            },
+            "AH::Away::-0.25": {
+              "odds": 2.76,
+              "opening_odds": 2.55,
+              "novig_prob": 0.329118,
+              "novig_odds": 3.0384
+            },
+            "AH::Away::-0.5": {
+              "odds": 3.3,
+              "opening_odds": 2.96,
+              "novig_prob": 0.267285,
+              "novig_odds": 3.7413
+            },
+            "OU::Under::1.5": {
+              "odds": 2.42,
+              "opening_odds": 2.77,
+              "novig_prob": 0.378908,
+              "novig_odds": 2.6392
+            },
+            "OU::Under::1.75": {
+              "odds": 2.11,
+              "opening_odds": 2.42,
+              "novig_prob": 0.446435,
+              "novig_odds": 2.24
+            },
+            "OU::Over::2.0": {
+              "odds": 2.08,
+              "opening_odds": 1.757,
+              "novig_prob": 0.45882,
+              "novig_odds": 2.1795
+            },
+            "OU::Over::2.25": {
+              "odds": 2.46,
+              "opening_odds": 2.09,
+              "novig_prob": 0.377356,
+              "novig_odds": 2.65
+            },
+            "OU::Over::2.5": {
+              "odds": 2.81,
+              "opening_odds": 2.39,
+              "novig_prob": 0.319802,
+              "novig_odds": 3.1269
+            },
+            "OU::Over::2.75": {
+              "odds": 3.38,
+              "opening_odds": 2.79,
+              "novig_prob": 0.256574,
+              "novig_odds": 3.8975
+            }
+          }
         }
       }
     },
@@ -245605,6 +245947,798 @@
               "novig_odds": 4.3914
             }
           }
+        },
+        "final_1800": {
+          "captured_eet": "2026-12-25T18:23:30+02:00",
+          "bookmaker": "Betfair Exchange",
+          "is_pinnacle": false,
+          "markets": {
+            "1X2": {
+              "odds": {
+                "Home": 3.45,
+                "Draw": 3.85,
+                "Away": 2.1
+              },
+              "opening_odds": {
+                "Home": 3.4,
+                "Draw": 3.85,
+                "Away": 2.0
+              },
+              "novig_probs": {
+                "Home": 0.281157,
+                "Draw": 0.251267,
+                "Away": 0.467577
+              },
+              "margin_pct": 2.579
+            },
+            "Asian Handicap": {
+              "-2.5": {
+                "home_line": -2.5,
+                "away_line": 2.5,
+                "odds": {
+                  "Home": 21.0,
+                  "Away": 1.03
+                },
+                "opening_odds": {
+                  "Home": 19.5,
+                  "Away": 1.02
+                },
+                "novig_probs": {
+                  "Home": 0.032671,
+                  "Away": 0.967329
+                },
+                "margin_pct": 1.849
+              },
+              "-2.25": {
+                "home_line": -2.25,
+                "away_line": 2.25,
+                "odds": {
+                  "Home": 20.21,
+                  "Away": 1.03
+                },
+                "opening_odds": {
+                  "Home": 18.8,
+                  "Away": 1.02
+                },
+                "novig_probs": {
+                  "Home": 0.032989,
+                  "Away": 0.967011
+                },
+                "margin_pct": 2.035
+              },
+              "-2": {
+                "home_line": -2.0,
+                "away_line": 2.0,
+                "odds": {
+                  "Home": 19.42,
+                  "Away": 1.03
+                },
+                "opening_odds": {
+                  "Home": 18.11,
+                  "Away": 1.02
+                },
+                "novig_probs": {
+                  "Home": 0.033327,
+                  "Away": 0.966673
+                },
+                "margin_pct": 2.237
+              },
+              "-1.75": {
+                "home_line": -1.75,
+                "away_line": 1.75,
+                "odds": {
+                  "Home": 11.29,
+                  "Away": 1.08
+                },
+                "opening_odds": {
+                  "Home": 11.07,
+                  "Away": 1.08
+                },
+                "novig_probs": {
+                  "Home": 0.077858,
+                  "Away": 0.922142
+                },
+                "margin_pct": 1.45
+              },
+              "-1.5": {
+                "home_line": -1.5,
+                "away_line": 1.5,
+                "odds": {
+                  "Home": 8.14,
+                  "Away": 1.12
+                },
+                "opening_odds": {
+                  "Home": 8.14,
+                  "Away": 1.12
+                },
+                "novig_probs": {
+                  "Home": 0.111716,
+                  "Away": 0.888284
+                },
+                "margin_pct": 1.571
+              },
+              "-1.25": {
+                "home_line": -1.25,
+                "away_line": 1.25,
+                "odds": {
+                  "Home": 7.51,
+                  "Away": 1.13
+                },
+                "opening_odds": {
+                  "Home": 7.51,
+                  "Away": 1.14
+                },
+                "novig_probs": {
+                  "Home": 0.120421,
+                  "Away": 0.879579
+                },
+                "margin_pct": 1.811
+              },
+              "-1": {
+                "home_line": -1.0,
+                "away_line": 1.0,
+                "odds": {
+                  "Home": 6.88,
+                  "Away": 1.14
+                },
+                "opening_odds": {
+                  "Home": 6.88,
+                  "Away": 1.15
+                },
+                "novig_probs": {
+                  "Home": 0.12961,
+                  "Away": 0.87039
+                },
+                "margin_pct": 2.254
+              },
+              "-0.75": {
+                "home_line": -0.75,
+                "away_line": 0.75,
+                "odds": {
+                  "Home": 4.47,
+                  "Away": 1.25
+                },
+                "opening_odds": {
+                  "Home": 4.44,
+                  "Away": 1.26
+                },
+                "novig_probs": {
+                  "Home": 0.208406,
+                  "Away": 0.791594
+                },
+                "margin_pct": 2.371
+              },
+              "-0.5": {
+                "home_line": -0.5,
+                "away_line": 0.5,
+                "odds": {
+                  "Home": 3.46,
+                  "Away": 1.36
+                },
+                "opening_odds": {
+                  "Home": 3.43,
+                  "Away": 1.36
+                },
+                "novig_probs": {
+                  "Home": 0.274218,
+                  "Away": 0.725782
+                },
+                "margin_pct": 2.431
+              },
+              "-0.25": {
+                "home_line": -0.25,
+                "away_line": 0.25,
+                "odds": {
+                  "Home": 3.05,
+                  "Away": 1.44
+                },
+                "opening_odds": {
+                  "Home": 3.01,
+                  "Away": 1.43
+                },
+                "novig_probs": {
+                  "Home": 0.31476,
+                  "Away": 0.68524
+                },
+                "margin_pct": 2.231
+              },
+              "0": {
+                "home_line": 0.0,
+                "away_line": 0.0,
+                "odds": {
+                  "Home": 2.63,
+                  "Away": 1.56
+                },
+                "opening_odds": {
+                  "Home": 2.6,
+                  "Away": 1.54
+                },
+                "novig_probs": {
+                  "Home": 0.368301,
+                  "Away": 0.631699
+                },
+                "margin_pct": 2.125
+              },
+              "+0.25": {
+                "home_line": 0.25,
+                "away_line": -0.25,
+                "odds": {
+                  "Home": 2.14,
+                  "Away": 1.83
+                },
+                "opening_odds": {
+                  "Home": 2.11,
+                  "Away": 1.77
+                },
+                "novig_probs": {
+                  "Home": 0.460173,
+                  "Away": 0.539827
+                },
+                "margin_pct": 1.374
+              },
+              "+0.5": {
+                "home_line": 0.5,
+                "away_line": -0.5,
+                "odds": {
+                  "Home": 1.87,
+                  "Away": 2.1
+                },
+                "opening_odds": {
+                  "Home": 1.85,
+                  "Away": 2.0
+                },
+                "novig_probs": {
+                  "Home": 0.52943,
+                  "Away": 0.47057
+                },
+                "margin_pct": 1.095
+              },
+              "+0.75": {
+                "home_line": 0.75,
+                "away_line": -0.75,
+                "odds": {
+                  "Home": 1.67,
+                  "Away": 2.4
+                },
+                "opening_odds": {
+                  "Home": 1.65,
+                  "Away": 2.3
+                },
+                "novig_probs": {
+                  "Home": 0.591716,
+                  "Away": 0.408284
+                },
+                "margin_pct": 1.547
+              },
+              "+1": {
+                "home_line": 1.0,
+                "away_line": -1.0,
+                "odds": {
+                  "Home": 1.46,
+                  "Away": 2.93
+                },
+                "opening_odds": {
+                  "Home": 1.45,
+                  "Away": 2.88
+                },
+                "novig_probs": {
+                  "Home": 0.673979,
+                  "Away": 0.326021
+                },
+                "margin_pct": 2.623
+              },
+              "+1.25": {
+                "home_line": 1.25,
+                "away_line": -1.25,
+                "odds": {
+                  "Home": 1.38,
+                  "Away": 3.32
+                },
+                "opening_odds": {
+                  "Home": 1.37,
+                  "Away": 3.29
+                },
+                "novig_probs": {
+                  "Home": 0.714379,
+                  "Away": 0.285621
+                },
+                "margin_pct": 2.584
+              },
+              "+1.5": {
+                "home_line": 1.5,
+                "away_line": -1.5,
+                "odds": {
+                  "Home": 1.33,
+                  "Away": 3.7
+                },
+                "opening_odds": {
+                  "Home": 1.31,
+                  "Away": 3.7
+                },
+                "novig_probs": {
+                  "Home": 0.743413,
+                  "Away": 0.256587
+                },
+                "margin_pct": 2.215
+              },
+              "+1.75": {
+                "home_line": 1.75,
+                "away_line": -1.75,
+                "odds": {
+                  "Home": 1.24,
+                  "Away": 4.69
+                },
+                "opening_odds": {
+                  "Home": 1.24,
+                  "Away": 4.7
+                },
+                "novig_probs": {
+                  "Home": 0.799549,
+                  "Away": 0.200451
+                },
+                "margin_pct": 1.967
+              },
+              "+2": {
+                "home_line": 2.0,
+                "away_line": -2.0,
+                "odds": {
+                  "Home": 1.15,
+                  "Away": 6.84
+                },
+                "opening_odds": {
+                  "Home": 1.15,
+                  "Away": 6.88
+                },
+                "novig_probs": {
+                  "Home": 0.864688,
+                  "Away": 0.135312
+                },
+                "margin_pct": 1.576
+              },
+              "+2.25": {
+                "home_line": 2.25,
+                "away_line": -2.25,
+                "odds": {
+                  "Home": 1.13,
+                  "Away": 7.4
+                },
+                "opening_odds": {
+                  "Home": 1.14,
+                  "Away": 7.41
+                },
+                "novig_probs": {
+                  "Home": 0.879004,
+                  "Away": 0.120996
+                },
+                "margin_pct": 2.009
+              },
+              "+2.5": {
+                "home_line": 2.5,
+                "away_line": -2.5,
+                "odds": {
+                  "Home": 1.12,
+                  "Away": 7.95
+                },
+                "opening_odds": {
+                  "Home": 1.13,
+                  "Away": 7.95
+                },
+                "novig_probs": {
+                  "Home": 0.887448,
+                  "Away": 0.112552
+                },
+                "margin_pct": 1.864
+              }
+            },
+            "Over/Under": {
+              "1.5": {
+                "line": 1.5,
+                "odds": {
+                  "Over": 1.21,
+                  "Under": 5.2
+                },
+                "opening_odds": {
+                  "Over": 1.18,
+                  "Under": 5.2
+                },
+                "novig_probs": {
+                  "Over": 0.820098,
+                  "Under": 0.179902
+                },
+                "margin_pct": 1.875
+              },
+              "1.75": {
+                "line": 1.75,
+                "odds": {
+                  "Over": 1.24,
+                  "Under": 4.07
+                },
+                "opening_odds": {
+                  "Over": 1.21,
+                  "Under": 2.36
+                },
+                "novig_probs": {
+                  "Over": 0.78827,
+                  "Under": 0.21173
+                },
+                "margin_pct": 5.215
+              },
+              "2": {
+                "line": 2.0,
+                "odds": {
+                  "Over": 1.28,
+                  "Under": 3.63
+                },
+                "opening_odds": {
+                  "Over": 1.24,
+                  "Under": 2.36
+                },
+                "novig_probs": {
+                  "Over": 0.760556,
+                  "Under": 0.239444
+                },
+                "margin_pct": 5.673
+              },
+              "2.25": {
+                "line": 2.25,
+                "odds": {
+                  "Over": 1.46,
+                  "Under": 2.83
+                },
+                "opening_odds": {
+                  "Over": 1.41,
+                  "Under": 2.36
+                },
+                "novig_probs": {
+                  "Over": 0.668907,
+                  "Under": 0.331093
+                },
+                "margin_pct": 3.829
+              },
+              "2.5": {
+                "line": 2.5,
+                "odds": {
+                  "Over": 1.64,
+                  "Under": 2.4
+                },
+                "opening_odds": {
+                  "Over": 1.58,
+                  "Under": 2.36
+                },
+                "novig_probs": {
+                  "Over": 0.597746,
+                  "Under": 0.402254
+                },
+                "margin_pct": 2.642
+              },
+              "2.75": {
+                "line": 2.75,
+                "odds": {
+                  "Over": 1.77,
+                  "Under": 2.11
+                },
+                "opening_odds": {
+                  "Over": 1.71,
+                  "Under": 1.94
+                },
+                "novig_probs": {
+                  "Over": 0.546369,
+                  "Under": 0.453631
+                },
+                "margin_pct": 3.891
+              },
+              "3": {
+                "line": 3.0,
+                "odds": {
+                  "Over": 1.99,
+                  "Under": 1.85
+                },
+                "opening_odds": {
+                  "Over": 1.94,
+                  "Under": 1.75
+                },
+                "novig_probs": {
+                  "Over": 0.48059,
+                  "Under": 0.51941
+                },
+                "margin_pct": 4.305
+              },
+              "3.25": {
+                "line": 3.25,
+                "odds": {
+                  "Over": 2.26,
+                  "Under": 1.66
+                },
+                "opening_odds": {
+                  "Over": 2.25,
+                  "Under": 1.63
+                },
+                "novig_probs": {
+                  "Over": 0.418283,
+                  "Under": 0.581717
+                },
+                "margin_pct": 4.489
+              },
+              "3.5": {
+                "line": 3.5,
+                "odds": {
+                  "Over": 2.52,
+                  "Under": 1.55
+                },
+                "opening_odds": {
+                  "Over": 2.56,
+                  "Under": 1.55
+                },
+                "novig_probs": {
+                  "Over": 0.373281,
+                  "Under": 0.626719
+                },
+                "margin_pct": 4.199
+              },
+              "3.75": {
+                "line": 3.75,
+                "odds": {
+                  "Over": 3.01,
+                  "Under": 1.37
+                },
+                "opening_odds": {
+                  "Over": 3.02,
+                  "Under": 1.23
+                },
+                "novig_probs": {
+                  "Over": 0.294667,
+                  "Under": 0.705333
+                },
+                "margin_pct": 6.215
+              },
+              "4": {
+                "line": 4.0,
+                "odds": {
+                  "Over": 3.93,
+                  "Under": 1.27
+                },
+                "opening_odds": {
+                  "Over": 3.86,
+                  "Under": 1.23
+                },
+                "novig_probs": {
+                  "Over": 0.227717,
+                  "Under": 0.772283
+                },
+                "margin_pct": 4.185
+              }
+            }
+          },
+          "selections": {
+            "1X2::Home": {
+              "odds": 3.45,
+              "opening_odds": 3.4,
+              "novig_prob": 0.281157,
+              "novig_odds": 3.5567
+            },
+            "1X2::Draw": {
+              "odds": 3.85,
+              "opening_odds": 3.85,
+              "novig_prob": 0.251267,
+              "novig_odds": 3.9798
+            },
+            "1X2::Away": {
+              "odds": 2.1,
+              "opening_odds": 2.0,
+              "novig_prob": 0.467577,
+              "novig_odds": 2.1387
+            },
+            "AH::Home::-2.5": {
+              "odds": 21.0,
+              "opening_odds": 19.5,
+              "novig_prob": 0.032671,
+              "novig_odds": 30.6082
+            },
+            "AH::Home::-2.25": {
+              "odds": 20.21,
+              "opening_odds": 18.8,
+              "novig_prob": 0.032989,
+              "novig_odds": 30.3131
+            },
+            "AH::Home::-2.0": {
+              "odds": 19.42,
+              "opening_odds": 18.11,
+              "novig_prob": 0.033327,
+              "novig_odds": 30.0057
+            },
+            "AH::Home::-1.75": {
+              "odds": 11.29,
+              "opening_odds": 11.07,
+              "novig_prob": 0.077858,
+              "novig_odds": 12.8439
+            },
+            "AH::Home::-1.5": {
+              "odds": 8.14,
+              "opening_odds": 8.14,
+              "novig_prob": 0.111716,
+              "novig_odds": 8.9513
+            },
+            "AH::Home::-1.25": {
+              "odds": 7.51,
+              "opening_odds": 7.51,
+              "novig_prob": 0.120421,
+              "novig_odds": 8.3042
+            },
+            "AH::Home::-1.0": {
+              "odds": 6.88,
+              "opening_odds": 6.88,
+              "novig_prob": 0.12961,
+              "novig_odds": 7.7155
+            },
+            "AH::Home::-0.75": {
+              "odds": 4.47,
+              "opening_odds": 4.44,
+              "novig_prob": 0.208406,
+              "novig_odds": 4.7983
+            },
+            "AH::Home::-0.5": {
+              "odds": 3.46,
+              "opening_odds": 3.43,
+              "novig_prob": 0.274218,
+              "novig_odds": 3.6467
+            },
+            "AH::Home::-0.25": {
+              "odds": 3.05,
+              "opening_odds": 3.01,
+              "novig_prob": 0.31476,
+              "novig_odds": 3.177
+            },
+            "AH::Home::0.0": {
+              "odds": 2.63,
+              "opening_odds": 2.6,
+              "novig_prob": 0.368301,
+              "novig_odds": 2.7152
+            },
+            "AH::Home::0.25": {
+              "odds": 2.14,
+              "opening_odds": 2.11,
+              "novig_prob": 0.460173,
+              "novig_odds": 2.1731
+            },
+            "AH::Away::-0.25": {
+              "odds": 1.83,
+              "opening_odds": 1.77,
+              "novig_prob": 0.539827,
+              "novig_odds": 1.8524
+            },
+            "AH::Home::0.5": {
+              "odds": 1.87,
+              "opening_odds": 1.85,
+              "novig_prob": 0.52943,
+              "novig_odds": 1.8888
+            },
+            "AH::Away::-0.5": {
+              "odds": 2.1,
+              "opening_odds": 2.0,
+              "novig_prob": 0.47057,
+              "novig_odds": 2.1251
+            },
+            "AH::Away::-0.75": {
+              "odds": 2.4,
+              "opening_odds": 2.3,
+              "novig_prob": 0.408284,
+              "novig_odds": 2.4493
+            },
+            "AH::Away::-1.0": {
+              "odds": 2.93,
+              "opening_odds": 2.88,
+              "novig_prob": 0.326021,
+              "novig_odds": 3.0673
+            },
+            "AH::Away::-1.25": {
+              "odds": 3.32,
+              "opening_odds": 3.29,
+              "novig_prob": 0.285621,
+              "novig_odds": 3.5011
+            },
+            "AH::Away::-1.5": {
+              "odds": 3.7,
+              "opening_odds": 3.7,
+              "novig_prob": 0.256587,
+              "novig_odds": 3.8973
+            },
+            "AH::Away::-1.75": {
+              "odds": 4.69,
+              "opening_odds": 4.7,
+              "novig_prob": 0.200451,
+              "novig_odds": 4.9888
+            },
+            "AH::Away::-2.0": {
+              "odds": 6.84,
+              "opening_odds": 6.88,
+              "novig_prob": 0.135312,
+              "novig_odds": 7.3903
+            },
+            "AH::Away::-2.25": {
+              "odds": 7.4,
+              "opening_odds": 7.41,
+              "novig_prob": 0.120996,
+              "novig_odds": 8.2647
+            },
+            "AH::Away::-2.5": {
+              "odds": 7.95,
+              "opening_odds": 7.95,
+              "novig_prob": 0.112552,
+              "novig_odds": 8.8848
+            },
+            "OU::Under::1.5": {
+              "odds": 5.2,
+              "opening_odds": 5.2,
+              "novig_prob": 0.179902,
+              "novig_odds": 5.5586
+            },
+            "OU::Under::1.75": {
+              "odds": 4.07,
+              "opening_odds": 2.36,
+              "novig_prob": 0.21173,
+              "novig_odds": 4.723
+            },
+            "OU::Under::2.0": {
+              "odds": 3.63,
+              "opening_odds": 2.36,
+              "novig_prob": 0.239444,
+              "novig_odds": 4.1763
+            },
+            "OU::Under::2.25": {
+              "odds": 2.83,
+              "opening_odds": 2.36,
+              "novig_prob": 0.331093,
+              "novig_odds": 3.0203
+            },
+            "OU::Under::2.5": {
+              "odds": 2.4,
+              "opening_odds": 2.36,
+              "novig_prob": 0.402254,
+              "novig_odds": 2.486
+            },
+            "OU::Under::2.75": {
+              "odds": 2.11,
+              "opening_odds": 1.94,
+              "novig_prob": 0.453631,
+              "novig_odds": 2.2044
+            },
+            "OU::Over::3.0": {
+              "odds": 1.99,
+              "opening_odds": 1.94,
+              "novig_prob": 0.48059,
+              "novig_odds": 2.0808
+            },
+            "OU::Under::3.0": {
+              "odds": 1.85,
+              "opening_odds": 1.75,
+              "novig_prob": 0.51941,
+              "novig_odds": 1.9253
+            },
+            "OU::Over::3.25": {
+              "odds": 2.26,
+              "opening_odds": 2.25,
+              "novig_prob": 0.418283,
+              "novig_odds": 2.3907
+            },
+            "OU::Over::3.5": {
+              "odds": 2.52,
+              "opening_odds": 2.56,
+              "novig_prob": 0.373281,
+              "novig_odds": 2.6789
+            },
+            "OU::Over::3.75": {
+              "odds": 3.01,
+              "opening_odds": 3.02,
+              "novig_prob": 0.294667,
+              "novig_odds": 3.3937
+            },
+            "OU::Over::4.0": {
+              "odds": 3.93,
+              "opening_odds": 3.86,
+              "novig_prob": 0.227717,
+              "novig_odds": 4.3914
+            }
+          }
         }
       },
       "mt_150647965": {
@@ -245618,6 +246752,400 @@
         "season_id": "sn_0891920",
         "early_1200": {
           "captured_eet": "2026-12-25T12:29:01+02:00",
+          "bookmaker": "Pinnacle",
+          "is_pinnacle": true,
+          "markets": {
+            "1X2": {
+              "odds": {
+                "Home": 1.662,
+                "Draw": 4.04,
+                "Away": 4.88
+              },
+              "opening_odds": {
+                "Home": 1.793,
+                "Draw": 3.77,
+                "Away": 3.94
+              },
+              "novig_probs": {
+                "Home": 0.584409,
+                "Draw": 0.228479,
+                "Away": 0.187112
+              },
+              "margin_pct": 5.413
+            },
+            "Asian Handicap": {
+              "-1.75": {
+                "home_line": -1.75,
+                "away_line": 1.75,
+                "odds": {
+                  "Home": 3.38,
+                  "Away": 1.318
+                },
+                "opening_odds": {
+                  "Home": 3.34,
+                  "Away": 1.309
+                },
+                "novig_probs": {
+                  "Home": 0.261936,
+                  "Away": 0.738064
+                },
+                "margin_pct": 5.458
+              },
+              "-1.5": {
+                "home_line": -1.5,
+                "away_line": 1.5,
+                "odds": {
+                  "Home": 2.78,
+                  "Away": 1.44
+                },
+                "opening_odds": {
+                  "Home": 3.04,
+                  "Away": 1.346
+                },
+                "novig_probs": {
+                  "Home": 0.328023,
+                  "Away": 0.671977
+                },
+                "margin_pct": 5.416
+              },
+              "-1.25": {
+                "home_line": -1.25,
+                "away_line": 1.25,
+                "odds": {
+                  "Home": 2.47,
+                  "Away": 1.552
+                },
+                "opening_odds": {
+                  "Home": 2.72,
+                  "Away": 1.418
+                },
+                "novig_probs": {
+                  "Home": 0.377342,
+                  "Away": 0.622658
+                },
+                "margin_pct": 4.919
+              },
+              "-1": {
+                "home_line": -1.0,
+                "away_line": 1.0,
+                "odds": {
+                  "Home": 2.14,
+                  "Away": 1.719
+                },
+                "opening_odds": {
+                  "Home": 2.4,
+                  "Away": 1.534
+                },
+                "novig_probs": {
+                  "Home": 0.441402,
+                  "Away": 0.558598
+                },
+                "margin_pct": 4.902
+              },
+              "-0.75": {
+                "home_line": -0.75,
+                "away_line": 0.75,
+                "odds": {
+                  "Home": 1.84,
+                  "Away": 2.0
+                },
+                "opening_odds": {
+                  "Home": 2.02,
+                  "Away": 1.757
+                },
+                "novig_probs": {
+                  "Home": 0.522196,
+                  "Away": 0.477804
+                },
+                "margin_pct": 4.348
+              },
+              "-0.5": {
+                "home_line": -0.5,
+                "away_line": 0.5,
+                "odds": {
+                  "Home": 1.653,
+                  "Away": 2.26
+                },
+                "opening_odds": {
+                  "Home": 1.793,
+                  "Away": 1.98
+                },
+                "novig_probs": {
+                  "Home": 0.583132,
+                  "Away": 0.416868
+                },
+                "margin_pct": 4.744
+              },
+              "-0.25": {
+                "home_line": -0.25,
+                "away_line": 0.25,
+                "odds": {
+                  "Home": 1.46,
+                  "Away": 2.73
+                },
+                "opening_odds": {
+                  "Home": 1.571,
+                  "Away": 2.33
+                },
+                "novig_probs": {
+                  "Home": 0.66343,
+                  "Away": 0.33657
+                },
+                "margin_pct": 5.123
+              },
+              "0": {
+                "home_line": 0.0,
+                "away_line": 0.0,
+                "odds": {
+                  "Home": 1.271,
+                  "Away": 3.74
+                },
+                "opening_odds": {
+                  "Home": 1.358,
+                  "Away": 3.02
+                },
+                "novig_probs": {
+                  "Home": 0.767213,
+                  "Away": 0.232787
+                },
+                "margin_pct": 5.416
+              },
+              "+0.25": {
+                "home_line": 0.25,
+                "away_line": -0.25,
+                "odds": {
+                  "Home": 1.221,
+                  "Away": 4.27
+                },
+                "opening_odds": {
+                  "Home": 1.28,
+                  "Away": 3.45
+                },
+                "novig_probs": {
+                  "Home": 0.80091,
+                  "Away": 0.19909
+                },
+                "margin_pct": 5.319
+              }
+            },
+            "Over/Under": {
+              "1.5": {
+                "line": 1.5,
+                "odds": {
+                  "Over": 1.184,
+                  "Under": 4.67
+                },
+                "opening_odds": {
+                  "Over": 1.168,
+                  "Under": 4.53
+                },
+                "novig_probs": {
+                  "Over": 0.825738,
+                  "Under": 0.174262
+                },
+                "margin_pct": 5.873
+              },
+              "2.5": {
+                "line": 2.5,
+                "odds": {
+                  "Over": 1.602,
+                  "Under": 2.32
+                },
+                "opening_odds": {
+                  "Over": 1.574,
+                  "Under": 2.29
+                },
+                "novig_probs": {
+                  "Over": 0.59926,
+                  "Under": 0.40074
+                },
+                "margin_pct": 5.525
+              },
+              "2.75": {
+                "line": 2.75,
+                "odds": {
+                  "Over": 1.746,
+                  "Under": 2.09
+                },
+                "opening_odds": {
+                  "Over": 1.709,
+                  "Under": 2.06
+                },
+                "novig_probs": {
+                  "Over": 0.548322,
+                  "Under": 0.451678
+                },
+                "margin_pct": 5.121
+              },
+              "3": {
+                "line": 3.0,
+                "odds": {
+                  "Over": 1.98,
+                  "Under": 1.847
+                },
+                "opening_odds": {
+                  "Over": 1.925,
+                  "Under": 1.833
+                },
+                "novig_probs": {
+                  "Over": 0.481405,
+                  "Under": 0.518595
+                },
+                "margin_pct": 4.647
+              },
+              "3.25": {
+                "line": 3.25,
+                "odds": {
+                  "Over": 2.24,
+                  "Under": 1.653
+                },
+                "opening_odds": {
+                  "Over": 2.17,
+                  "Under": 1.645
+                },
+                "novig_probs": {
+                  "Over": 0.41872,
+                  "Under": 0.58128
+                },
+                "margin_pct": 5.139
+              },
+              "3.5": {
+                "line": 3.5,
+                "odds": {
+                  "Over": 2.49,
+                  "Under": 1.531
+                },
+                "opening_odds": {
+                  "Over": 2.41,
+                  "Under": 1.523
+                },
+                "novig_probs": {
+                  "Over": 0.370757,
+                  "Under": 0.629243
+                },
+                "margin_pct": 5.477
+              }
+            }
+          },
+          "selections": {
+            "1X2::Draw": {
+              "odds": 4.04,
+              "opening_odds": 3.77,
+              "novig_prob": 0.228479,
+              "novig_odds": 4.3768
+            },
+            "1X2::Away": {
+              "odds": 4.88,
+              "opening_odds": 3.94,
+              "novig_prob": 0.187112,
+              "novig_odds": 5.3444
+            },
+            "AH::Home::-1.75": {
+              "odds": 3.38,
+              "opening_odds": 3.34,
+              "novig_prob": 0.261936,
+              "novig_odds": 3.8177
+            },
+            "AH::Home::-1.5": {
+              "odds": 2.78,
+              "opening_odds": 3.04,
+              "novig_prob": 0.328023,
+              "novig_odds": 3.0486
+            },
+            "AH::Home::-1.25": {
+              "odds": 2.47,
+              "opening_odds": 2.72,
+              "novig_prob": 0.377342,
+              "novig_odds": 2.6501
+            },
+            "AH::Home::-1.0": {
+              "odds": 2.14,
+              "opening_odds": 2.4,
+              "novig_prob": 0.441402,
+              "novig_odds": 2.2655
+            },
+            "AH::Home::-0.75": {
+              "odds": 1.84,
+              "opening_odds": 2.02,
+              "novig_prob": 0.522196,
+              "novig_odds": 1.915
+            },
+            "AH::Away::0.75": {
+              "odds": 2.0,
+              "opening_odds": 1.757,
+              "novig_prob": 0.477804,
+              "novig_odds": 2.0929
+            },
+            "AH::Away::0.5": {
+              "odds": 2.26,
+              "opening_odds": 1.98,
+              "novig_prob": 0.416868,
+              "novig_odds": 2.3988
+            },
+            "AH::Away::0.25": {
+              "odds": 2.73,
+              "opening_odds": 2.33,
+              "novig_prob": 0.33657,
+              "novig_odds": 2.9712
+            },
+            "AH::Away::0.0": {
+              "odds": 3.74,
+              "opening_odds": 3.02,
+              "novig_prob": 0.232787,
+              "novig_odds": 4.2958
+            },
+            "AH::Away::-0.25": {
+              "odds": 4.27,
+              "opening_odds": 3.45,
+              "novig_prob": 0.19909,
+              "novig_odds": 5.0229
+            },
+            "OU::Under::1.5": {
+              "odds": 4.67,
+              "opening_odds": 4.53,
+              "novig_prob": 0.174262,
+              "novig_odds": 5.7385
+            },
+            "OU::Under::2.5": {
+              "odds": 2.32,
+              "opening_odds": 2.29,
+              "novig_prob": 0.40074,
+              "novig_odds": 2.4954
+            },
+            "OU::Under::2.75": {
+              "odds": 2.09,
+              "opening_odds": 2.06,
+              "novig_prob": 0.451678,
+              "novig_odds": 2.214
+            },
+            "OU::Over::3.0": {
+              "odds": 1.98,
+              "opening_odds": 1.925,
+              "novig_prob": 0.481405,
+              "novig_odds": 2.0773
+            },
+            "OU::Under::3.0": {
+              "odds": 1.847,
+              "opening_odds": 1.833,
+              "novig_prob": 0.518595,
+              "novig_odds": 1.9283
+            },
+            "OU::Over::3.25": {
+              "odds": 2.24,
+              "opening_odds": 2.17,
+              "novig_prob": 0.41872,
+              "novig_odds": 2.3882
+            },
+            "OU::Over::3.5": {
+              "odds": 2.49,
+              "opening_odds": 2.41,
+              "novig_prob": 0.370757,
+              "novig_odds": 2.6972
+            }
+          }
+        },
+        "final_1800": {
+          "captured_eet": "2026-12-25T18:23:30+02:00",
           "bookmaker": "Pinnacle",
           "is_pinnacle": true,
           "markets": {
@@ -246423,6 +247951,412 @@
               "opening_odds": 2.3,
               "novig_prob": 0.403189,
               "novig_odds": 2.4802
+            }
+          }
+        },
+        "final_1800": {
+          "captured_eet": "2026-12-25T18:23:30+02:00",
+          "bookmaker": "Pinnacle",
+          "is_pinnacle": true,
+          "markets": {
+            "1X2": {
+              "odds": {
+                "Home": 1.684,
+                "Draw": 4.62,
+                "Away": 4.36
+              },
+              "opening_odds": {
+                "Home": 1.751,
+                "Draw": 4.34,
+                "Away": 3.84
+              },
+              "novig_probs": {
+                "Home": 0.581115,
+                "Draw": 0.203127,
+                "Away": 0.215758
+              },
+              "margin_pct": 3.963
+            },
+            "Asian Handicap": {
+              "-1.75": {
+                "home_line": -1.75,
+                "away_line": 1.75,
+                "odds": {
+                  "Home": 3.1,
+                  "Away": 1.392
+                },
+                "opening_odds": {
+                  "Home": 3.28,
+                  "Away": 1.326
+                },
+                "novig_probs": {
+                  "Home": 0.298037,
+                  "Away": 0.701963
+                },
+                "margin_pct": 4.097
+              },
+              "-1.5": {
+                "home_line": -1.5,
+                "away_line": 1.5,
+                "odds": {
+                  "Home": 2.6,
+                  "Away": 1.523
+                },
+                "opening_odds": {
+                  "Home": 2.73,
+                  "Away": 1.444
+                },
+                "novig_probs": {
+                  "Home": 0.361262,
+                  "Away": 0.638738
+                },
+                "margin_pct": 4.121
+              },
+              "-1.25": {
+                "home_line": -1.25,
+                "away_line": 1.25,
+                "odds": {
+                  "Home": 2.34,
+                  "Away": 1.641
+                },
+                "opening_odds": {
+                  "Home": 2.47,
+                  "Away": 1.537
+                },
+                "novig_probs": {
+                  "Home": 0.407376,
+                  "Away": 0.592624
+                },
+                "margin_pct": 3.673
+              },
+              "-1": {
+                "home_line": -1.0,
+                "away_line": 1.0,
+                "odds": {
+                  "Home": 2.08,
+                  "Away": 1.806
+                },
+                "opening_odds": {
+                  "Home": 2.21,
+                  "Away": 1.666
+                },
+                "novig_probs": {
+                  "Home": 0.462932,
+                  "Away": 0.537068
+                },
+                "margin_pct": 3.448
+              },
+              "-0.75": {
+                "home_line": -0.75,
+                "away_line": 0.75,
+                "odds": {
+                  "Home": 1.84,
+                  "Away": 2.05
+                },
+                "opening_odds": {
+                  "Home": 1.934,
+                  "Away": 1.884
+                },
+                "novig_probs": {
+                  "Home": 0.528248,
+                  "Away": 0.471752
+                },
+                "margin_pct": 3.128
+              },
+              "-0.5": {
+                "home_line": -0.5,
+                "away_line": 0.5,
+                "odds": {
+                  "Home": 1.68,
+                  "Away": 2.28
+                },
+                "opening_odds": {
+                  "Home": 1.746,
+                  "Away": 2.08
+                },
+                "novig_probs": {
+                  "Home": 0.579585,
+                  "Away": 0.420415
+                },
+                "margin_pct": 3.383
+              },
+              "-0.25": {
+                "home_line": -0.25,
+                "away_line": 0.25,
+                "odds": {
+                  "Home": 1.505,
+                  "Away": 2.69
+                },
+                "opening_odds": {
+                  "Home": 1.558,
+                  "Away": 2.42
+                },
+                "novig_probs": {
+                  "Home": 0.648928,
+                  "Away": 0.351072
+                },
+                "margin_pct": 3.62
+              },
+              "0": {
+                "home_line": 0.0,
+                "away_line": 0.0,
+                "odds": {
+                  "Home": 1.331,
+                  "Away": 3.45
+                },
+                "opening_odds": {
+                  "Home": 1.373,
+                  "Away": 3.03
+                },
+                "novig_probs": {
+                  "Home": 0.735562,
+                  "Away": 0.264438
+                },
+                "margin_pct": 4.117
+              },
+              "+0.25": {
+                "home_line": 0.25,
+                "away_line": -0.25,
+                "odds": {
+                  "Home": 1.277,
+                  "Away": 3.88
+                },
+                "opening_odds": {
+                  "Home": 1.306,
+                  "Away": 3.41
+                },
+                "novig_probs": {
+                  "Home": 0.768232,
+                  "Away": 0.231768
+                },
+                "margin_pct": 4.082
+              }
+            },
+            "Over/Under": {
+              "2.5": {
+                "line": 2.5,
+                "odds": {
+                  "Over": 1.342,
+                  "Under": 3.33
+                },
+                "opening_odds": {
+                  "Over": 1.325,
+                  "Under": 3.23
+                },
+                "novig_probs": {
+                  "Over": 0.727599,
+                  "Under": 0.272401
+                },
+                "margin_pct": 4.546
+              },
+              "3": {
+                "line": 3.0,
+                "odds": {
+                  "Over": 1.483,
+                  "Under": 2.73
+                },
+                "opening_odds": {
+                  "Over": 1.462,
+                  "Under": 2.67
+                },
+                "novig_probs": {
+                  "Over": 0.657081,
+                  "Under": 0.342919
+                },
+                "margin_pct": 4.061
+              },
+              "3.25": {
+                "line": 3.25,
+                "odds": {
+                  "Over": 1.666,
+                  "Under": 2.29
+                },
+                "opening_odds": {
+                  "Over": 1.636,
+                  "Under": 2.25
+                },
+                "novig_probs": {
+                  "Over": 0.583229,
+                  "Under": 0.416771
+                },
+                "margin_pct": 3.692
+              },
+              "3.5": {
+                "line": 3.5,
+                "odds": {
+                  "Over": 1.847,
+                  "Under": 2.03
+                },
+                "opening_odds": {
+                  "Over": 1.813,
+                  "Under": 2.0
+                },
+                "novig_probs": {
+                  "Over": 0.524798,
+                  "Under": 0.475202
+                },
+                "margin_pct": 3.403
+              },
+              "3.75": {
+                "line": 3.75,
+                "odds": {
+                  "Over": 2.04,
+                  "Under": 1.819
+                },
+                "opening_odds": {
+                  "Over": 2.0,
+                  "Under": 1.8
+                },
+                "novig_probs": {
+                  "Over": 0.46965,
+                  "Under": 0.53035
+                },
+                "margin_pct": 3.995
+              },
+              "4": {
+                "line": 4.0,
+                "odds": {
+                  "Over": 2.36,
+                  "Under": 1.621
+                },
+                "opening_odds": {
+                  "Over": 2.3,
+                  "Under": 1.602
+                },
+                "novig_probs": {
+                  "Over": 0.401509,
+                  "Under": 0.598491
+                },
+                "margin_pct": 4.063
+              }
+            }
+          },
+          "selections": {
+            "1X2::Draw": {
+              "odds": 4.62,
+              "opening_odds": 4.34,
+              "novig_prob": 0.203127,
+              "novig_odds": 4.923
+            },
+            "1X2::Away": {
+              "odds": 4.36,
+              "opening_odds": 3.84,
+              "novig_prob": 0.215758,
+              "novig_odds": 4.6348
+            },
+            "AH::Home::-1.75": {
+              "odds": 3.1,
+              "opening_odds": 3.28,
+              "novig_prob": 0.298037,
+              "novig_odds": 3.3553
+            },
+            "AH::Home::-1.5": {
+              "odds": 2.6,
+              "opening_odds": 2.73,
+              "novig_prob": 0.361262,
+              "novig_odds": 2.7681
+            },
+            "AH::Home::-1.25": {
+              "odds": 2.34,
+              "opening_odds": 2.47,
+              "novig_prob": 0.407376,
+              "novig_odds": 2.4547
+            },
+            "AH::Home::-1.0": {
+              "odds": 2.08,
+              "opening_odds": 2.21,
+              "novig_prob": 0.462932,
+              "novig_odds": 2.1601
+            },
+            "AH::Away::1.0": {
+              "odds": 1.806,
+              "opening_odds": 1.666,
+              "novig_prob": 0.537068,
+              "novig_odds": 1.862
+            },
+            "AH::Home::-0.75": {
+              "odds": 1.84,
+              "opening_odds": 1.934,
+              "novig_prob": 0.528248,
+              "novig_odds": 1.8931
+            },
+            "AH::Away::0.75": {
+              "odds": 2.05,
+              "opening_odds": 1.884,
+              "novig_prob": 0.471752,
+              "novig_odds": 2.1198
+            },
+            "AH::Away::0.5": {
+              "odds": 2.28,
+              "opening_odds": 2.08,
+              "novig_prob": 0.420415,
+              "novig_odds": 2.3786
+            },
+            "AH::Away::0.25": {
+              "odds": 2.69,
+              "opening_odds": 2.42,
+              "novig_prob": 0.351072,
+              "novig_odds": 2.8484
+            },
+            "AH::Away::0.0": {
+              "odds": 3.45,
+              "opening_odds": 3.03,
+              "novig_prob": 0.264438,
+              "novig_odds": 3.7816
+            },
+            "AH::Away::-0.25": {
+              "odds": 3.88,
+              "opening_odds": 3.41,
+              "novig_prob": 0.231768,
+              "novig_odds": 4.3147
+            },
+            "OU::Under::2.5": {
+              "odds": 3.33,
+              "opening_odds": 3.23,
+              "novig_prob": 0.272401,
+              "novig_odds": 3.6711
+            },
+            "OU::Under::3.0": {
+              "odds": 2.73,
+              "opening_odds": 2.67,
+              "novig_prob": 0.342919,
+              "novig_odds": 2.9161
+            },
+            "OU::Under::3.25": {
+              "odds": 2.29,
+              "opening_odds": 2.25,
+              "novig_prob": 0.416771,
+              "novig_odds": 2.3994
+            },
+            "OU::Over::3.5": {
+              "odds": 1.847,
+              "opening_odds": 1.813,
+              "novig_prob": 0.524798,
+              "novig_odds": 1.9055
+            },
+            "OU::Under::3.5": {
+              "odds": 2.03,
+              "opening_odds": 2.0,
+              "novig_prob": 0.475202,
+              "novig_odds": 2.1044
+            },
+            "OU::Over::3.75": {
+              "odds": 2.04,
+              "opening_odds": 2.0,
+              "novig_prob": 0.46965,
+              "novig_odds": 2.1292
+            },
+            "OU::Under::3.75": {
+              "odds": 1.819,
+              "opening_odds": 1.8,
+              "novig_prob": 0.53035,
+              "novig_odds": 1.8855
+            },
+            "OU::Over::4.0": {
+              "odds": 2.36,
+              "opening_odds": 2.3,
+              "novig_prob": 0.401509,
+              "novig_odds": 2.4906
             }
           }
         }

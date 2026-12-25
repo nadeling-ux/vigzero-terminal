@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-25T12:29:00+02:00",
+  "last_sync_eet": "2026-12-25T18:33:06+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.0543,
@@ -1888,6 +1888,196 @@
       },
       "earliest_odds": 1.8,
       "earliest_captured_eet": "2026-12-24T18:32:31+02:00"
+    },
+    {
+      "id": "VZ-20261226-mt_150647965",
+      "fixture_id": "mt_150647965",
+      "kickoff_eet": "2026-12-26T10:30:00+02:00",
+      "date_eet": "2026-12-26",
+      "home_team": "Bali United FC",
+      "away_team": "Persebaya Surabaya",
+      "league": "Indonesia Liga 1",
+      "country": "Indonesia",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "OPTIONAL_FALLBACK_SLATE",
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::0.25",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 0.25,
+      "selection": "Persebaya Surabaya +0.25 AH",
+      "odds": 2.73,
+      "pinnacle_novig_prob": 0.33657,
+      "pinnacle_novig_odds": 2.9712,
+      "fair_prob": 0.37,
+      "ev_pct": 1.01,
+      "line_movement": {
+        "early_odds_1200": 2.73,
+        "final_odds_1800": 2.73,
+        "delta_odds": 0.0,
+        "implied_prob_shift_pct": 0.0,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 0.584,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.471,
+      "stake_units": 0.5,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-25T18:33:06+02:00",
+      "updated_eet": "2026-12-25T18:33:06+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on confirmed injuries or starting lineups for either Bali United or Persebaya Surabaya ahead of kickoff.",
+          "tactics": "Bali United under Johnny Jansen recently secured a 4-0 win over Bhayangkara Lampung before facing league leaders Persija Jakarta, while Bernardo Tavares brings a disciplined Persebaya side.",
+          "motivation": "High stakes in the Indonesia Liga 1 title and top-table race as both sides look to keep pace with leaders Persija Jakarta and Persita.",
+          "weather": "No adverse weather conditions reported in local pre-match coverage for Bali.",
+          "sentiment": "Public attention focuses on Bali United's recent 4-0 home victory and their standing against top-of-the-table opposition."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 37.0,
+          "pinnacle_novig_prob_pct": 33.66,
+          "ev_pct": 1.01,
+          "data_tier": "XG",
+          "thesis": "[OPTIONAL ACTION] Persebaya Surabaya +0.25 AH at 2.73 offers solid positive expectation with model backing above Pinnacle's 33.7% no-vig probability. Stable line movement indicates no reverse-steam risk."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "OPTIONAL_FALLBACK_SLATE",
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "No public hype or contrarian trap detected.",
+          "steam_check": "Line is stable with 0.0% shift, no adverse steam.",
+          "kelly_math": "f*=0.58% × 0.25x = 0.15% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE, LOW_LIQUIDITY): 0.50 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.73,
+      "earliest_captured_eet": "2026-12-25T18:33:06+02:00"
+    },
+    {
+      "id": "VZ-20261226-mt_378152615",
+      "fixture_id": "mt_378152615",
+      "kickoff_eet": "2026-12-26T10:30:00+02:00",
+      "date_eet": "2026-12-26",
+      "home_team": "Malut United FC",
+      "away_team": "Dewa United FC",
+      "league": "Indonesia Liga 1",
+      "country": "Indonesia",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Betfair Exchange",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "OPTIONAL_FALLBACK_SLATE",
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::0.25",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 0.25,
+      "selection": "Malut United FC +0.25 AH",
+      "odds": 2.14,
+      "pinnacle_novig_prob": 0.460173,
+      "pinnacle_novig_odds": 2.1731,
+      "fair_prob": 0.472,
+      "ev_pct": 1.008,
+      "line_movement": {
+        "early_odds_1200": 2.11,
+        "final_odds_1800": 2.14,
+        "delta_odds": 0.03,
+        "implied_prob_shift_pct": 0.485,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 0.884,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.471,
+      "stake_units": 0.5,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-25T18:33:06+02:00",
+      "updated_eet": "2026-12-25T18:33:06+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting; no relevant team news, injury updates, or lineups available in the provided headlines.",
+          "tactics": "Fábio Lefundes (Malut United FC) faces Osmar Loss (Dewa United FC) in a domestic Indonesia Liga 1 encounter.",
+          "motivation": "Standard league fixture with both clubs competing for three points in the mid-season Indonesia Liga 1 campaign.",
+          "weather": "No weather updates or alerts reported for the fixture.",
+          "sentiment": "Minimal media coverage with no clear public bias or narrative established."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 47.2,
+          "pinnacle_novig_prob_pct": 46.02,
+          "ev_pct": 1.008,
+          "data_tier": "XG",
+          "thesis": "[OPTIONAL ACTION] Malut United FC +0.25 AH at 2.14 on Betfair Exchange shows favorable model probability (~47.2%) compared to Pinnacle no-vig benchmark, supported by stable line movement."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "OPTIONAL_FALLBACK_SLATE",
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "No public hype trap; neutral market sentiment.",
+          "steam_check": "Stable movement with minimal shift, no toxic steam present.",
+          "kelly_math": "f*=0.88% × 0.25x = 0.22% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE, LOW_LIQUIDITY): 0.50 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.14,
+      "earliest_captured_eet": "2026-12-25T18:33:06+02:00"
     }
   ],
   "optional_stats": {
@@ -1903,8 +2093,8 @@
     "avg_clv_pct": -4.835,
     "avg_brier": 0.2249,
     "avg_ev_pct": 4.858,
-    "open_count": 0,
-    "open_units": 0,
+    "open_count": 2,
+    "open_units": 1.0,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 4,
