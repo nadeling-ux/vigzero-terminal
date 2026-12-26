@@ -19,7 +19,7 @@ concurrency:
 jobs:
   final-syndicate-audit-and-scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Check Europe/Sofia local window (DST guard)
         id: tz_guard

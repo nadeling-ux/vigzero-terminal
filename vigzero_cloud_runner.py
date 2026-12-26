@@ -389,6 +389,11 @@ _DISCOVERED_CATALOG_CACHE: Optional[List[str]] = None
 _WORKING_MODEL_BY_ROLE: Dict[str, str] = {}
 _QUOTA_BLOCKED_MODELS: set[str] = set()
 _DEAD_MODELS: set[str] = set()
+_MODEL_COOLDOWN_UNTIL: Dict[str, float] = {}
+_SEARCH_GROUNDING_BLOCKED: bool = False
+
+MODEL_COOLDOWN_SECONDS = 600.0  # 10m cooldown after a model times out or 503-fails all attempts
+RUN_SOFT_BUDGET_SECONDS = 1500.0  # 25m soft budget inside 40m GitHub Actions timeout
 
 # Frontier priority lists (highest reasoning first for Agents 2 & 3; fast high-quota first for Agent 1)
 REASONING_MODEL_PRIORITY = [
@@ -414,6 +419,17 @@ SCOUT_MODEL_PRIORITY = [
     "gemini-4-neon",
     "gemini-4-carbon",
 ]
+
+
+def _mark_model_unhealthy(mdl: str, role: str, reason: str, cooldown_sec: float = MODEL_COOLDOWN_SECONDS) -> None:
+    """Demote a hung/503-failing model into cooldown so subsequent batches never re-stall on it."""
+    _MODEL_COOLDOWN_UNTIL[mdl] = time.monotonic() + cooldown_sec
+    if _WORKING_MODEL_BY_ROLE.get(role) == mdl:
+        _WORKING_MODEL_BY_ROLE.pop(role, None)
+    print(
+        f"[VIGZERO CLOUD] Circuit-breaker: cooling down {mdl} for {int(cooldown_sec)}s ({reason}).",
+        flush=True,
+    )
 
 
 def _fetch_live_model_catalog(api_key: str) -> List[str]:
@@ -460,16 +476,20 @@ def discover_gemini_models(api_key: str, role: str = "reasoning") -> List[str]:
     Build the ordered model list for a specific syndicate role:
       - role='reasoning' (Agents 2 & 3): Gemini 4 Carbon -> Neon -> Helium -> 4-Helium -> Hydrogen -> 3.1 Pro -> 3.8/3.7 Flash
       - role='scout'     (Agent 1):      Gemini Helium -> 4-Helium -> 4 Hydrogen -> 3.8/3.7 Flash -> Flash-Lite
-    Always prioritizes the role's already-verified working model and skips zero-quota or 404 models cached this run.
+    Always prioritizes the role's already-verified working model, skips zero-quota/404 models,
+    and demotes any model currently in timeout/503 cooldown behind all healthy candidates.
     """
+    now = time.monotonic()
     blocked = _QUOTA_BLOCKED_MODELS | _DEAD_MODELS
+    cooling = {m for m, until in _MODEL_COOLDOWN_UNTIL.items() if until > now}
+
     candidates: List[str] = []
     override = (os.getenv("VIGZERO_GEMINI_MODEL") or "").strip()
     if override and override not in blocked:
         candidates.append(override)
 
     cached_ok = _WORKING_MODEL_BY_ROLE.get(role)
-    if cached_ok and cached_ok not in candidates and cached_ok not in blocked:
+    if cached_ok and cached_ok not in candidates and cached_ok not in blocked and cached_ok not in cooling:
         candidates.append(cached_ok)
 
     catalog = _fetch_live_model_catalog(api_key)
@@ -492,7 +512,11 @@ def discover_gemini_models(api_key: str, role: str = "reasoning") -> List[str]:
         if mdl not in candidates and mdl not in blocked:
             candidates.append(mdl)
 
-    return candidates[:8]
+    # Put healthy models first; keep cooling models only as last-resort tail so we never re-stall
+    healthy = [m for m in candidates if m not in cooling]
+    demoted = [m for m in candidates if m in cooling]
+    ordered = healthy + demoted
+    return ordered[:8]
 
 
 def call_gemini_json(
@@ -504,12 +528,14 @@ def call_gemini_json(
     max_models: Optional[int] = None,
     role: str = "reasoning",
     thinking_level: Optional[str] = None,
+    read_timeout: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Stateless isolated Gemini REST API call returning parsed JSON with role-based Gemini 4 routing."""
     models_to_try = [model] if model else discover_gemini_models(api_key, role=role)
     if max_models is not None:
         models_to_try = models_to_try[:max_models]
     last_err: Optional[Exception] = None
+    base_timeout = read_timeout if read_timeout is not None else (60 if role == "scout" else 50)
 
     for mdl in models_to_try:
         url = f"{GEMINI_BASE_URL}/{mdl}:generateContent"
@@ -536,25 +562,33 @@ def call_gemini_json(
             body["generationConfig"]["responseMimeType"] = "application/json"
 
         max_attempts = 2
+        transient_failures = 0
+        timed_out_count = 0
         for attempt in range(max_attempts):
+            attempt_timeout = base_timeout if attempt == 0 else max(35, base_timeout - 10)
             t0 = time.monotonic()
             try:
                 print(
                     f"[VIGZERO CLOUD] Calling Gemini: role={role} model={mdl} "
-                    f"thinking={effective_thinking or 'default'} search={use_google_search} attempt={attempt + 1}/{max_attempts}",
+                    f"thinking={effective_thinking or 'default'} search={use_google_search} "
+                    f"attempt={attempt + 1}/{max_attempts} timeout={attempt_timeout}s",
                     flush=True,
                 )
                 resp = requests.post(
                     url,
                     params={"key": api_key},
                     json=body,
-                    timeout=(15, 90),
+                    timeout=(12, attempt_timeout),
                 )
                 elapsed = time.monotonic() - t0
                 if resp.status_code in (500, 502, 503, 504):
+                    transient_failures += 1
                     last_err = RuntimeError(f"Model {mdl} HTTP {resp.status_code} after {elapsed:.1f}s")
                     print(f"[VIGZERO CLOUD] {last_err}", flush=True)
-                    time.sleep(4 * (attempt + 1))
+                    if attempt < max_attempts - 1:
+                        time.sleep(3 * (attempt + 1))
+                    else:
+                        _mark_model_unhealthy(mdl, role, f"HTTP {resp.status_code} x{transient_failures}")
                     continue
                 if resp.status_code == 429:
                     txt = resp.text[:220]
@@ -565,8 +599,9 @@ def call_gemini_json(
                             _QUOTA_BLOCKED_MODELS.add(mdl)
                         break
                     if attempt >= max_attempts - 1:
+                        _mark_model_unhealthy(mdl, role, "HTTP 429 burst", cooldown_sec=180.0)
                         break
-                    time.sleep(5)
+                    time.sleep(4)
                     continue
                 if resp.status_code == 400 and effective_thinking and "thinking" in resp.text.lower():
                     if effective_thinking == "XHIGH":
@@ -592,11 +627,12 @@ def call_gemini_json(
                     raise RuntimeError(f"Gemini ({mdl}) returned no candidates: {json.dumps(payload)[:300]}")
                 parts = (candidates[0].get("content") or {}).get("parts") or []
                 raw_text = "\n".join(str(p.get("text") or "") for p in parts if p.get("text") and not p.get("thought"))
-                parsed = json.loads(_strip_json_fences(raw_text))
+                parsed = json.loads(_strip_json_fences(raw_text), strict=False)
                 if not isinstance(parsed, dict):
                     raise RuntimeError(f"Expected top-level JSON object from Gemini ({mdl})")
                 if not use_google_search:
                     _WORKING_MODEL_BY_ROLE[role] = mdl
+                    _MODEL_COOLDOWN_UNTIL.pop(mdl, None)
                 print(
                     f"[VIGZERO CLOUD] Gemini call succeeded in {elapsed:.1f}s: "
                     f"role={role} model={mdl} thinking={effective_thinking or 'default'} search={use_google_search}",
@@ -605,18 +641,20 @@ def call_gemini_json(
                 return parsed
             except requests.exceptions.Timeout as exc:
                 elapsed = time.monotonic() - t0
+                timed_out_count += 1
                 last_err = RuntimeError(f"Model {mdl} timed out after {elapsed:.1f}s (thinking={effective_thinking})")
                 print(f"[VIGZERO CLOUD] {last_err}", flush=True)
-                if effective_thinking == "XHIGH":
+                if attempt < max_attempts - 1 and effective_thinking == "XHIGH":
                     effective_thinking = "HIGH"
                     body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": "HIGH"}
                     print(f"[VIGZERO CLOUD] Stepping {mdl} thinking XHIGH -> HIGH for retry.", flush=True)
                     continue
-                if effective_thinking == "HIGH":
+                if attempt < max_attempts - 1 and effective_thinking == "HIGH":
                     effective_thinking = "MEDIUM"
                     body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": "MEDIUM"}
                     print(f"[VIGZERO CLOUD] Stepping {mdl} thinking HIGH -> MEDIUM for retry.", flush=True)
                     continue
+                _mark_model_unhealthy(mdl, role, f"timed out x{timed_out_count}")
                 break
             except Exception as exc:
                 last_err = exc
@@ -682,18 +720,30 @@ def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode
         f"schedule congestion, weather, and public/media sentiment for these {len(fixture_stubs)} senior soccer fixtures:\n"
         + json.dumps(fixture_stubs, indent=2, ensure_ascii=False)
     )
-    try:
-        res = call_gemini_json(
-            api_key, sys_prompt, user_prompt,
-            use_google_search=True, max_models=2, role="scout", thinking_level="LOW",
-        )
-    except Exception as search_err:
+    global _SEARCH_GROUNDING_BLOCKED
+    res: Optional[Dict[str, Any]] = None
+    if not _SEARCH_GROUNDING_BLOCKED:
+        try:
+            res = call_gemini_json(
+                api_key, sys_prompt, user_prompt,
+                use_google_search=True, max_models=2, role="scout", thinking_level="LOW", read_timeout=45,
+            )
+        except Exception as search_err:
+            if "429" in str(search_err):
+                _SEARCH_GROUNDING_BLOCKED = True
+            print(
+                f"[VIGZERO CLOUD] Native Google Search grounding unavailable ({search_err}); "
+                f"falling back to parallel live Google News RSS + Gemini.",
+                flush=True,
+            )
+    else:
         print(
-            f"[VIGZERO CLOUD] Native Google Search grounding unavailable ({search_err}); "
-            f"falling back to parallel live Google News RSS + Gemini.",
+            "[VIGZERO CLOUD] Skipping rate-limited Google Search grounding (cached this run); "
+            "using parallel live Google News RSS + Gemini.",
             flush=True,
         )
 
+    if res is None:
         def _enrich_one(st: Dict[str, Any]) -> Dict[str, Any]:
             st_copy = dict(st)
             st_copy["live_news_headlines"] = _fetch_google_news_headlines(st["home_team"], st["away_team"], st["league"])
@@ -709,7 +759,7 @@ def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode
         )
         res = call_gemini_json(
             api_key, sys_prompt, fallback_prompt,
-            use_google_search=False, role="scout", thinking_level="LOW",
+            use_google_search=False, role="scout", thinking_level="LOW", read_timeout=60,
         )
 
     briefs_map: Dict[str, Dict[str, Any]] = {}
@@ -749,6 +799,7 @@ def run_agent2_pricing(
     mode: str,
     batch_size: int = 4,
     shortlist_wave: int = 1,
+    deadline_monotonic: Optional[float] = None,
 ) -> List[Dict[str, Any]]:
     """Agent 2 (Sharp Pricing & +EV Analyst): Clean context, chunked into 4-fixture HIGH batches for reliable deep pricing."""
     pricing_pack = []
@@ -808,6 +859,13 @@ def run_agent2_pricing(
     for b_idx in range(0, len(pricing_pack), batch_size):
         chunk = pricing_pack[b_idx : b_idx + batch_size]
         batch_num = (b_idx // batch_size) + 1
+        if deadline_monotonic is not None and time.monotonic() > deadline_monotonic - 90.0:
+            print(
+                f"[VIGZERO CLOUD] Soft time budget reached before Agent 2 batch {batch_num}/{total_batches} "
+                f"(wave {shortlist_wave}); finishing cleanly with {len(proposals_raw)} proposal(s) collected so far.",
+                flush=True,
+            )
+            break
         print(f"[VIGZERO CLOUD] Agent 2 pricing batch {batch_num}/{total_batches} (wave {shortlist_wave}, {len(chunk)} fixtures)...", flush=True)
         user_prompt = (
             f"Pass mode: {mode}. Wave {shortlist_wave}, Batch {batch_num}/{total_batches}. Active syndicate rules:\n"
@@ -824,10 +882,10 @@ def run_agent2_pricing(
         except Exception as batch_err:
             print(
                 f"[VIGZERO CLOUD] Agent 2 batch {batch_num}/{total_batches} hit transient API failure ({batch_err}); "
-                f"cooling down 15s and retrying at MEDIUM thinking...",
+                f"cooling down 6s and retrying at MEDIUM thinking...",
                 flush=True,
             )
-            time.sleep(15)
+            time.sleep(6)
             try:
                 res_retry = call_gemini_json(
                     api_key, sys_prompt, user_prompt,
@@ -1440,36 +1498,58 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
         _stamp_ledger_sync(ledger, rules_doc)
         return 0
 
+    run_deadline = time.monotonic() + RUN_SOFT_BUDGET_SECONDS
+
     # Stage 3-5 (Wave 1): Isolated Agent 1 -> Agent 2 -> Agent 3
     briefs_map = run_agent1_context(gemini_key, screen["items"], mode)
     print(f"[VIGZERO CLOUD] Agent 1 completed {len(briefs_map)} live-search context briefs (Wave 1).", flush=True)
 
-    proposals = run_agent2_pricing(gemini_key, screen["items"], briefs_map, rules_doc, mode, shortlist_wave=1)
+    proposals = run_agent2_pricing(
+        gemini_key, screen["items"], briefs_map, rules_doc, mode,
+        shortlist_wave=1, deadline_monotonic=run_deadline,
+    )
     print(f"[VIGZERO CLOUD] Agent 2 proposed {len(proposals)} +EV single(s) (Wave 1).", flush=True)
 
     audited = run_agent3_risk_audit(gemini_key, proposals, ledger, mode)
     approved, rejected = eng.evaluate_and_size_slate(audited, ledger, rules_doc, pass_mode=mode)
     eng.commit_approved_bets(ledger, approved)
+    # Progressive checkpoint: persist Wave 1 picks & sync timestamp immediately so nothing is ever lost
+    _stamp_ledger_sync(ledger, rules_doc)
 
     # Adaptive Wave 2 Shortlist Expansion: ONLY if Wave 1 yielded < 2 picks AND additional flagged candidates remain
     min_daily_picks_before_expand = 2
     wave1_fids = {str(it["fixture"]["fixture_id"]) for it in screen["items"]}
     if len(approved) < min_daily_picks_before_expand and screen["candidates_flagged"] > screen["shortlisted"]:
-        screen_w2 = prescreen_slate(slate, ledger, max_shortlist=16, exclude_fixture_ids=wave1_fids)
-        if screen_w2["shortlisted"] > 0:
+        remaining_sec = run_deadline - time.monotonic()
+        if remaining_sec < 180.0:
             print(
-                f"[VIGZERO CLOUD] Wave 1 yielded {len(approved)} pick(s) (< {min_daily_picks_before_expand}); "
-                f"expanding shortlist to Wave 2 ({screen_w2['shortlisted']} additional OPTIONAL-tier fixtures).",
+                f"[VIGZERO CLOUD] Skipping Wave 2 expansion ({remaining_sec:.0f}s left in soft budget); "
+                f"proceeding directly to finalization/fallback.",
                 flush=True,
             )
-            briefs_w2 = run_agent1_context(gemini_key, screen_w2["items"], mode)
-            proposals_w2 = run_agent2_pricing(gemini_key, screen_w2["items"], briefs_w2, rules_doc, mode, shortlist_wave=2)
-            print(f"[VIGZERO CLOUD] Agent 2 proposed {len(proposals_w2)} +EV single(s) (Wave 2).", flush=True)
-            audited_w2 = run_agent3_risk_audit(gemini_key, proposals_w2, ledger, mode)
-            approved_w2, rejected_w2 = eng.evaluate_and_size_slate(audited_w2, ledger, rules_doc, pass_mode=mode)
-            eng.commit_approved_bets(ledger, approved_w2)
-            approved.extend(approved_w2)
-            rejected.extend(rejected_w2)
+        else:
+            screen_w2 = prescreen_slate(slate, ledger, max_shortlist=16, exclude_fixture_ids=wave1_fids)
+            if screen_w2["shortlisted"] > 0:
+                print(
+                    f"[VIGZERO CLOUD] Wave 1 yielded {len(approved)} pick(s) (< {min_daily_picks_before_expand}); "
+                    f"expanding shortlist to Wave 2 ({screen_w2['shortlisted']} additional OPTIONAL-tier fixtures).",
+                    flush=True,
+                )
+                try:
+                    briefs_w2 = run_agent1_context(gemini_key, screen_w2["items"], mode)
+                    proposals_w2 = run_agent2_pricing(
+                        gemini_key, screen_w2["items"], briefs_w2, rules_doc, mode,
+                        shortlist_wave=2, deadline_monotonic=run_deadline,
+                    )
+                    print(f"[VIGZERO CLOUD] Agent 2 proposed {len(proposals_w2)} +EV single(s) (Wave 2).", flush=True)
+                    audited_w2 = run_agent3_risk_audit(gemini_key, proposals_w2, ledger, mode)
+                    approved_w2, rejected_w2 = eng.evaluate_and_size_slate(audited_w2, ledger, rules_doc, pass_mode=mode)
+                    eng.commit_approved_bets(ledger, approved_w2)
+                    approved.extend(approved_w2)
+                    rejected.extend(rejected_w2)
+                    _stamp_ledger_sync(ledger, rules_doc)
+                except Exception as w2_err:
+                    print(f"[VIGZERO CLOUD] Wave 2 expansion hit non-fatal error ({w2_err}); keeping Wave 1 results.", flush=True)
 
     # On final pass, reconcile 12:00 PROVISIONAL picks BEFORE checking Zero-Pick Fallback:
     # - Keep & promote (locking earliest 12:00 odds) whenever market moved IN FAVOR or stayed stable

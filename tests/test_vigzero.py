@@ -1116,6 +1116,46 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertGreater(rules_doc["active_rules"]["optional_rules"]["min_ev_pct_fallback"], 0.5)
         self.assertIn("Optional Test League", rules_doc["active_rules"]["optional_rules"]["blacklisted_optional_leagues"])
 
+    def test_gemini_circuit_breaker_demotes_timed_out_models(self) -> None:
+        import vigzero_cloud_runner as cr
+
+        orig_catalog = cr._DISCOVERED_CATALOG_CACHE
+        orig_working = dict(cr._WORKING_MODEL_BY_ROLE)
+        orig_cooldown = dict(cr._MODEL_COOLDOWN_UNTIL)
+        orig_quota = set(cr._QUOTA_BLOCKED_MODELS)
+        orig_dead = set(cr._DEAD_MODELS)
+        try:
+            cr._DISCOVERED_CATALOG_CACHE = [
+                "gemini-helium",
+                "gemini-4-helium",
+                "gemini-3.5-flash-lite",
+            ]
+            cr._WORKING_MODEL_BY_ROLE.clear()
+            cr._MODEL_COOLDOWN_UNTIL.clear()
+            cr._QUOTA_BLOCKED_MODELS.clear()
+            cr._DEAD_MODELS.clear()
+
+            # Initially helium is prioritized ahead of flash-lite
+            before = cr.discover_gemini_models("fake-key", role="reasoning")
+            self.assertEqual(before[0], "gemini-helium")
+
+            # After circuit-breaker cooldown, hung models drop behind healthy models
+            cr._mark_model_unhealthy("gemini-helium", "reasoning", "timed out x2", cooldown_sec=600.0)
+            cr._mark_model_unhealthy("gemini-4-helium", "reasoning", "HTTP 503 x2", cooldown_sec=600.0)
+            after = cr.discover_gemini_models("fake-key", role="reasoning")
+            self.assertEqual(after[0], "gemini-3.5-flash-lite")
+            self.assertEqual(after[-2:], ["gemini-helium", "gemini-4-helium"])
+        finally:
+            cr._DISCOVERED_CATALOG_CACHE = orig_catalog
+            cr._WORKING_MODEL_BY_ROLE.clear()
+            cr._WORKING_MODEL_BY_ROLE.update(orig_working)
+            cr._MODEL_COOLDOWN_UNTIL.clear()
+            cr._MODEL_COOLDOWN_UNTIL.update(orig_cooldown)
+            cr._QUOTA_BLOCKED_MODELS.clear()
+            cr._QUOTA_BLOCKED_MODELS.update(orig_quota)
+            cr._DEAD_MODELS.clear()
+            cr._DEAD_MODELS.update(orig_dead)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
