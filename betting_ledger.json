@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-26T14:58:07+02:00",
+  "last_sync_eet": "2026-12-26T18:19:36+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.0543,
@@ -2114,22 +2114,21 @@
       "fair_prob": 0.505,
       "ev_pct": 2.515,
       "line_movement": {
-        "early_odds_1200": 2.24,
-        "final_odds_1800": 2.03,
-        "delta_odds": -0.21,
-        "implied_prob_shift_pct": 4.618,
-        "direction": "HEAVY_STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.03,
+        "final_odds_1800": 2.13,
+        "delta_odds": 0.1,
+        "implied_prob_shift_pct": -2.349,
+        "direction": "STEAM_AGAINST"
       },
       "kelly_full_pct": 2.442,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 0.471,
       "stake_units": 0.5,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-26T14:58:07+02:00",
-      "updated_eet": "2026-12-26T14:58:07+02:00",
+      "updated_eet": "2026-12-26T18:19:36+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -2164,7 +2163,7 @@
             "OPTIONAL_FALLBACK_SLATE"
           ],
           "contrarian_check": "Heavy steam supports the selection, indicating sharp alignment despite public interest.",
-          "steam_check": "Heavy steam supporting selection (+4.62% shift).",
+          "steam_check": "Heavy steam supporting selection (+4.62% shift). | 18:00 Update [REVERSE_DRIFT_NOTED]: 2.03 → 2.13 (Interim CLV -6.72%, 18:00 EV +7.57%; earliest @ 2.03 locked for stats)",
           "kelly_math": "f*=2.44% × 0.25x = 0.61% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE): 0.50 u"
         },
         "agent4_audit": {
@@ -2175,7 +2174,17 @@
         }
       },
       "earliest_odds": 2.03,
-      "earliest_captured_eet": "2026-12-26T14:58:07+02:00"
+      "earliest_captured_eet": "2026-12-26T14:58:07+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-26T18:19:36+02:00",
+        "earliest_odds": 2.03,
+        "final_1800_odds": 2.13,
+        "final_1800_novig_odds": 2.1762,
+        "final_1800_novig_prob": 0.459509,
+        "final_1800_ev_pct": 7.565,
+        "interim_clv_pct": -6.718,
+        "status_note": "REVERSE_DRIFT_NOTED"
+      }
     },
     {
       "id": "VZ-20261226-mt_511969482",
@@ -2208,22 +2217,21 @@
       "fair_prob": 0.515,
       "ev_pct": 0.992,
       "line_movement": {
-        "early_odds_1200": 2.0,
-        "final_odds_1800": 1.961,
-        "delta_odds": -0.039,
-        "implied_prob_shift_pct": 0.994,
-        "direction": "STABLE",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 1.961,
+        "final_odds_1800": 1.9,
+        "delta_odds": -0.061,
+        "implied_prob_shift_pct": 1.571,
+        "direction": "STEAM_FOR"
       },
       "kelly_full_pct": 1.032,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 0.471,
       "stake_units": 0.5,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-26T14:58:07+02:00",
-      "updated_eet": "2026-12-26T14:58:07+02:00",
+      "updated_eet": "2026-12-26T18:19:36+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -2258,7 +2266,7 @@
             "OPTIONAL_FALLBACK_SLATE"
           ],
           "contrarian_check": "Line is stable with no toxic reverse-steam; public backing reflects class superiority.",
-          "steam_check": "Stable movement, positive implied probability shift (+0.99%).",
+          "steam_check": "Stable movement, positive implied probability shift (+0.99%). | 18:00 Update [STEAM_CONFIRMED]: 1.96 → 1.90 (Interim CLV +0.66%, 18:00 EV -2.15%; earliest @ 1.96 locked for stats)",
           "kelly_math": "f*=1.03% × 0.25x = 0.26% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE): 0.50 u"
         },
         "agent4_audit": {
@@ -2269,7 +2277,284 @@
         }
       },
       "earliest_odds": 1.961,
-      "earliest_captured_eet": "2026-12-26T14:58:07+02:00"
+      "earliest_captured_eet": "2026-12-26T14:58:07+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-26T18:19:36+02:00",
+        "earliest_odds": 1.961,
+        "final_1800_odds": 1.9,
+        "final_1800_novig_odds": 1.9481,
+        "final_1800_novig_prob": 0.51332,
+        "final_1800_ev_pct": -2.15,
+        "interim_clv_pct": 0.662,
+        "status_note": "STEAM_CONFIRMED"
+      }
+    },
+    {
+      "id": "VZ-20261226-mt_511938467",
+      "fixture_id": "mt_511938467",
+      "kickoff_eet": "2026-12-26T21:45:00+02:00",
+      "date_eet": "2026-12-26",
+      "home_team": "RAAL La Louvière",
+      "away_team": "SK Beveren",
+      "league": "Pro League",
+      "country": "Belgium",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "1X2::Home",
+      "market_type": "1X2",
+      "side": "Home",
+      "line": null,
+      "selection": "RAAL La Louvière (1X2)",
+      "odds": 3.0,
+      "pinnacle_novig_prob": 0.323298,
+      "pinnacle_novig_odds": 3.0931,
+      "fair_prob": 0.3484,
+      "ev_pct": 4.52,
+      "line_movement": {
+        "early_odds_1200": 2.96,
+        "final_odds_1800": 3.0,
+        "delta_odds": 0.04,
+        "implied_prob_shift_pct": -0.435,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 2.26,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.943,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-26T18:19:36+02:00",
+      "updated_eet": "2026-12-26T18:19:36+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on current injuries or confirmed lineups; live headlines contain only a generic match preview and older player stats pages.",
+          "tactics": "Thin public reporting on tactical plans for Edward Still's RAAL La Louvière against Tim Bakens' SK Beveren.",
+          "motivation": "Standard Pro League fixture; no specific motivational narratives reported in current headlines.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Minimal pre-match media buzz or clear public narrative."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 34.84,
+          "pinnacle_novig_prob_pct": 32.33,
+          "ev_pct": 4.52,
+          "data_tier": "XG",
+          "thesis": "RAAL La Louvière home spot against SK Beveren shows value on the 1X2 Home market at 3.00 odds. Poisson lambdas (1.59 vs 1.36) and blended model probability (34.84%) offer a +4.53% EV edge over Pinnacle's sharp no-vig baseline (32.33%), cleanly clearing the 2.0% EV threshold."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: Minimal media buzz and no public hype skew; clean value play on home side.",
+          "steam_check": "PASS: Stable line movement (-0.44% shift) with zero sharp steam against.",
+          "kelly_math": "f*=2.26% × 0.25x = 0.56% → STANDARD floor 1.00 u (0.94%) (1.00 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 3.0,
+      "earliest_captured_eet": "2026-12-26T18:19:36+02:00"
+    },
+    {
+      "id": "VZ-20261226-mt_899763026",
+      "fixture_id": "mt_899763026",
+      "kickoff_eet": "2026-12-26T21:45:00+02:00",
+      "date_eet": "2026-12-26",
+      "home_team": "Standard Liège",
+      "away_team": "Royale Union Saint-Gilloise",
+      "league": "Pro League",
+      "country": "Belgium",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::1.25",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 1.25,
+      "selection": "Standard Liège +1.25 AH",
+      "odds": 1.869,
+      "pinnacle_novig_prob": 0.522689,
+      "pinnacle_novig_odds": 1.9132,
+      "fair_prob": 0.55,
+      "ev_pct": 2.795,
+      "line_movement": {
+        "early_odds_1200": 1.826,
+        "final_odds_1800": 1.869,
+        "delta_odds": 0.043,
+        "implied_prob_shift_pct": -1.232,
+        "direction": "STEAM_AGAINST"
+      },
+      "kelly_full_pct": 3.216,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.943,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-26T18:19:36+02:00",
+      "updated_eet": "2026-12-26T18:19:36+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on current injuries or lineups; only generic Sportsgambler match previews and older articles appear in live headlines.",
+          "tactics": "Thin public reporting on tactical setups for Vincent Euvrard's Standard Liège vs David Hubert's Union Saint-Gilloise.",
+          "motivation": "Union Saint-Gilloise recently beat Gent 3-1 to extend their lead (per late November reporting), giving them strong standing heading into this away fixture.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Neutral to slightly away-leaning based on Union Saint-Gilloise's recent league-leading form highlighted in headlines."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 55.0,
+          "pinnacle_novig_prob_pct": 52.27,
+          "ev_pct": 2.795,
+          "data_tier": "XG",
+          "thesis": "Anchor 0.523 Pinnacle No-Vig vs extreme finishing variance in a 15-match xG sample: Royale Union Saint-Gilloise sit top on +30 GD but hold only +12.61 xGD (+13.63 goals above xGF and 3.76 goals saved vs xGA), while Standard Liège perform right in line with underlying xG (+0.013 xGD/m). With public hype and steam pushing Standard Liège +1.25 out from 1.613 opening to 1.869 at home, the underlying +0.83 xGD/m gap does not justify laying more than a goal away, supporting a +2.80% EV conservative edge (+2.73% prob adjustment)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: Fading public/media hype on Union Saint-Gilloise by taking Standard Liège +1.25 home underdog.",
+          "steam_check": "PASS: Mild drift against (-1.23%) is well within normal market variance and above the -2.5% reverse-steam veto threshold.",
+          "kelly_math": "f*=3.22% × 0.25x = 0.80% → STANDARD floor 1.00 u (0.94%) (1.00 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.869,
+      "earliest_captured_eet": "2026-12-26T18:19:36+02:00"
+    },
+    {
+      "id": "VZ-20261226-mt_988360312",
+      "fixture_id": "mt_988360312",
+      "kickoff_eet": "2026-12-26T22:00:00+02:00",
+      "date_eet": "2026-12-26",
+      "home_team": "Newcastle United",
+      "away_team": "Manchester City",
+      "league": "Premier League",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "1X2::Away",
+      "market_type": "1X2",
+      "side": "Away",
+      "line": null,
+      "selection": "Manchester City (1X2)",
+      "odds": 1.99,
+      "pinnacle_novig_prob": 0.493998,
+      "pinnacle_novig_odds": 2.0243,
+      "fair_prob": 0.515,
+      "ev_pct": 2.485,
+      "line_movement": {
+        "early_odds_1200": 2.04,
+        "final_odds_1800": 1.99,
+        "delta_odds": -0.05,
+        "implied_prob_shift_pct": 1.196,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 2.51,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.943,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-26T18:19:36+02:00",
+      "updated_eet": "2026-12-26T18:19:36+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "ESPN, Sports Mole, Yahoo Sports, and World\n Soccer Talk all cover injury updates and projected Matchweek 17 starting XIs, though no specific player absences are named in the headlines.",
+          "tactics": "Tactical focus centers on the Premier League clash between Matthias Jaissle's Newcastle United and Enzo Maresca's Manchester City.",
+          "motivation": "Marquee Matchweek 17 Boxing Day evening fixture between two prominent Premier League sides.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Balanced, high-profile FPL and Premier League preview coverage with no clear hype skew in headlines."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 51.5,
+          "pinnacle_novig_prob_pct": 49.4,
+          "ev_pct": 2.485,
+          "data_tier": "XG",
+          "thesis": "Manchester City hold a commanding +1.254 xGD/m underlying edge (+0.863 vs -0.391) over a 16-match sample, whereas Newcastle are significantly overperforming both attack (+6.11 goals above xGF) and defense (-4.15 goals vs xGA). Following drift from a 1.769 open to 2.04, sharp buyback moved City back to 1.99 (+1.196% implied shift, with STEAM_FOR across -0.75 to -1.25 AH). Setting fair_prob at 0.515 (+2.10% over Pinnacle No-Vig 0.494) yields +2.49% EV with superior pricing over AH -0.5."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: Balanced media coverage with no public hype skew; betting Manchester City aligns with massive underlying xGD advantage.",
+          "steam_check": "PASS: Line stabilized and saw sharp buyback (+1.20% implied shift). No reverse-steam concerns.",
+          "kelly_math": "f*=2.51% × 0.25x = 0.63% → STANDARD floor 1.00 u (0.94%) (1.00 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.99,
+      "earliest_captured_eet": "2026-12-26T18:19:36+02:00"
     }
   ],
   "optional_stats": {
