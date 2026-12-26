@@ -1,5 +1,5 @@
 {
-  "cached_at_eet": "2026-12-19T14:10:00+02:00",
+  "cached_at_eet": "2026-12-26T14:49:38+02:00",
   "competitions": {
     "comp_0406": {
       "id": "comp_0406",
@@ -29,6 +29,48 @@
       "live_odds_available": false,
       "xg_available": true
     },
+    "comp_9426": {
+      "id": "comp_9426",
+      "name": "2. SNL",
+      "country": "Slovenia",
+      "country_code": "SI",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
+    "comp_451521": {
+      "id": "comp_451521",
+      "name": "2nd Division, Group 1",
+      "country": "Norway",
+      "country_code": "NO",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
+    "comp_137319": {
+      "id": "comp_137319",
+      "name": "2nd Division, Group 2",
+      "country": "Norway",
+      "country_code": "NO",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
     "comp_2837": {
       "id": "comp_2837",
       "name": "3. Liga",
@@ -41,6 +83,20 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
+      "xg_available": true
+    },
+    "comp_7607": {
+      "id": "comp_7607",
+      "name": "360 Sports Malta Premier",
+      "country": "Malta",
+      "country_code": "MT",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_089853": {
@@ -127,6 +183,20 @@
       "live_odds_available": false,
       "xg_available": false
     },
+    "comp_8352": {
+      "id": "comp_8352",
+      "name": "A Lyga",
+      "country": "Lithuania",
+      "country_code": "LT",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
     "comp_6151": {
       "id": "comp_6151",
       "name": "A-League Men",
@@ -181,7 +251,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_9389": {
       "id": "comp_9389",
@@ -195,7 +265,21 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
+    },
+    "comp_1114": {
+      "id": "comp_1114",
+      "name": "Abissnet Superiore",
+      "country": "Albania",
+      "country_code": "AL",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
     },
     "comp_1554": {
       "id": "comp_1554",
@@ -209,7 +293,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_83579": {
       "id": "comp_83579",
@@ -237,7 +321,21 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
+    },
+    "comp_571575": {
+      "id": "comp_571575",
+      "name": "AlbiMall Superliga",
+      "country": "Kosovo",
+      "country_code": "XK",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
     },
     "comp_29906": {
       "id": "comp_29906",
@@ -248,7 +346,7 @@
       "confederation": null,
       "type": "league",
       "has_team_stats": true,
-      "has_player_stats": false,
+      "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
       "xg_available": false
@@ -293,7 +391,7 @@
       "has_player_stats": false,
       "odds_available": false,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_4893": {
       "id": "comp_4893",
@@ -349,6 +447,20 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
+      "xg_available": true
+    },
+    "comp_4160": {
+      "id": "comp_4160",
+      "name": "Betclic 2. Liga",
+      "country": "Poland",
+      "country_code": "PL",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_30610": {
@@ -519,6 +631,20 @@
       "live_odds_available": false,
       "xg_available": true
     },
+    "comp_385373": {
+      "id": "comp_385373",
+      "name": "Campeon de Campeones Liga Expansion MX",
+      "country": "Mexico",
+      "country_code": "MX",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": false,
+      "has_player_stats": false,
+      "odds_available": false,
+      "live_odds_available": false,
+      "xg_available": false
+    },
     "comp_364464": {
       "id": "comp_364464",
       "name": "Campeonato de Reserva de Primera División",
@@ -586,7 +712,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_573599": {
@@ -629,7 +755,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_5749": {
       "id": "comp_5749",
@@ -699,7 +825,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_4750": {
       "id": "comp_4750",
@@ -712,8 +838,8 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": true,
-      "xg_available": false
+      "live_odds_available": false,
+      "xg_available": true
     },
     "comp_3740": {
       "id": "comp_3740",
@@ -797,7 +923,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_3169": {
       "id": "comp_3169",
@@ -909,7 +1035,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_2977": {
       "id": "comp_2977",
@@ -978,7 +1104,7 @@
       "has_team_stats": true,
       "has_player_stats": false,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": false
     },
     "comp_1992": {
@@ -1007,13 +1133,27 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_3809": {
       "id": "comp_3809",
       "name": "Eredivisie",
       "country": "Netherlands",
       "country_code": "NL",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
+    "comp_0091": {
+      "id": "comp_0091",
+      "name": "Erovnuli Liga",
+      "country": "Georgia",
+      "country_code": "GE",
       "subdivision_code": null,
       "confederation": null,
       "type": "league",
@@ -1040,6 +1180,34 @@
     "comp_3489": {
       "id": "comp_3489",
       "name": "Ettan, Norra",
+      "country": "Sweden",
+      "country_code": "SE",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
+    "comp_302374": {
+      "id": "comp_302374",
+      "name": "Ettan, Relegation/Promotion",
+      "country": "Sweden",
+      "country_code": "SE",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": false,
+      "has_player_stats": false,
+      "odds_available": false,
+      "live_odds_available": false,
+      "xg_available": false
+    },
+    "comp_8701": {
+      "id": "comp_8701",
+      "name": "Ettan, Södra",
       "country": "Sweden",
       "country_code": "SE",
       "subdivision_code": null,
@@ -1119,7 +1287,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_920080": {
       "id": "comp_920080",
@@ -1189,7 +1357,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_29780": {
       "id": "comp_29780",
@@ -1272,7 +1440,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_29967": {
@@ -1315,7 +1483,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_29727": {
       "id": "comp_29727",
@@ -1455,7 +1623,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_8814": {
       "id": "comp_8814",
@@ -1541,6 +1709,20 @@
       "live_odds_available": true,
       "xg_available": true
     },
+    "comp_257699": {
+      "id": "comp_257699",
+      "name": "Liga 3",
+      "country": "Portugal",
+      "country_code": "PT",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
     "comp_2518": {
       "id": "comp_2518",
       "name": "Liga FUTVE",
@@ -1609,7 +1791,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_8385": {
       "id": "comp_8385",
@@ -1639,6 +1821,20 @@
       "live_odds_available": true,
       "xg_available": false
     },
+    "comp_574261": {
+      "id": "comp_574261",
+      "name": "Liga Primera de Nicaragua",
+      "country": "Nicaragua",
+      "country_code": "GB",
+      "subdivision_code": "GB-NIR",
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
     "comp_4540": {
       "id": "comp_4540",
       "name": "Liga Profesional de Fútbol",
@@ -1651,6 +1847,34 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
+      "xg_available": true
+    },
+    "comp_298209": {
+      "id": "comp_298209",
+      "name": "Liga de Expansión MX, Apertura",
+      "country": "Mexico",
+      "country_code": "MX",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
+    "comp_964987": {
+      "id": "comp_964987",
+      "name": "Liga de Expansión MX, Clausura",
+      "country": "Mexico",
+      "country_code": "MX",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_1917": {
@@ -1693,7 +1917,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_9799": {
       "id": "comp_9799",
@@ -1735,6 +1959,20 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
+      "xg_available": true
+    },
+    "comp_2229": {
+      "id": "comp_2229",
+      "name": "Mozzart Bet Prva Liga",
+      "country": "Serbia",
+      "country_code": "RS",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_1965": {
@@ -1874,7 +2112,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_0182": {
@@ -2014,7 +2252,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_72979": {
@@ -2087,6 +2325,20 @@
       "live_odds_available": true,
       "xg_available": true
     },
+    "comp_451261": {
+      "id": "comp_451261",
+      "name": "Primera División, Apertura",
+      "country": "Costa Rica",
+      "country_code": "CR",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
     "comp_137809": {
       "id": "comp_137809",
       "name": "Primera División, Apertura",
@@ -2106,6 +2358,20 @@
       "name": "Primera División, Clausura",
       "country": "Paraguay",
       "country_code": "PY",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
+    "comp_964311": {
+      "id": "comp_964311",
+      "name": "Primera División, Clausura",
+      "country": "Costa Rica",
+      "country_code": "CR",
       "subdivision_code": null,
       "confederation": null,
       "type": "league",
@@ -2154,7 +2420,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_621119": {
@@ -2168,6 +2434,20 @@
       "has_team_stats": true,
       "has_player_stats": false,
       "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": false
+    },
+    "comp_29670": {
+      "id": "comp_29670",
+      "name": "Promotion League",
+      "country": "Switzerland",
+      "country_code": "CH",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": false,
+      "has_player_stats": false,
+      "odds_available": false,
       "live_odds_available": false,
       "xg_available": false
     },
@@ -2197,7 +2477,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": true
+      "xg_available": false
     },
     "comp_9639": {
       "id": "comp_9639",
@@ -2210,7 +2490,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_2999": {
@@ -2295,7 +2575,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_6236": {
       "id": "comp_6236",
@@ -2324,6 +2604,20 @@
       "odds_available": true,
       "live_odds_available": true,
       "xg_available": false
+    },
+    "comp_9109": {
+      "id": "comp_9109",
+      "name": "Scottish League Cup",
+      "country": "Scotland",
+      "country_code": "GB",
+      "subdivision_code": "GB-SCT",
+      "confederation": null,
+      "type": "cup",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
     },
     "comp_3615": {
       "id": "comp_3615",
@@ -2465,6 +2759,20 @@
       "live_odds_available": false,
       "xg_available": true
     },
+    "comp_0190": {
+      "id": "comp_0190",
+      "name": "Slovakia League Two",
+      "country": "Slovakia",
+      "country_code": "SK",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
     "comp_5133": {
       "id": "comp_5133",
       "name": "Slovensky Pohar",
@@ -2505,7 +2813,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_4008": {
       "id": "comp_4008",
@@ -2533,7 +2841,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_2692": {
       "id": "comp_2692",
@@ -2588,7 +2896,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_51862": {
@@ -2617,7 +2925,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_96844": {
       "id": "comp_96844",
@@ -2631,7 +2939,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_8448": {
       "id": "comp_8448",
@@ -2644,7 +2952,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_9235": {
@@ -2673,7 +2981,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_08282": {
       "id": "comp_08282",
@@ -2701,7 +3009,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_451094": {
       "id": "comp_451094",
@@ -2728,7 +3036,7 @@
       "has_team_stats": true,
       "has_player_stats": false,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": false
     },
     "comp_6267": {
@@ -2743,7 +3051,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_0334": {
       "id": "comp_0334",
@@ -2784,7 +3092,7 @@
       "has_team_stats": true,
       "has_player_stats": false,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": false
     },
     "comp_72672": {
@@ -2799,7 +3107,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": true,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_29522": {
       "id": "comp_29522",
@@ -2813,7 +3121,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_3498": {
       "id": "comp_3498",
@@ -2883,7 +3191,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_6694": {
       "id": "comp_6694",
@@ -2897,7 +3205,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_892803": {
       "id": "comp_892803",
@@ -3121,7 +3429,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_5720": {
       "id": "comp_5720",
@@ -3135,7 +3443,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_0836": {
       "id": "comp_0836",
@@ -3149,7 +3457,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_4682": {
       "id": "comp_4682",
@@ -3163,7 +3471,7 @@
       "has_player_stats": true,
       "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_7363": {
       "id": "comp_7363",

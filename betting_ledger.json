@@ -3,7 +3,7 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-25T18:33:06+02:00",
+  "last_sync_eet": "2026-12-26T14:58:07+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.0543,
@@ -1932,21 +1932,22 @@
       "stake_pct": 0.471,
       "stake_units": 0.5,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-25T18:33:06+02:00",
-      "updated_eet": "2026-12-25T18:33:06+02:00",
+      "updated_eet": "2026-12-26T14:49:27+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-26T14:49:27+02:00",
+        "final_score": "4-0",
+        "home_goals_90": 4,
+        "away_goals_90": 0,
+        "outcome_numeric": 0.0,
+        "pnl_units": -0.5,
+        "closing_novig_odds": 3.4962,
+        "closing_novig_prob": 0.286022,
+        "clv_pct": -21.915,
+        "brier_score": 0.1369,
+        "post_match_xg": null
       },
       "agent_notes": {
         "agent1_context": {
@@ -1975,10 +1976,11 @@
           "kelly_math": "f*=0.58% × 0.25x = 0.15% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE, LOW_LIQUIDITY): 0.50 u"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 3.4962,
+          "clv_pct": -21.915,
+          "brier_score": 0.1369,
+          "post_match_xg": null,
+          "lesson": "[OPTIONAL TRACK] Negative closing line value (-21.91% CLV vs closing 3.50); review pre-match pricing assumptions."
         }
       },
       "earliest_odds": 2.73,
@@ -2027,21 +2029,22 @@
       "stake_pct": 0.471,
       "stake_units": 0.5,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-25T18:33:06+02:00",
-      "updated_eet": "2026-12-25T18:33:06+02:00",
+      "updated_eet": "2026-12-26T14:49:27+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-26T14:49:27+02:00",
+        "final_score": "0-5",
+        "home_goals_90": 0,
+        "away_goals_90": 5,
+        "outcome_numeric": 0.0,
+        "pnl_units": -0.5,
+        "closing_novig_odds": 2.308,
+        "closing_novig_prob": 0.433282,
+        "clv_pct": -7.279,
+        "brier_score": 0.222784,
+        "post_match_xg": null
       },
       "agent_notes": {
         "agent1_context": {
@@ -2070,59 +2073,248 @@
           "kelly_math": "f*=0.88% × 0.25x = 0.22% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE, LOW_LIQUIDITY): 0.50 u"
         },
         "agent4_audit": {
+          "closing_novig_odds": 2.308,
+          "clv_pct": -7.279,
+          "brier_score": 0.222784,
+          "post_match_xg": null,
+          "lesson": "[OPTIONAL TRACK] Negative closing line value (-7.28% CLV vs closing 2.31); review pre-match pricing assumptions."
+        }
+      },
+      "earliest_odds": 2.14,
+      "earliest_captured_eet": "2026-12-25T18:33:06+02:00"
+    },
+    {
+      "id": "VZ-20261226-mt_899742754",
+      "fixture_id": "mt_899742754",
+      "kickoff_eet": "2026-12-26T19:30:00+02:00",
+      "date_eet": "2026-12-26",
+      "home_team": "Hull City",
+      "away_team": "Liverpool",
+      "league": "Premier League",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "OPTIONAL_FALLBACK_SLATE"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::-1.25",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": -1.25,
+      "selection": "Liverpool -1.25 AH",
+      "odds": 2.03,
+      "pinnacle_novig_prob": 0.483001,
+      "pinnacle_novig_odds": 2.0704,
+      "fair_prob": 0.505,
+      "ev_pct": 2.515,
+      "line_movement": {
+        "early_odds_1200": 2.24,
+        "final_odds_1800": 2.03,
+        "delta_odds": -0.21,
+        "implied_prob_shift_pct": 4.618,
+        "direction": "HEAVY_STEAM_FOR",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 2.442,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.471,
+      "stake_units": 0.5,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-26T14:58:07+02:00",
+      "updated_eet": "2026-12-26T14:58:07+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Significant injury updates surrounding numerous players for both Hull City and Liverpool.",
+          "tactics": "Liverpool expected to press high, while Hull look to absorb pressure.",
+          "motivation": "Liverpool pushing for top tier momentum; Hull seeking a major upset.",
+          "weather": "Typical English winter matchday weather.",
+          "sentiment": "Punters heavily leaning toward the away side."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 50.5,
+          "pinnacle_novig_prob_pct": 48.3,
+          "ev_pct": 2.515,
+          "data_tier": "XG",
+          "thesis": "[OPTIONAL ACTION] Liverpool exhibit strong underlying expected goals (1.789 xGF) against a Hull City side heavily reliant on goal-scoring overperformance. Heavy steam supporting Liverpool indicates sharp money alignment."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "OPTIONAL_FALLBACK_SLATE"
+          ],
+          "contrarian_check": "Heavy steam supports the selection, indicating sharp alignment despite public interest.",
+          "steam_check": "Heavy steam supporting selection (+4.62% shift).",
+          "kelly_math": "f*=2.44% × 0.25x = 0.61% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE): 0.50 u"
+        },
+        "agent4_audit": {
           "closing_novig_odds": null,
           "clv_pct": null,
           "brier_score": null,
           "lesson": null
         }
       },
-      "earliest_odds": 2.14,
-      "earliest_captured_eet": "2026-12-25T18:33:06+02:00"
+      "earliest_odds": 2.03,
+      "earliest_captured_eet": "2026-12-26T14:58:07+02:00"
+    },
+    {
+      "id": "VZ-20261226-mt_511969482",
+      "fixture_id": "mt_511969482",
+      "kickoff_eet": "2026-12-26T19:45:00+02:00",
+      "date_eet": "2026-12-26",
+      "home_team": "Kilmarnock",
+      "away_team": "Rangers",
+      "league": "Scottish Premiership",
+      "country": "Scotland",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "OPTIONAL_FALLBACK_SLATE"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::-1.5",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": -1.5,
+      "selection": "Rangers -1.5 AH",
+      "odds": 1.961,
+      "pinnacle_novig_prob": 0.497611,
+      "pinnacle_novig_odds": 2.0096,
+      "fair_prob": 0.515,
+      "ev_pct": 0.992,
+      "line_movement": {
+        "early_odds_1200": 2.0,
+        "final_odds_1800": 1.961,
+        "delta_odds": -0.039,
+        "implied_prob_shift_pct": 0.994,
+        "direction": "STABLE",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 1.032,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.471,
+      "stake_units": 0.5,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-26T14:58:07+02:00",
+      "updated_eet": "2026-12-26T14:58:07+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Kilmarnock facing a few injuries and doubts while welcoming back a couple of players.",
+          "tactics": "Rangers travel as league leaders emphasizing an aggressive winning mentality.",
+          "motivation": "High stakes as leaders Rangers look to extend their advantage.",
+          "weather": "Cold conditions anticipated at Rugby Park.",
+          "sentiment": "Competitive tension ahead of a classic Scottish Premiership fixture."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 51.5,
+          "pinnacle_novig_prob_pct": 49.76,
+          "ev_pct": 0.992,
+          "data_tier": "XG",
+          "thesis": "[OPTIONAL ACTION] Rangers lead the Scottish Premiership with dominant away metrics (2.511 xGF) and face struggling Kilmarnock (2.0 goals conceded/match). Stable line movement and clear class superiority support covering the -1.5 spread."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "OPTIONAL_FALLBACK_SLATE"
+          ],
+          "contrarian_check": "Line is stable with no toxic reverse-steam; public backing reflects class superiority.",
+          "steam_check": "Stable movement, positive implied probability shift (+0.99%).",
+          "kelly_math": "f*=1.03% × 0.25x = 0.26% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE): 0.50 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.961,
+      "earliest_captured_eet": "2026-12-26T14:58:07+02:00"
     }
   ],
   "optional_stats": {
-    "total": 5,
-    "settled_non_void": 4,
+    "total": 7,
+    "settled_non_void": 6,
     "wins": 1,
-    "losses": 3,
+    "losses": 5,
     "voids": 1,
-    "win_rate_pct": 25.0,
-    "staked_units": 2.93,
-    "pnl_units": -1.6,
-    "roi_pct": -54.44,
-    "avg_clv_pct": -4.835,
-    "avg_brier": 0.2249,
-    "avg_ev_pct": 4.858,
+    "win_rate_pct": 16.67,
+    "staked_units": 3.93,
+    "pnl_units": -2.6,
+    "roi_pct": -66.03,
+    "avg_clv_pct": -8.089,
+    "avg_brier": 0.2099,
+    "avg_ev_pct": 3.575,
     "open_count": 2,
     "open_units": 1.0,
     "by_reason": {
       "LOW_LIQUIDITY": {
-        "total": 4,
-        "settled_non_void": 4,
+        "total": 6,
+        "settled_non_void": 6,
         "wins": 1,
-        "losses": 3,
+        "losses": 5,
         "voids": 0,
-        "win_rate_pct": 25.0,
-        "staked_units": 2.93,
-        "pnl_units": -1.6,
-        "roi_pct": -54.44,
-        "avg_clv_pct": -4.835,
-        "avg_brier": 0.2249,
-        "avg_ev_pct": 4.858
+        "win_rate_pct": 16.67,
+        "staked_units": 3.93,
+        "pnl_units": -2.6,
+        "roi_pct": -66.03,
+        "avg_clv_pct": -8.089,
+        "avg_brier": 0.2099,
+        "avg_ev_pct": 3.575
       },
       "OPTIONAL_FALLBACK_SLATE": {
-        "total": 2,
-        "settled_non_void": 1,
+        "total": 4,
+        "settled_non_void": 3,
         "wins": 0,
-        "losses": 1,
+        "losses": 3,
         "voids": 1,
         "win_rate_pct": 0.0,
-        "staked_units": 0.75,
-        "pnl_units": -0.75,
+        "staked_units": 1.75,
+        "pnl_units": -1.75,
         "roi_pct": -100.0,
-        "avg_clv_pct": -12.351,
-        "avg_brier": 0.119,
-        "avg_ev_pct": 9.71
+        "avg_clv_pct": -13.848,
+        "avg_brier": 0.1596,
+        "avg_ev_pct": 3.909
       }
     },
     "by_league": {
@@ -2139,6 +2331,20 @@
         "avg_clv_pct": -2.33,
         "avg_brier": 0.2602,
         "avg_ev_pct": 3.241
+      },
+      "Indonesia Liga 1": {
+        "total": 2,
+        "settled_non_void": 2,
+        "wins": 0,
+        "losses": 2,
+        "voids": 0,
+        "win_rate_pct": 0.0,
+        "staked_units": 1.0,
+        "pnl_units": -1.0,
+        "roi_pct": -100.0,
+        "avg_clv_pct": -14.597,
+        "avg_brier": 0.1798,
+        "avg_ev_pct": 1.009
       },
       "Liga Portugal Betclic": {
         "total": 1,
