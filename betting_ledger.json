@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-27T14:17:41+02:00",
+  "last_sync_eet": "2026-12-27T18:21:18+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 105.0443,
@@ -108,6 +108,16 @@
       "cumulative_clv_pct": -1.597,
       "settled_count": 13,
       "label": "Audit (3 settled)"
+    },
+    {
+      "timestamp_eet": "2026-12-27T18:15:38+02:00",
+      "date": "2026-12-27",
+      "bankroll": 105.04,
+      "peak": 108.05,
+      "cumulative_pnl": 5.04,
+      "cumulative_clv_pct": -1.597,
+      "settled_count": 13,
+      "label": "Audit (1 settled)"
     }
   ],
   "bets": [
@@ -2709,21 +2719,31 @@
       "stake_pct": 0.762,
       "stake_units": 0.8,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "VOID",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-27T12:25:11+02:00",
-      "updated_eet": "2026-12-27T12:25:11+02:00",
+      "updated_eet": "2026-12-27T18:15:38+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
+        "settled_eet": "2026-12-27T18:15:38+02:00",
+        "final_score": "1-0",
+        "home_goals_90": 1,
+        "away_goals_90": 0,
         "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "pnl_units": 0.0,
+        "closing_novig_odds": 2.2872,
+        "closing_novig_prob": 0.437218,
+        "clv_pct": -5.124,
+        "brier_score": null,
+        "post_match_xg": {
+          "xg_home": 1.293,
+          "xg_away": 0.878,
+          "big_chances_home": 2,
+          "big_chances_away": 2,
+          "shots_home": 13,
+          "shots_away": 7,
+          "possession_home": 50,
+          "possession_away": 50
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -2751,10 +2771,20 @@
           "kelly_math": "f*=6.06% × 0.25x × 0.5x steam = 0.76% → OPTIONAL tier (STEAM_HALF_STAKE): 0.80 u"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
+          "closing_novig_odds": 2.2872,
+          "clv_pct": -5.124,
           "brier_score": null,
-          "lesson": null
+          "post_match_xg": {
+            "xg_home": 1.293,
+            "xg_away": 0.878,
+            "big_chances_home": 2,
+            "big_chances_away": 2,
+            "shots_home": 13,
+            "shots_away": 7,
+            "possession_home": 50,
+            "possession_away": 50
+          },
+          "lesson": "[OPTIONAL TRACK] Match voided/pushed; stake refunded, excluded from Brier calibration."
         }
       },
       "earliest_odds": 2.17,
@@ -2801,10 +2831,10 @@
       "stake_pct": 3.202,
       "stake_units": 3.36,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-27T14:17:41+02:00",
-      "updated_eet": "2026-12-27T14:17:41+02:00",
+      "updated_eet": "2026-12-27T18:21:18+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -2837,7 +2867,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS: Correctly fading heavy home public hype with underdog +1 AH.",
-          "steam_check": "PASS: Mild line movement (-1.193%) well within acceptable tolerance.",
+          "steam_check": "PASS: Mild line movement (-1.193%) well within acceptable tolerance. | 18:00 Update [PROMOTED_1800_LOCKED]: @ 2.63 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 2.63 locked for stats)",
           "kelly_math": "f*=12.81% × 0.25x = 3.20% (3.36 u)"
         },
         "agent4_audit": {
@@ -2848,7 +2878,17 @@
         }
       },
       "earliest_odds": 2.63,
-      "earliest_captured_eet": "2026-12-27T14:17:41+02:00"
+      "earliest_captured_eet": "2026-12-27T14:17:41+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-27T18:21:18+02:00",
+        "earliest_odds": 2.63,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
     },
     {
       "id": "VZ-20261227-mt_150999075",
@@ -2891,21 +2931,31 @@
       "stake_pct": 1.12,
       "stake_units": 1.18,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "VOID",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-27T14:17:41+02:00",
-      "updated_eet": "2026-12-27T14:17:41+02:00",
+      "updated_eet": "2026-12-27T18:15:38+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
+        "settled_eet": "2026-12-27T18:15:38+02:00",
+        "final_score": "0-0",
+        "home_goals_90": 0,
+        "away_goals_90": 0,
         "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "pnl_units": 0.0,
+        "closing_novig_odds": 4.2907,
+        "closing_novig_prob": 0.233062,
+        "clv_pct": -22.623,
+        "brier_score": null,
+        "post_match_xg": {
+          "xg_home": 1.564,
+          "xg_away": 1.221,
+          "big_chances_home": 3,
+          "big_chances_away": 0,
+          "shots_home": 25,
+          "shots_away": 17,
+          "possession_home": 57,
+          "possession_away": 43
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -2931,10 +2981,20 @@
           "kelly_math": "f*=4.48% × 0.25x = 1.12% (1.18 u)"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
+          "closing_novig_odds": 4.2907,
+          "clv_pct": -22.623,
           "brier_score": null,
-          "lesson": null
+          "post_match_xg": {
+            "xg_home": 1.564,
+            "xg_away": 1.221,
+            "big_chances_home": 3,
+            "big_chances_away": 0,
+            "shots_home": 25,
+            "shots_away": 17,
+            "possession_home": 57,
+            "possession_away": 43
+          },
+          "lesson": "Match voided/pushed; stake refunded, excluded from Brier calibration."
         }
       },
       "earliest_odds": 3.32,
@@ -2969,22 +3029,21 @@
       "fair_prob": 0.3678,
       "ev_pct": 6.662,
       "line_movement": {
-        "early_odds_1200": 2.72,
-        "final_odds_1800": 2.9,
-        "delta_odds": 0.18,
-        "implied_prob_shift_pct": -2.282,
-        "direction": "STEAM_AGAINST",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.9,
+        "final_odds_1800": 2.84,
+        "delta_odds": -0.06,
+        "implied_prob_shift_pct": 0.724,
+        "direction": "STEAM_FOR"
       },
       "kelly_full_pct": 3.506,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 0.952,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-27T14:17:41+02:00",
-      "updated_eet": "2026-12-27T14:17:41+02:00",
+      "updated_eet": "2026-12-27T18:21:18+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -3017,7 +3076,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS",
-          "steam_check": "PASS: Steam against (-2.282%) is below the -2.5% veto threshold.",
+          "steam_check": "PASS: Steam against (-2.282%) is below the -2.5% veto threshold. | 18:00 Update [PROMOTED_1800_STABLE]: 2.90 → 2.84 (Interim CLV -3.25%, 18:00 EV +4.46%; earliest @ 2.90 locked for stats)",
           "kelly_math": "f*=3.51% × 0.25x = 0.88% → STANDARD floor 1.00 u (0.95%) (1.00 u)"
         },
         "agent4_audit": {
@@ -3028,7 +3087,17 @@
         }
       },
       "earliest_odds": 2.9,
-      "earliest_captured_eet": "2026-12-27T14:17:41+02:00"
+      "earliest_captured_eet": "2026-12-27T14:17:41+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-27T18:21:18+02:00",
+        "earliest_odds": 2.9,
+        "final_1800_odds": 2.84,
+        "final_1800_novig_odds": 2.9974,
+        "final_1800_novig_prob": 0.333618,
+        "final_1800_ev_pct": 4.455,
+        "interim_clv_pct": -3.249,
+        "status_note": "PROMOTED_1800_STABLE"
+      }
     },
     {
       "id": "VZ-20261227-mt_206555686",
@@ -3071,10 +3140,10 @@
       "stake_pct": 0.952,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-27T14:17:41+02:00",
-      "updated_eet": "2026-12-27T14:17:41+02:00",
+      "updated_eet": "2026-12-27T18:21:18+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -3107,7 +3176,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS",
-          "steam_check": "PASS: Stable line movement (+0.34%).",
+          "steam_check": "PASS: Stable line movement (+0.34%). | 18:00 Update [PROMOTED_1800_LOCKED]: @ 3.41 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 3.41 locked for stats)",
           "kelly_math": "f*=2.21% × 0.25x = 0.55% → STANDARD floor 1.00 u (0.95%) (1.00 u)"
         },
         "agent4_audit": {
@@ -3118,15 +3187,211 @@
         }
       },
       "earliest_odds": 3.41,
-      "earliest_captured_eet": "2026-12-27T14:17:41+02:00"
+      "earliest_captured_eet": "2026-12-27T14:17:41+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-27T18:21:18+02:00",
+        "earliest_odds": 3.41,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
+    },
+    {
+      "id": "VZ-20261227-mt_513264458",
+      "fixture_id": "mt_513264458",
+      "kickoff_eet": "2026-12-27T20:00:00+02:00",
+      "date_eet": "2026-12-27",
+      "home_team": "Wydad Casablanca",
+      "away_team": "Hassania d'Agadir",
+      "league": "Botola Pro",
+      "country": "Morocco",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Betfair Exchange",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "OU::Over::2.75",
+      "market_type": "Over/Under",
+      "side": "Over",
+      "line": 2.75,
+      "selection": "Over 2.75 Goals",
+      "odds": 3.01,
+      "pinnacle_novig_prob": 0.322222,
+      "pinnacle_novig_odds": 3.1035,
+      "fair_prob": 0.3748,
+      "ev_pct": 12.815,
+      "line_movement": {
+        "early_odds_1200": 2.84,
+        "final_odds_1800": 3.01,
+        "delta_odds": 0.17,
+        "implied_prob_shift_pct": -1.911,
+        "direction": "STEAM_AGAINST"
+      },
+      "kelly_full_pct": 6.376,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.904,
+      "stake_units": 0.95,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.0",
+      "created_eet": "2026-12-27T18:21:18+02:00",
+      "updated_eet": "2026-12-27T18:21:18+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on matchday injuries or lineups.",
+          "tactics": "Nasreddine Nabi's Wydad Casablanca hosts Hilal Et-Tair's Hassania d'Agadir.",
+          "motivation": "Off-field focus on Wydad Casablanca's CAS appeal over a $200,000 Salaheddine Benyachou ruling.",
+          "weather": "Thin public reporting.",
+          "sentiment": "No match-specific tactical or injury hype in the provided news."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 37.48,
+          "pinnacle_novig_prob_pct": 32.22,
+          "ev_pct": 12.815,
+          "data_tier": "XG",
+          "thesis": "Wydad Casablanca hosts Hassania d'Agadir with strong home xG generation (1.57 xGF/match) and supportive Poisson lambdas (1.725 / 1.033). Pinnacle no-vig baseline prices this at 32.2% (~3.10), but our 60/40 Bayesian blend accounts for underlying chance creation to establish a fair probability of 37.48%. At Betfair Exchange odds of 3.01, this yields an attractive +12.82% EV, easily clearing the 3.0% low-liquidity requirement."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS - No public hype or media distortion identified.",
+          "steam_check": "CAUTION - Mild reverse steam (-1.91%) without verified news warrants half-stake risk mitigation.",
+          "kelly_math": "f*=6.38% × 0.25x = 1.59% → OPTIONAL tier (LOW_LIQUIDITY): 0.95 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 3.01,
+      "earliest_captured_eet": "2026-12-27T18:21:18+02:00"
+    },
+    {
+      "id": "VZ-20261227-mt_206665727",
+      "fixture_id": "mt_206665727",
+      "kickoff_eet": "2026-12-27T20:00:00+02:00",
+      "date_eet": "2026-12-27",
+      "home_team": "Pyramids FC",
+      "away_team": "Zamalek SC",
+      "league": "Egyptian Premier League",
+      "country": "Egypt",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::0.25",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 0.25,
+      "selection": "Zamalek SC +0.25 AH",
+      "odds": 2.95,
+      "pinnacle_novig_prob": 0.313436,
+      "pinnacle_novig_odds": 3.1904,
+      "fair_prob": 0.358,
+      "ev_pct": 5.61,
+      "line_movement": {
+        "early_odds_1200": 2.92,
+        "final_odds_1800": 2.95,
+        "delta_odds": 0.03,
+        "implied_prob_shift_pct": -0.355,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 2.877,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.543,
+      "stake_units": 0.57,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.0",
+      "created_eet": "2026-12-27T18:21:18+02:00",
+      "updated_eet": "2026-12-27T18:21:18+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on current matchday injuries; recent Dec 13 report noted Zamalek welcomed key players back.",
+          "tactics": "Rulani Mokwena's Pyramids FC meets Mu'tamed Gamal's Zamalek SC in a high-profile Egyptian derby.",
+          "motivation": "High domestic rivalry prestige between two top contenders.",
+          "weather": "Thin public reporting.",
+          "sentiment": "No immediate matchday hype or team news leaks in the provided feed."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 35.8,
+          "pinnacle_novig_prob_pct": 31.34,
+          "ev_pct": 5.61,
+          "data_tier": "XG",
+          "thesis": "60/40 Bayesian blend gives 0.3633 (+7.16% EV) on Zamalek +0.25 AH at 2.95. Pyramids FC sits top of the table but carries extreme overperformance (25 GF vs 17.22 xGF, only 4 GA vs 8.87 xGA), leaving sharp regression exposure in a high-prestige derby. Trimming fair_prob slightly to 0.358 (+5.61% EV) to respect earlier drift from 2.66 opening odds; line is now stable at 2.92->2.95."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS - Excellent contrarian spot fading Pyramids FC's unsustainable xG overperformance.",
+          "steam_check": "PASS - Stable market pricing (-0.36%) with no adverse sharp steam.",
+          "kelly_math": "f*=2.88% × 0.25x = 0.72% → OPTIONAL tier (LOW_LIQUIDITY): 0.57 u"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.95,
+      "earliest_captured_eet": "2026-12-27T18:21:18+02:00"
     }
   ],
   "optional_stats": {
-    "total": 9,
+    "total": 10,
     "settled_non_void": 8,
     "wins": 2,
     "losses": 6,
-    "voids": 1,
+    "voids": 2,
     "win_rate_pct": 25.0,
     "staked_units": 4.93,
     "pnl_units": -2.61,
@@ -3134,8 +3399,8 @@
     "avg_clv_pct": -8.022,
     "avg_brier": 0.2187,
     "avg_ev_pct": 3.12,
-    "open_count": 1,
-    "open_units": 0.8,
+    "open_count": 2,
+    "open_units": 1.52,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 6,
@@ -3164,6 +3429,20 @@
         "avg_clv_pct": -11.438,
         "avg_brier": 0.1938,
         "avg_ev_pct": 3.047
+      },
+      "STEAM_HALF_STAKE": {
+        "total": 1,
+        "settled_non_void": 0,
+        "wins": 0,
+        "losses": 0,
+        "voids": 1,
+        "win_rate_pct": 0.0,
+        "staked_units": 0,
+        "pnl_units": 0.0,
+        "roi_pct": 0.0,
+        "avg_clv_pct": null,
+        "avg_brier": null,
+        "avg_ev_pct": null
       }
     },
     "by_league": {
@@ -3250,6 +3529,20 @@
         "avg_clv_pct": 1.833,
         "avg_brier": 0.2352,
         "avg_ev_pct": 0.992
+      },
+      "Serie B": {
+        "total": 1,
+        "settled_non_void": 0,
+        "wins": 0,
+        "losses": 0,
+        "voids": 1,
+        "win_rate_pct": 0.0,
+        "staked_units": 0,
+        "pnl_units": 0.0,
+        "roi_pct": 0.0,
+        "avg_clv_pct": null,
+        "avg_brier": null,
+        "avg_ev_pct": null
       }
     }
   }
