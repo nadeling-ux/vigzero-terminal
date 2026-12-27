@@ -3,13 +3,13 @@
   "model_version": "vigzero_v1.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-26T18:19:36+02:00",
+  "last_sync_eet": "2026-12-27T12:25:55+02:00",
   "bankroll": {
     "starting": 100.0,
-    "current": 106.0543,
+    "current": 105.0443,
     "peak": 108.0543,
-    "trough_since_peak": 106.0543,
-    "drawdown_pct": 1.851,
+    "trough_since_peak": 104.0543,
+    "drawdown_pct": 2.786,
     "circuit_breaker_active": false,
     "circuit_breaker_recovery_target": null,
     "active_kelly_multiplier": 0.25,
@@ -98,6 +98,16 @@
       "cumulative_clv_pct": -1.256,
       "settled_count": 10,
       "label": "Audit (1 settled)"
+    },
+    {
+      "timestamp_eet": "2026-12-27T12:19:30+02:00",
+      "date": "2026-12-27",
+      "bankroll": 105.04,
+      "peak": 108.05,
+      "cumulative_pnl": 5.04,
+      "cumulative_clv_pct": -1.597,
+      "settled_count": 13,
+      "label": "Audit (3 settled)"
     }
   ],
   "bets": [
@@ -2125,21 +2135,31 @@
       "stake_pct": 0.471,
       "stake_units": 0.5,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-26T14:58:07+02:00",
-      "updated_eet": "2026-12-26T18:19:36+02:00",
+      "updated_eet": "2026-12-27T12:19:30+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-27T12:19:30+02:00",
+        "final_score": "1-1",
+        "home_goals_90": 1,
+        "away_goals_90": 1,
+        "outcome_numeric": 0.0,
+        "pnl_units": -0.5,
+        "closing_novig_odds": 2.4599,
+        "closing_novig_prob": 0.40652,
+        "clv_pct": -17.476,
+        "brier_score": 0.255025,
+        "post_match_xg": {
+          "xg_home": 0.729,
+          "xg_away": 2.09,
+          "big_chances_home": 2,
+          "big_chances_away": 3,
+          "shots_home": 11,
+          "shots_away": 21,
+          "possession_home": 31,
+          "possession_away": 69
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -2167,10 +2187,20 @@
           "kelly_math": "f*=2.44% × 0.25x = 0.61% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE): 0.50 u"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 2.4599,
+          "clv_pct": -17.476,
+          "brier_score": 0.255025,
+          "post_match_xg": {
+            "xg_home": 0.729,
+            "xg_away": 2.09,
+            "big_chances_home": 2,
+            "big_chances_away": 3,
+            "shots_home": 11,
+            "shots_away": 21,
+            "possession_home": 31,
+            "possession_away": 69
+          },
+          "lesson": "[OPTIONAL TRACK] Negative closing line value (-17.48% CLV vs closing 2.46); review pre-match pricing assumptions. [Match xG: 0.73 - 2.09]"
         }
       },
       "earliest_odds": 2.03,
@@ -2228,21 +2258,31 @@
       "stake_pct": 0.471,
       "stake_units": 0.5,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "WON",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-26T14:58:07+02:00",
-      "updated_eet": "2026-12-26T18:19:36+02:00",
+      "updated_eet": "2026-12-27T12:19:30+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-27T12:19:30+02:00",
+        "final_score": "1-4",
+        "home_goals_90": 1,
+        "away_goals_90": 4,
+        "outcome_numeric": 1.0,
+        "pnl_units": 0.4805,
+        "closing_novig_odds": 1.9257,
+        "closing_novig_prob": 0.519295,
+        "clv_pct": 1.833,
+        "brier_score": 0.235225,
+        "post_match_xg": {
+          "xg_home": 1.443,
+          "xg_away": 2.723,
+          "big_chances_home": 3,
+          "big_chances_away": 4,
+          "shots_home": 13,
+          "shots_away": 24,
+          "possession_home": 31,
+          "possession_away": 69
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -2270,10 +2310,20 @@
           "kelly_math": "f*=1.03% × 0.25x = 0.26% → OPTIONAL tier (OPTIONAL_FALLBACK_SLATE): 0.50 u"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 1.9257,
+          "clv_pct": 1.833,
+          "brier_score": 0.235225,
+          "post_match_xg": {
+            "xg_home": 1.443,
+            "xg_away": 2.723,
+            "big_chances_home": 3,
+            "big_chances_away": 4,
+            "shots_home": 13,
+            "shots_away": 24,
+            "possession_home": 31,
+            "possession_away": 69
+          },
+          "lesson": "[OPTIONAL TRACK] Positive process (+1.83% No-Vig CLV vs closing 1.93); variance aligned with edge. [Match xG: 1.44 - 2.72]"
         }
       },
       "earliest_odds": 1.961,
@@ -2329,21 +2379,31 @@
       "stake_pct": 0.943,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-26T18:19:36+02:00",
-      "updated_eet": "2026-12-26T18:19:36+02:00",
+      "updated_eet": "2026-12-27T12:19:30+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-27T12:19:30+02:00",
+        "final_score": "0-1",
+        "home_goals_90": 0,
+        "away_goals_90": 1,
+        "outcome_numeric": 0.0,
+        "pnl_units": -1.0,
+        "closing_novig_odds": 3.21,
+        "closing_novig_prob": 0.311523,
+        "clv_pct": -6.542,
+        "brier_score": 0.121383,
+        "post_match_xg": {
+          "xg_home": 1.225,
+          "xg_away": 0.497,
+          "big_chances_home": 1,
+          "big_chances_away": 0,
+          "shots_home": 17,
+          "shots_away": 10,
+          "possession_home": 47,
+          "possession_away": 53
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -2369,10 +2429,20 @@
           "kelly_math": "f*=2.26% × 0.25x = 0.56% → STANDARD floor 1.00 u (0.94%) (1.00 u)"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 3.21,
+          "clv_pct": -6.542,
+          "brier_score": 0.121383,
+          "post_match_xg": {
+            "xg_home": 1.225,
+            "xg_away": 0.497,
+            "big_chances_home": 1,
+            "big_chances_away": 0,
+            "shots_home": 17,
+            "shots_away": 10,
+            "possession_home": 47,
+            "possession_away": 53
+          },
+          "lesson": "Negative closing line value (-6.54% CLV vs closing 3.21); review pre-match pricing assumptions. [Match xG: 1.23 - 0.50]"
         }
       },
       "earliest_odds": 3.0,
@@ -2418,21 +2488,31 @@
       "stake_pct": 0.943,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-26T18:19:36+02:00",
-      "updated_eet": "2026-12-26T18:19:36+02:00",
+      "updated_eet": "2026-12-27T12:19:30+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-27T12:19:30+02:00",
+        "final_score": "0-3",
+        "home_goals_90": 0,
+        "away_goals_90": 3,
+        "outcome_numeric": 0.0,
+        "pnl_units": -1.0,
+        "closing_novig_odds": 1.8965,
+        "closing_novig_prob": 0.527281,
+        "clv_pct": -1.45,
+        "brier_score": 0.3025,
+        "post_match_xg": {
+          "xg_home": 1.023,
+          "xg_away": 3.934,
+          "big_chances_home": 2,
+          "big_chances_away": 4,
+          "shots_home": 3,
+          "shots_away": 30,
+          "possession_home": 35,
+          "possession_away": 65
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -2458,10 +2538,20 @@
           "kelly_math": "f*=3.22% × 0.25x = 0.80% → STANDARD floor 1.00 u (0.94%) (1.00 u)"
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 1.8965,
+          "clv_pct": -1.45,
+          "brier_score": 0.3025,
+          "post_match_xg": {
+            "xg_home": 1.023,
+            "xg_away": 3.934,
+            "big_chances_home": 2,
+            "big_chances_away": 4,
+            "shots_home": 3,
+            "shots_away": 30,
+            "possession_home": 35,
+            "possession_away": 65
+          },
+          "lesson": "Negative closing line value (-1.45% CLV vs closing 1.90); review pre-match pricing assumptions. [Match xG: 1.02 - 3.93]"
         }
       },
       "earliest_odds": 1.869,
@@ -2507,21 +2597,31 @@
       "stake_pct": 0.943,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "WON",
       "model_version": "vigzero_v1.0",
       "created_eet": "2026-12-26T18:19:36+02:00",
-      "updated_eet": "2026-12-26T18:19:36+02:00",
+      "updated_eet": "2026-12-27T12:19:30+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2026-12-27T12:19:30+02:00",
+        "final_score": "1-2",
+        "home_goals_90": 1,
+        "away_goals_90": 2,
+        "outcome_numeric": 1.0,
+        "pnl_units": 0.99,
+        "closing_novig_odds": 1.994,
+        "closing_novig_prob": 0.501515,
+        "clv_pct": -0.201,
+        "brier_score": 0.235225,
+        "post_match_xg": {
+          "xg_home": 1.357,
+          "xg_away": 1.927,
+          "big_chances_home": 3,
+          "big_chances_away": 3,
+          "shots_home": 12,
+          "shots_away": 12,
+          "possession_home": 50,
+          "possession_away": 50
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -2547,31 +2647,135 @@
           "kelly_math": "f*=2.51% × 0.25x = 0.63% → STANDARD floor 1.00 u (0.94%) (1.00 u)"
         },
         "agent4_audit": {
+          "closing_novig_odds": 1.994,
+          "clv_pct": -0.201,
+          "brier_score": 0.235225,
+          "post_match_xg": {
+            "xg_home": 1.357,
+            "xg_away": 1.927,
+            "big_chances_home": 3,
+            "big_chances_away": 3,
+            "shots_home": 12,
+            "shots_away": 12,
+            "possession_home": 50,
+            "possession_away": 50
+          },
+          "lesson": "Negative closing line value (-0.20% CLV vs closing 1.99); review pre-match pricing assumptions. [Match xG: 1.36 - 1.93]"
+        }
+      },
+      "earliest_odds": 1.99,
+      "earliest_captured_eet": "2026-12-26T18:19:36+02:00"
+    },
+    {
+      "id": "VZ-20261227-mt_512888233",
+      "fixture_id": "mt_512888233",
+      "kickoff_eet": "2026-12-27T16:00:00+02:00",
+      "date_eet": "2026-12-27",
+      "home_team": "Mantova",
+      "away_team": "Padova",
+      "league": "Serie B",
+      "country": "Italy",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "STEAM_HALF_STAKE"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 1.0,
+      "selection": "Padova +1 AH",
+      "odds": 2.17,
+      "pinnacle_novig_prob": 0.445073,
+      "pinnacle_novig_odds": 2.2468,
+      "fair_prob": 0.4935,
+      "ev_pct": 7.089,
+      "line_movement": {
+        "early_odds_1200": 2.03,
+        "final_odds_1800": 2.17,
+        "delta_odds": 0.14,
+        "implied_prob_shift_pct": -3.178,
+        "direction": "HEAVY_STEAM_AGAINST",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 6.059,
+      "kelly_multiplier_used": 0.125,
+      "stake_pct": 0.762,
+      "stake_units": 0.8,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v1.0",
+      "created_eet": "2026-12-27T12:25:11+02:00",
+      "updated_eet": "2026-12-27T12:25:11+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Mantova host Padova with squad depth tested during the busy festive period.",
+          "tactics": "Tactical chess match expected between Francesco Modesto and Antonio Calabro.",
+          "motivation": "Both teams are pushing for promotion-relevant points in Serie B.",
+          "weather": "Chilly Italian winter afternoon.",
+          "sentiment": "Competitive fixture with neither side wanting to give an inch."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 49.35,
+          "pinnacle_novig_prob_pct": 44.51,
+          "ev_pct": 7.089,
+          "data_tier": "XG",
+          "thesis": "Mantova host Padova in Serie B. Model blending and underlying xG metrics indicate Padova +1 AH offers positive expected value (+7.08% EV) at 2.17 odds, exceeding the 2.0% sharp threshold."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "STEAM_HALF_STAKE"
+          ],
+          "contrarian_check": "PASS: Public sentiment is neutral with no public hype trap or recency bias.",
+          "steam_check": "CAUTION (0.5x STAKE) — Sharp steam against (-3.18% shift) without public news",
+          "kelly_math": "f*=6.06% × 0.25x × 0.5x steam = 0.76% → OPTIONAL tier (STEAM_HALF_STAKE): 0.80 u"
+        },
+        "agent4_audit": {
           "closing_novig_odds": null,
           "clv_pct": null,
           "brier_score": null,
           "lesson": null
         }
       },
-      "earliest_odds": 1.99,
-      "earliest_captured_eet": "2026-12-26T18:19:36+02:00"
+      "earliest_odds": 2.17,
+      "earliest_captured_eet": "2026-12-27T12:25:11+02:00"
     }
   ],
   "optional_stats": {
-    "total": 7,
-    "settled_non_void": 6,
-    "wins": 1,
-    "losses": 5,
+    "total": 9,
+    "settled_non_void": 8,
+    "wins": 2,
+    "losses": 6,
     "voids": 1,
-    "win_rate_pct": 16.67,
-    "staked_units": 3.93,
-    "pnl_units": -2.6,
-    "roi_pct": -66.03,
-    "avg_clv_pct": -8.089,
-    "avg_brier": 0.2099,
-    "avg_ev_pct": 3.575,
-    "open_count": 2,
-    "open_units": 1.0,
+    "win_rate_pct": 25.0,
+    "staked_units": 4.93,
+    "pnl_units": -2.61,
+    "roi_pct": -53.03,
+    "avg_clv_pct": -8.022,
+    "avg_brier": 0.2187,
+    "avg_ev_pct": 3.12,
+    "open_count": 1,
+    "open_units": 0.8,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 6,
@@ -2588,18 +2792,18 @@
         "avg_ev_pct": 3.575
       },
       "OPTIONAL_FALLBACK_SLATE": {
-        "total": 4,
-        "settled_non_void": 3,
-        "wins": 0,
-        "losses": 3,
+        "total": 6,
+        "settled_non_void": 5,
+        "wins": 1,
+        "losses": 4,
         "voids": 1,
-        "win_rate_pct": 0.0,
-        "staked_units": 1.75,
-        "pnl_units": -1.75,
-        "roi_pct": -100.0,
-        "avg_clv_pct": -13.848,
-        "avg_brier": 0.1596,
-        "avg_ev_pct": 3.909
+        "win_rate_pct": 20.0,
+        "staked_units": 2.75,
+        "pnl_units": -1.77,
+        "roi_pct": -64.35,
+        "avg_clv_pct": -11.438,
+        "avg_brier": 0.1938,
+        "avg_ev_pct": 3.047
       }
     },
     "by_league": {
@@ -2645,6 +2849,20 @@
         "avg_brier": null,
         "avg_ev_pct": null
       },
+      "Premier League": {
+        "total": 1,
+        "settled_non_void": 1,
+        "wins": 0,
+        "losses": 1,
+        "voids": 0,
+        "win_rate_pct": 0.0,
+        "staked_units": 0.5,
+        "pnl_units": -0.5,
+        "roi_pct": -100.0,
+        "avg_clv_pct": -17.476,
+        "avg_brier": 0.255,
+        "avg_ev_pct": 2.515
+      },
       "Romanian Super Liga": {
         "total": 1,
         "settled_non_void": 1,
@@ -2658,6 +2876,20 @@
         "avg_clv_pct": -12.351,
         "avg_brier": 0.119,
         "avg_ev_pct": 9.71
+      },
+      "Scottish Premiership": {
+        "total": 1,
+        "settled_non_void": 1,
+        "wins": 1,
+        "losses": 0,
+        "voids": 0,
+        "win_rate_pct": 100.0,
+        "staked_units": 0.5,
+        "pnl_units": 0.48,
+        "roi_pct": 96.1,
+        "avg_clv_pct": 1.833,
+        "avg_brier": 0.2352,
+        "avg_ev_pct": 0.992
       }
     }
   }
