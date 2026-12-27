@@ -351,11 +351,11 @@ class TestAgent0MarketScout(unittest.TestCase):
                     },
                     "qualifying_selections": [
                         {
-                            "market_key": "AH|Home|-0.5",
+                            "market_key": "AH|Home|-0.25",
                             "market_type": "Asian Handicap",
                             "side": "Home",
-                            "line": -0.5,
-                            "selection": "Sharp Home -0.5 AH",
+                            "line": -0.25,
+                            "selection": "Sharp Home -0.25 AH",
                             "odds": 2.05,
                             "novig_prob": 0.495,
                             "novig_odds": 2.02,
@@ -400,8 +400,8 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
                 "bookmaker": "Pinnacle",
                 "market_type": "Asian Handicap",
                 "side": "Home",
-                "line": -0.5,
-                "selection": "Arsenal -0.5 AH",
+                "line": -0.25,
+                "selection": "Arsenal -0.25 AH",
                 "odds": 2.10,
                 "pinnacle_novig_prob": 0.476,
                 "fair_prob": 0.50,
@@ -619,7 +619,7 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         rep19 = eng.run_agent4_audit(ledger, rules_doc, settlements)
         self.assertEqual(rep19["total_settled_non_void"], 19)
         self.assertEqual(len(rep19["rule_changes"]), 0)
-        self.assertEqual(rules_doc["current_version"], "vigzero_v1.0")
+        self.assertEqual(rules_doc["current_version"], "vigzero_v2.0")
 
         # 20th bet crosses >= 20 anti-overfitting gate -> MUST trigger rule update v1.0 -> v1.1
         bid20 = "VZ-TEST-19"
@@ -647,7 +647,7 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         )
         self.assertEqual(rep20["total_settled_non_void"], 20)
         self.assertGreater(len(rep20["rule_changes"]), 0)
-        self.assertEqual(rules_doc["current_version"], "vigzero_v1.1")
+        self.assertEqual(rules_doc["current_version"], "vigzero_v2.1")
         self.assertIn("Volatile League", rules_doc["active_rules"]["blacklisted_leagues"])
 
     def test_cloud_runner_stage0_settlement_continues_to_stage1(self) -> None:
@@ -1102,7 +1102,7 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertAlmostEqual(ledger["bankroll"]["current"], 100.0, places=4)
         self.assertEqual(rep["total_settled_non_void"], 0)
         self.assertEqual(len(rep["rule_changes"]), 0)
-        self.assertEqual(rules_doc["current_version"], "vigzero_v1.0")
+        self.assertEqual(rules_doc["current_version"], "vigzero_v2.0")
         self.assertNotIn("Optional Test League", rules_doc["active_rules"]["blacklisted_leagues"])
 
         # Separate optional track MUST record all 20 bets & self-improve optional_rules
@@ -1113,7 +1113,7 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertIn("OPTIONAL_FALLBACK_SLATE", opt["by_reason"])
         self.assertIn("NO_XG_DATA", opt["by_reason"])
         self.assertGreater(len(rep["optional_rule_changes"]), 0)
-        self.assertGreater(rules_doc["active_rules"]["optional_rules"]["min_ev_pct_fallback"], 0.5)
+        self.assertGreater(rules_doc["active_rules"]["optional_rules"]["min_ev_pct_fallback"], 0.0)
         self.assertIn("Optional Test League", rules_doc["active_rules"]["optional_rules"]["blacklisted_optional_leagues"])
 
     def test_gemini_circuit_breaker_demotes_timed_out_models(self) -> None:
@@ -1155,6 +1155,154 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
             cr._QUOTA_BLOCKED_MODELS.update(orig_quota)
             cr._DEAD_MODELS.clear()
             cr._DEAD_MODELS.update(orig_dead)
+
+    def test_vigzero_v2_handicap_bans_and_sharp_fair_price_optional_tier(self) -> None:
+        ledger = make_clean_ledger()
+        rules_doc = make_clean_rules()
+        rules_doc["current_version"] = "vigzero_v2.0"
+        rules_doc["active_rules"]["handicap_guardrails"] = {
+            "ban_minus_half_ah": True,
+            "ban_steep_favorite_ah_at_or_below": -1.25,
+            "steep_ah_override_min_steam_pct": 1.5,
+        }
+        rules_doc["active_rules"]["optional_rules"] = {
+            "min_ev_pct_fallback": 0.0,
+            "min_ev_pct_fair_price": 0.0,
+            "require_sharp_liquidity_for_fallback": True,
+            "max_stake_units": 0.95,
+            "fallback_max_stake_units": 0.85,
+            "fair_price_max_stake_units": 0.85,
+            "blacklisted_optional_leagues": [],
+        }
+
+        proposals = [
+            # 1. Naked -0.5 AH -> MUST BE BANNED
+            {
+                "fixture_id": "v2_f1",
+                "home_team": "Fav A",
+                "away_team": "Dog B",
+                "league": "Premier League",
+                "liquidity_tier": "sharp",
+                "market_type": "Asian Handicap",
+                "side": "Home",
+                "line": -0.5,
+                "selection": "Fav A -0.5 AH",
+                "odds": 1.95,
+                "pinnacle_novig_prob": 0.50,
+                "fair_prob": 0.54,
+                "agent3_review": {"verdict": "APPROVE"},
+            },
+            # 2. Steep -1.25 AH WITHOUT strong supportive steam -> MUST BE BANNED
+            {
+                "fixture_id": "v2_f2",
+                "home_team": "Liverpool",
+                "away_team": "Hull City",
+                "league": "Premier League",
+                "liquidity_tier": "sharp",
+                "market_type": "Asian Handicap",
+                "side": "Home",
+                "line": -1.25,
+                "selection": "Liverpool -1.25 AH",
+                "odds": 2.03,
+                "pinnacle_novig_prob": 0.49,
+                "fair_prob": 0.52,
+                "line_movement": {"implied_prob_shift_pct": 0.2},
+                "agent3_review": {"verdict": "APPROVE"},
+            },
+            # 3. Draw-protected +1.25 AH underdog cushion -> MUST PASS as STANDARD (>= 1.00 u)
+            {
+                "fixture_id": "v2_f3",
+                "home_team": "Hull City",
+                "away_team": "Liverpool",
+                "league": "Premier League",
+                "liquidity_tier": "sharp",
+                "market_type": "Asian Handicap",
+                "side": "Home",
+                "line": 1.25,
+                "selection": "Hull City +1.25 AH",
+                "odds": 1.92,
+                "pinnacle_novig_prob": 0.51,
+                "fair_prob": 0.545,
+                "agent3_review": {"verdict": "APPROVE"},
+            },
+        ]
+        approved, rejected = eng.evaluate_and_size_slate(proposals, ledger, rules_doc, pass_mode="early")
+        self.assertEqual(len(approved), 1)
+        self.assertEqual(approved[0]["fixture_id"], "v2_f3")
+        self.assertEqual(approved[0]["risk_tier"], "STANDARD")
+        self.assertGreaterEqual(approved[0]["stake_units"], 1.0)
+        rej_by_fid = {r["fixture_id"]: r["reasons"] for r in rejected}
+        self.assertTrue(any("BANNED_MINUS_HALF_AH" in x for x in rej_by_fid["v2_f1"]))
+        self.assertTrue(any("BANNED_STEEP_FAVORITE_AH" in x for x in rej_by_fid["v2_f2"]))
+
+        # Fair-Price Optional tier: MUST block low_liquidity & reverse steam, MUST approve sharp draw-protected EV>=0.0%
+        fp_props = [
+            {
+                "fixture_id": "fp_thin",
+                "home_team": "Bali",
+                "away_team": "Persebaya",
+                "league": "Indonesia Liga 1",
+                "liquidity_tier": "low_liquidity",
+                "market_type": "Asian Handicap",
+                "side": "Away",
+                "line": 0.25,
+                "selection": "Persebaya +0.25 AH",
+                "odds": 2.10,
+                "pinnacle_novig_prob": 0.48,
+                "fair_prob": 0.49,
+                "is_optional_fallback": True,
+                "optional_tier_tag": "HIGH_CONFIDENCE_FAIR_PRICE",
+                "agent3_review": {"verdict": "APPROVE"},
+            },
+            {
+                "fixture_id": "fp_rev",
+                "home_team": "Chelsea",
+                "away_team": "Coventry",
+                "league": "Premier League",
+                "liquidity_tier": "sharp",
+                "market_type": "Asian Handicap",
+                "side": "Away",
+                "line": 1.0,
+                "selection": "Coventry +1.0 AH",
+                "odds": 1.88,
+                "pinnacle_novig_prob": 0.53,
+                "fair_prob": 0.54,
+                "line_movement": {"implied_prob_shift_pct": -1.5},
+                "is_optional_fallback": True,
+                "optional_tier_tag": "HIGH_CONFIDENCE_FAIR_PRICE",
+                "agent3_review": {"verdict": "APPROVE"},
+            },
+            {
+                "fixture_id": "fp_ok",
+                "home_team": "Anderlecht",
+                "away_team": "Sint-Truiden",
+                "league": "Belgian Pro League",
+                "liquidity_tier": "sharp",
+                "market_type": "Asian Handicap",
+                "side": "Home",
+                "line": -0.75,
+                "selection": "Anderlecht -0.75 AH",
+                "odds": 1.88,
+                "pinnacle_novig_prob": 0.532,
+                "fair_prob": 0.535,  # ~+0.58% EV (Fair Price)
+                "line_movement": {"implied_prob_shift_pct": 0.3},
+                "is_optional_fallback": True,
+                "optional_tier_tag": "HIGH_CONFIDENCE_FAIR_PRICE",
+                "agent3_review": {"verdict": "APPROVE"},
+            },
+        ]
+        app_fp, rej_fp = eng.evaluate_and_size_slate(
+            fp_props, ledger, rules_doc, pass_mode="early", allow_optional_fallback=True
+        )
+        self.assertEqual(len(app_fp), 1)
+        self.assertEqual(app_fp[0]["fixture_id"], "fp_ok")
+        self.assertEqual(app_fp[0]["risk_tier"], "OPTIONAL")
+        self.assertIn("HIGH_CONFIDENCE_FAIR_PRICE", app_fp[0]["optional_reasons"])
+        self.assertGreaterEqual(app_fp[0]["stake_units"], 0.50)
+        self.assertLessEqual(app_fp[0]["stake_units"], 0.85)
+        rej_fp_map = {r["fixture_id"]: r["reasons"] for r in rej_fp}
+        self.assertTrue(any("REQUIRES_SHARP_LIQUIDITY" in x for x in rej_fp_map["fp_thin"]))
+        self.assertTrue(any("REVERSE_STEAM" in x for x in rej_fp_map["fp_rev"]))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
-  "current_version": "vigzero_v1.0",
-  "last_audit_eet": "2026-12-27T12:19:30+02:00",
+  "current_version": "vigzero_v2.0",
+  "last_audit_eet": "2026-12-27T14:05:00+02:00",
   "active_rules": {
     "bet_type": "SINGLES_ONLY",
     "allowed_markets": [
@@ -21,6 +21,11 @@
     "single_bet_cap_pct": 3.5,
     "min_bet_pct": 0.5,
     "daily_exposure_cap_pct": 15.0,
+    "handicap_guardrails": {
+      "ban_minus_half_ah": true,
+      "ban_steep_favorite_ah_at_or_below": -1.25,
+      "steep_ah_override_min_steam_pct": 1.5
+    },
     "anti_overfitting": {
       "min_settled_bets_before_any_change": 20,
       "min_segment_bets_for_restriction": 20,
@@ -51,9 +56,12 @@
     "restricted_markets": [],
     "blacklisted_markets": [],
     "optional_rules": {
-      "min_ev_pct_fallback": 0.5,
+      "min_ev_pct_fallback": 0.0,
+      "min_ev_pct_fair_price": 0.0,
+      "require_sharp_liquidity_for_fallback": true,
       "max_stake_units": 0.95,
-      "fallback_max_stake_units": 0.75,
+      "fallback_max_stake_units": 0.85,
+      "fair_price_max_stake_units": 0.85,
       "blacklisted_optional_leagues": []
     }
   },
@@ -71,6 +79,25 @@
         "bankroll": 100.0
       },
       "diffs": []
+    },
+    {
+      "version": "vigzero_v2.0",
+      "timestamp_eet": "2026-12-27T14:05:00+02:00",
+      "author": "Quant Pitch v4.3 Hybrid Upgrade",
+      "change_type": "METHODOLOGY_UPGRADE",
+      "summary": "Adopted 4 proven Quant Pitch v4.3 mechanics alongside VIGZERO Pinnacle CLV/Kelly discipline: (1) 60/40 Bayesian prior (38% xG / 22% non-xG blend) + standardized capped situational adjustments (rest ±3.5%, rotation -2.5%, absences ±4.0%, xG regression -3.0%, dead-rubber pass); (2) strict -0.5 AH ban & steep <= -1.25 AH ban (routing into draw-protected 0.0/-0.25/-0.75/-1.0 AH and +0.5/+1.0/+1.25 underdog cushions); (3) replaced forced low-liquidity optional fallback with sharp-only High-Confidence Fair-Price Optional tier (0.50-0.85u, EV >= 0.0%, no reverse steam); (4) upgraded Agent 2 midday reasoning routing to MEDIUM thinking on frontier/flash models before flash-lite.",
+      "metrics_snapshot": {
+        "total_settled": 13,
+        "avg_clv_pct": -1.32,
+        "avg_brier": 0.214,
+        "bankroll": 105.0443
+      },
+      "diffs": [
+        "handicap_guardrails.ban_minus_half_ah: false -> true",
+        "handicap_guardrails.ban_steep_favorite_ah_at_or_below: null -> -1.25",
+        "optional_rules.require_sharp_liquidity_for_fallback: false -> true",
+        "optional_rules.min_ev_pct_fair_price: 0.5 -> 0.0 (sharp liquid leagues only, 0.50-0.85u)"
+      ]
     }
   ]
 }

@@ -216,10 +216,15 @@ def evaluate_and_size_slate(
     """
     rules = rules_doc.get("active_rules", {})
     opt_rules = rules.get("optional_rules") or {}
-    opt_fallback_min_ev = float(opt_rules.get("min_ev_pct_fallback", 0.5))
-    opt_fallback_max_u = float(opt_rules.get("fallback_max_stake_units", 0.75))
+    hc_rules = rules.get("handicap_guardrails") or {}
+    opt_fallback_min_ev = float(opt_rules.get("min_ev_pct_fair_price", opt_rules.get("min_ev_pct_fallback", 0.5)))
+    opt_fallback_max_u = float(opt_rules.get("fair_price_max_stake_units", opt_rules.get("fallback_max_stake_units", 0.75)))
     opt_max_u = float(opt_rules.get("max_stake_units", 0.95))
+    opt_require_sharp_fallback = bool(opt_rules.get("require_sharp_liquidity_for_fallback", False))
     opt_blacklisted_leagues = {str(x).lower() for x in (opt_rules.get("blacklisted_optional_leagues") or [])}
+    ban_minus_half_ah = bool(hc_rules.get("ban_minus_half_ah", False))
+    steep_ah_thresh = hc_rules.get("ban_steep_favorite_ah_at_or_below")
+    steep_ah_override_steam = float(hc_rules.get("steep_ah_override_min_steam_pct", 1.5))
 
     bk = refresh_bankroll_state(ledger, rules)
     bankroll = bk["current"]
@@ -263,6 +268,10 @@ def evaluate_and_size_slate(
         league = prop.get("league", "")
         country = prop.get("country", "")
         is_fallback_opt = bool(allow_optional_fallback and prop.get("is_optional_fallback"))
+        is_fair_price_opt = bool(is_fallback_opt and prop.get("optional_tier_tag") == "HIGH_CONFIDENCE_FAIR_PRICE")
+        lm = prop.get("line_movement") or {}
+        shift_pct = lm.get("implied_prob_shift_pct")
+        line_val = prop.get("line")
 
         if bet_type != "SINGLE":
             reasons.append("PARLAY_FORBIDDEN_SINGLES_ONLY")
@@ -273,11 +282,29 @@ def evaluate_and_size_slate(
         if not (0.01 < fair_prob < 0.99):
             reasons.append(f"INVALID_FAIR_PROB ({fair_prob})")
 
+        # Quant Pitch v4.3 x VIGZERO v2.0 Draw-Protection & Handicap Bans
+        if market_type == "Asian Handicap" and line_val is not None:
+            try:
+                ah_line = float(line_val)
+            except (TypeError, ValueError):
+                ah_line = None
+            if ah_line is not None:
+                if ban_minus_half_ah and abs(ah_line - (-0.5)) < 1e-6:
+                    reasons.append("BANNED_MINUS_HALF_AH (use draw-protected 0.0 / -0.25 / -0.75 / -1.0 AH)")
+                if steep_ah_thresh is not None and ah_line <= float(steep_ah_thresh):
+                    has_strong_steam = shift_pct is not None and float(shift_pct) >= steep_ah_override_steam
+                    if is_fallback_opt or not has_strong_steam:
+                        reasons.append(
+                            f"BANNED_STEEP_FAVORITE_AH ({ah_line:g} <= {float(steep_ah_thresh):g}; requires supportive steam >= +{steep_ah_override_steam:.1f}%)"
+                        )
+
         ev_pct = compute_ev_pct(odds, fair_prob) if odds > 1.0 else -100.0
         min_ev_floor, block_reason = _get_min_ev_floor(league, country, market_type, liquidity_tier, rules)
         effective_ev_floor = opt_fallback_min_ev if (is_fallback_opt and block_reason is None) else min_ev_floor
         if block_reason:
             reasons.append(block_reason)
+        elif is_fallback_opt and opt_require_sharp_fallback and liquidity_tier != "sharp":
+            reasons.append(f"OPTIONAL_FAIR_PRICE_REQUIRES_SHARP_LIQUIDITY ({league})")
         elif is_fallback_opt and league.lower() in opt_blacklisted_leagues:
             reasons.append(f"OPTIONAL_BLACKLISTED_LEAGUE ({league})")
         elif effective_ev_floor is not None and ev_pct < effective_ev_floor:
@@ -300,11 +327,11 @@ def evaluate_and_size_slate(
             reasons.append("CONTRARIAN_PUBLIC_HYPE_VETO")
 
         # Pinnacle reverse-steam check (12:00 -> 18:00)
-        lm = prop.get("line_movement") or {}
-        shift_pct = lm.get("implied_prob_shift_pct")
         steam_modifier = 1.0
         steam_note = risk_input.get("steam_check") or "PASS — Stable Pinnacle pricing"
-        if shift_pct is not None and float(shift_pct) <= -2.5:
+        if is_fallback_opt and opt_require_sharp_fallback and shift_pct is not None and float(shift_pct) <= -1.2:
+            reasons.append(f"OPTIONAL_FAIR_PRICE_REVERSE_STEAM ({float(shift_pct):+.2f}%)")
+        elif shift_pct is not None and float(shift_pct) <= -2.5:
             explained = bool(risk_input.get("steam_explained_by_public_news", False))
             if not explained:
                 if float(shift_pct) <= -3.5 or risk_input.get("steam_action") == "VETO":
@@ -344,7 +371,9 @@ def evaluate_and_size_slate(
         is_restricted_seg = bool(min_ev_floor is not None and min_ev_floor >= float(rules.get("restricted_min_ev_pct", 3.5)))
 
         optional_reasons: List[str] = []
-        if is_fallback_opt:
+        if is_fair_price_opt:
+            optional_reasons.append("HIGH_CONFIDENCE_FAIR_PRICE")
+        elif is_fallback_opt:
             optional_reasons.append("OPTIONAL_FALLBACK_SLATE")
         if not xg_available_flag or data_tier == "NON_XG":
             optional_reasons.append("NO_XG_DATA")
@@ -371,8 +400,11 @@ def evaluate_and_size_slate(
             opt_damp = 0.75 if (steam_modifier == 1.0 and not bk.get("circuit_breaker_active")) else 1.0
             opt_pct = min(raw_stake_pct * opt_damp, single_cap_pct)
             opt_units = round(bankroll * (opt_pct / 100.0), 2)
-            # Fallback optional picks cap tighter (0.50 u - 0.75 u); other optional picks cap 0.50 u - 0.95 u
+            # High-Confidence Fair-Price / Fallback optional picks size 0.50 u - 0.85 u (or fallback cap); others 0.50 u - 0.95 u
             opt_ceiling = opt_fallback_max_u if is_fallback_opt else opt_max_u
+            if is_fair_price_opt and opt_units < 0.65:
+                # Fair-Price (~0%-1.5% EV) has tiny raw Kelly; assign disciplined 0.65u-0.85u flat-band optional stake
+                opt_units = round(min(opt_ceiling, 0.75 if ev_pct >= 0.8 else 0.65), 2)
             stake_units = round(min(max_single_units, max(0.50, min(opt_units, opt_ceiling))), 2)
             capped_stake_pct = round((stake_units / bankroll) * 100.0, 3) if bankroll > 0 else 0.0
             tier_math_note = f" → OPTIONAL tier ({', '.join(optional_reasons)}): {stake_units:.2f} u"

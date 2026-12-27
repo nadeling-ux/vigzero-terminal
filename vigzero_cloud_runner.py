@@ -252,13 +252,13 @@ def prescreen_slate(
         lambdas = estimate_fixture_lambdas(fx)
         grid = _dixon_coles_grid(lambdas[0], lambdas[1]) if lambdas else None
 
-        # Mature xG uses 25% model weight; non-xG goals fallback uses conservative 14%; small-sample uses 12%
+        # VIGZERO v2.0 (Quant Pitch v4.3 Hybrid): ~60/40 Bayesian prior (38% xG / 22% non-xG / 16% small-sample)
         if data_tier == "XG" and min_xg_m >= 10:
-            poisson_w = 0.25
+            poisson_w = 0.38
         elif data_tier == "NON_XG" and min_xg_m >= 10:
-            poisson_w = 0.14
+            poisson_w = 0.22
         else:
-            poisson_w = 0.12
+            poisson_w = 0.16
 
         best_signal: Optional[Dict[str, Any]] = None
         min_ev = float(fx.get("min_ev_required_pct") or 2.0)
@@ -271,6 +271,18 @@ def prescreen_slate(
 
             lm = sel.get("line_movement") or {}
             shift_pct = float(lm.get("implied_prob_shift_pct") or 0.0)
+
+            # Skip banned naked -0.5 AH and steep <= -1.25 AH favorite traps (unless >= +1.5% sharp steam)
+            if sel.get("market_type") == "Asian Handicap" and sel.get("line") is not None:
+                try:
+                    ah_ln = float(sel.get("line"))
+                except (TypeError, ValueError):
+                    ah_ln = None
+                if ah_ln is not None:
+                    if abs(ah_ln - (-0.5)) < 1e-6:
+                        continue
+                    if ah_ln <= -1.25 and shift_pct < 1.5:
+                        continue
 
             model_prob: Optional[float] = None
             blended_prob: Optional[float] = None
@@ -296,6 +308,14 @@ def prescreen_slate(
                 score = raw_ev
                 if abs(shift_pct) >= 1.2:
                     score = max(score, abs(shift_pct) * 1.1)
+                # Slight structural tie-break preference for draw-protected AH & underdog cushions
+                if sel.get("market_type") == "Asian Handicap" and sel.get("line") is not None:
+                    try:
+                        ah_ln2 = float(sel.get("line"))
+                        if ah_ln2 in (0.0, -0.25, -0.75, -1.0, 0.25, 0.5, 0.75, 1.0, 1.25):
+                            score += 0.35
+                    except (TypeError, ValueError):
+                        pass
 
             cand_sig = {
                 "market_key": sel["market_key"],
@@ -395,18 +415,19 @@ _SEARCH_GROUNDING_BLOCKED: bool = False
 MODEL_COOLDOWN_SECONDS = 600.0  # 10m cooldown after a model times out or 503-fails all attempts
 RUN_SOFT_BUDGET_SECONDS = 1500.0  # 25m soft budget inside 40m GitHub Actions timeout
 
-# Frontier priority lists (highest reasoning first for Agents 2 & 3; fast high-quota first for Agent 1)
+# Frontier priority lists (strong reasoning models first before flash-lite; fast high-quota first for Agent 1)
 REASONING_MODEL_PRIORITY = [
     "gemini-4-carbon",
     "gemini-4-neon",
     "gemini-helium",
     "gemini-4-helium",
     "gemini-4-hydrogen",
-    "gemini-3.1-pro-preview",
     "gemini-3.8-flash",
     "gemini-3.7-flash",
-    "gemini-3.5-flash-lite",
     "gemini-3.5-flash",
+    "gemini-2.5-pro",
+    "gemini-3.1-pro-preview",
+    "gemini-3.5-flash-lite",
 ]
 SCOUT_MODEL_PRIORITY = [
     "gemini-helium",
@@ -775,9 +796,27 @@ def _prioritize_selections_for_agent2(
     selections: List[Dict[str, Any]],
     best_market_key: Optional[str] = None,
     limit: int = 18,
+    enforce_handicap_bans: bool = True,
 ) -> List[Dict[str, Any]]:
-    """Order qualifying selections so best_screen_signal and core sharp 1.80-3.50 odds are never truncated."""
-    def _sel_sort_key(sel: Dict[str, Any]) -> Tuple[int, int, float, str]:
+    """Order qualifying selections prioritizing draw-protected AH / underdog cushions and filtering banned AH traps."""
+    filtered: List[Dict[str, Any]] = []
+    for sel in selections:
+        if enforce_handicap_bans and sel.get("market_type") == "Asian Handicap" and sel.get("line") is not None:
+            try:
+                ah_ln = float(sel.get("line"))
+            except (TypeError, ValueError):
+                ah_ln = None
+            shift_pct = float((sel.get("line_movement") or {}).get("implied_prob_shift_pct") or 0.0)
+            if ah_ln is not None:
+                if abs(ah_ln - (-0.5)) < 1e-6:
+                    continue
+                if ah_ln <= -1.25 and shift_pct < 1.5:
+                    continue
+        filtered.append(sel)
+
+    pool = filtered if filtered else selections
+
+    def _sel_sort_key(sel: Dict[str, Any]) -> Tuple[int, int, int, float, str]:
         odds = float(sel.get("odds") or 99.0)
         is_best = 0 if (best_market_key and sel.get("market_key") == best_market_key) else 1
         if 1.80 <= odds <= 3.50:
@@ -786,9 +825,16 @@ def _prioritize_selections_for_agent2(
             odds_tier = 1
         else:
             odds_tier = 2
-        return (is_best, odds_tier, abs(odds - 2.05), str(sel.get("market_key") or ""))
+        is_draw_prot = 1
+        if sel.get("market_type") == "Asian Handicap" and sel.get("line") is not None:
+            try:
+                if float(sel.get("line")) in (0.0, -0.25, -0.75, -1.0, 0.25, 0.5, 0.75, 1.0, 1.25):
+                    is_draw_prot = 0
+            except (TypeError, ValueError):
+                pass
+        return (is_best, odds_tier, is_draw_prot, abs(odds - 2.00), str(sel.get("market_key") or ""))
 
-    return sorted(selections, key=_sel_sort_key)[:limit]
+    return sorted(pool, key=_sel_sort_key)[:limit]
 
 
 def run_agent2_pricing(
@@ -801,7 +847,7 @@ def run_agent2_pricing(
     shortlist_wave: int = 1,
     deadline_monotonic: Optional[float] = None,
 ) -> List[Dict[str, Any]]:
-    """Agent 2 (Sharp Pricing & +EV Analyst): Clean context, chunked into 4-fixture HIGH batches for reliable deep pricing."""
+    """Agent 2 (Sharp Pricing & +EV Analyst): Clean context, VIGZERO v2.0 (Quant Pitch v4.3 hybrid) pricing batches."""
     pricing_pack = []
     for it in shortlist_items:
         fx = it["fixture"]
@@ -836,18 +882,27 @@ def run_agent2_pricing(
         )
 
     sys_prompt = (
-        "You are Agent 2 (Sharp Pricing & +EV Analyst) for VIGZERO syndicate in a CLEAN context window. "
-        "Anchor tightly to Pinnacle No-Vig probabilities (sharpest market in the world). Only deviate when "
-        "verified underlying fundamentals (xG when available, OR for data_tier='NON_XG' fixtures: season goals/match, "
-        "table position, form, Pinnacle steam, and Agent 1 team news/tactics/motivation/weather) genuinely justify a mispricing. "
-        "Rules:\n"
-        "- SINGLES ONLY (1X2, Asian Handicap, Over/Under). Max 1 proposal per fixture_id.\n"
-        "- Decimal odds >= 1.80 strictly.\n"
-        "- EV% = ((odds * fair_prob) - 1) * 100 MUST clear min_ev_required_pct (+2.0% sharp, +3.0% low_liquidity, +3.5% restricted).\n"
-        "- Do NOT skip data_tier='NON_XG' fixtures solely for lacking xG; analyze them on all other available factors (the risk engine automatically labels them NO-xG + OPTIONAL and caps their stake < 1.0u).\n"
-        "- Small-sample & longshot discipline: Be highly conservative whenever xg_sample_matches.min_matches < 10 or odds > 3.50; "
-        "do NOT propose raw Poisson longshots unless backed by confirmed major lineup/injury news AND supportive Pinnacle steam.\n"
-        "- Never inflate fair_prob artificially (> +8% EV vs Pinnacle No-Vig is almost always model error unless major confirmed injury/rotation news).\n"
+        "You are Agent 2 (Sharp Pricing & +EV Analyst) for VIGZERO v2.0 (Quant Pitch v4.3 Hybrid) in a CLEAN context window. "
+        "Your job is to price genuine sharp soccer mispricings accurately—do NOT paralyze into 0 proposals when clear +2.0% to +7.5% EV edges exist, "
+        "and do NOT fabricate inflated >+8% EV guesses.\n"
+        "PRICING METHODOLOGY (4-STEP HYBRID):\n"
+        "1. 60/40 BAYESIAN PRIOR: Start from ~60% Pinnacle No-Vig probability + ~40% internal xG/Dixon-Coles power rating "
+        "(see best_screen_signal.blended_prob & poisson_lambdas; use ~78/22 for data_tier='NON_XG').\n"
+        "2. STANDARDIZED CAPPED SITUATIONAL ADJUSTMENTS (apply ONLY when verified in Agent 1 context / stats):\n"
+        "   - Rest & Fatigue: 0.0% to ±3.5% (ONLY if <=3 days rest vs >=6 days rest).\n"
+        "   - Look-Ahead / Rotation: 0.0% to -2.5% (ONLY if must-win cup/European tie within <=4 days).\n"
+        "   - Verified Key Absences (starting GK, multi-CB, primary creator/striker): 0.0% to ±4.0%.\n"
+        "   - xG Regression / H2H Friction: 0.0% to -3.0%.\n"
+        "   - Final-Round Dead-Rubber Filter: auto-pass backing a locked-in team vs a side fighting for survival/promotion/Europe.\n"
+        "3. DRAW-PROTECTION & HANDICAP BANS (STRICT):\n"
+        "   - STRICTLY BANNED: naked -0.5 AH on narrow favorites. Route favorite bets into draw-protected 0.0 AH (DNB), -0.25 AH, -0.75 AH, or -1.0 AH.\n"
+        "   - STRICTLY BANNED: steep <= -1.25 AH favorite traps (allowed ONLY if confirmed multi-key absences AND supportive Pinnacle steam >= +1.5%).\n"
+        "   - ACTIVELY HUNT UNDERDOG CUSHIONS (+0.5 / +0.75 / +1.0 / +1.25 AH) when injury-hit or fatigued favorites visit resilient/strong home sides.\n"
+        "4. CORE GUARDRAILS:\n"
+        "   - SINGLES ONLY (1X2, Asian Handicap, Over/Under). Max 1 proposal per fixture_id. Decimal odds >= 1.80.\n"
+        "   - EV% = ((odds * fair_prob) - 1) * 100 MUST clear min_ev_required_pct (+2.0% sharp, +3.0% low_liquidity, +3.5% restricted).\n"
+        "   - Small-sample & longshot discipline: Be conservative if min_matches < 10 or odds > 3.50 (require strong news + supportive steam).\n"
+        "   - Do NOT skip data_tier='NON_XG' solely for lacking xG if goals/form/table/news/steam justify +EV.\n"
         "- Return ONLY valid JSON: {\"proposals\": [{\"fixture_id\": \"...\", \"market_key\": \"...\", \"market_type\": \"1X2|Asian Handicap|Over/Under\", "
         "\"side\": \"Home|Draw|Away|Over|Under\", \"line\": null_or_number, \"selection\": \"...\", \"odds\": 2.10, "
         "\"pinnacle_novig_prob\": 0.48, \"fair_prob\": 0.505, \"thesis\": \"...\"}]}. "
@@ -876,20 +931,20 @@ def run_agent2_pricing(
         try:
             res = call_gemini_json(
                 api_key, sys_prompt, user_prompt,
-                use_google_search=False, role="reasoning", thinking_level="HIGH",
+                use_google_search=False, role="reasoning", thinking_level="MEDIUM",
             )
             proposals_raw.extend(res.get("proposals") or [])
         except Exception as batch_err:
             print(
                 f"[VIGZERO CLOUD] Agent 2 batch {batch_num}/{total_batches} hit transient API failure ({batch_err}); "
-                f"cooling down 6s and retrying at MEDIUM thinking...",
+                f"cooling down 6s and retrying at LOW thinking...",
                 flush=True,
             )
             time.sleep(6)
             try:
                 res_retry = call_gemini_json(
                     api_key, sys_prompt, user_prompt,
-                    use_google_search=False, role="reasoning", thinking_level="MEDIUM",
+                    use_google_search=False, role="reasoning", thinking_level="LOW",
                 )
                 proposals_raw.extend(res_retry.get("proposals") or [])
             except Exception as retry_err:
@@ -1000,13 +1055,17 @@ def run_agent3_risk_audit(
     ]
 
     sys_prompt = (
-        "You are Agent 3 (Syndicate Risk Manager & Devil's Advocate) in a BLANK context window. "
-        "Your job is to protect bankroll from confirmation bias, public-hype traps, phantom noise, and toxic sharp steam. "
+        "You are Agent 3 (Syndicate Risk Manager & Devil's Advocate) for VIGZERO v2.0 in a BLANK context window. "
+        "Your job is to protect bankroll from confirmation bias, public-hype traps, phantom noise, and toxic sharp steam—while approving genuine sharp edges cleanly. "
         "For EVERY proposal:\n"
-        "1. Attack Agent 2's thesis ruthlessly.\n"
+        "1. Attack Agent 2's thesis critically, checking whether the 60/40 Bayesian prior + capped situational edge is genuinely real.\n"
         "2. Enforce Contrarian Sentiment check: set contrarian_veto=true and verdict='NO BET' if we are buying into public media hype or recency bias.\n"
         "3. Enforce Pinnacle Reverse-Steam check: if implied_prob_shift_pct <= -2.5% against our side without verified public news explaining it, set verdict='NO BET' (or steam_action='HALF_STAKE' only if mild -2.5% to -3.4%).\n"
-        "4. Small-sample, non-xG & longshot skepticism: Check data_tier, xg_sample_matches.min_matches, and odds directly. "
+        "4. Enforce VIGZERO v2.0 Draw-Protection & Handicap Bans:\n"
+        "   - VETO any naked -0.5 AH proposal on a favorite (must use draw-protected 0.0 / -0.25 / -0.75 / -1.0 AH).\n"
+        "   - VETO any steep <= -1.25 AH favorite trap UNLESS confirmed multi-key opponent absences AND supportive Pinnacle steam >= +1.5%.\n"
+        "   - VETO backing a locked-in dead-rubber side against a team fighting for survival, promotion, or continental qualification.\n"
+        "5. Small-sample, non-xG & longshot skepticism: Check data_tier, xg_sample_matches.min_matches, and odds directly. "
         "Do NOT auto-veto data_tier='NON_XG' solely because xG is absent if the thesis is solidly supported by season goals/form/table/news/steam (the risk engine automatically flags NON_XG as OPTIONAL and caps stake < 1.0u); "
         "HOWEVER, VETO any proposal relying on <10 matches of data, unverified/thin injury claims, or longshot odds > 3.50 unless corroborated by confirmed major injury/lineup news AND supportive sharp Pinnacle steam.\n"
         "Return ONLY valid JSON: {\"reviews\": [{\"fixture_id\": \"...\", \"verdict\": \"APPROVE|NO BET\", "
@@ -1022,7 +1081,7 @@ def run_agent3_risk_audit(
     )
     res = call_gemini_json(
         api_key, sys_prompt, user_prompt,
-        use_google_search=False, role="reasoning", thinking_level="XHIGH",
+        use_google_search=False, role="reasoning", thinking_level="HIGH",
     )
     reviews_by_id = {str(r.get("fixture_id") or ""): r for r in (res.get("reviews") or [])}
 
@@ -1050,11 +1109,24 @@ def run_optional_fallback_slate(
     max_picks: int = 2,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """
-    Triggered ONLY when the core syndicate pass produces 0 approved picks.
-    Selects 1-2 highest-conviction OPTIONAL singles (strictly >= 1.80 odds, EV >= +0.5%,
-    vetted by Agent 3 against hype/reverse-steam traps, sized strictly 0.50u-0.75u).
+    VIGZERO v2.0 High-Confidence Fair-Price Optional Tier (replaces low-liquidity forced fallback).
+    Triggered ONLY when core +2.0% EV volume is light (< 2 picks).
+    Selects 1-2 highest-conviction OPTIONAL singles STRICTLY from sharp Pinnacle liquid leagues
+    (never thin low-liquidity leagues), >= 1.80 odds, EV >= 0.0%, draw-protected AH/underdog cushions
+    (NO -0.5 AH, NO <= -1.25 AH, NO reverse steam <= -1.2%), sized 0.50u-0.85u, excluded from Official stats.
     """
-    top_items = shortlist_items[:10]
+    open_fids = {
+        str(b.get("fixture_id") or "")
+        for b in ledger.get("bets", [])
+        if b.get("status") in ("PENDING", "PROVISIONAL")
+    }
+    sharp_items = [
+        it for it in shortlist_items
+        if it["fixture"].get("liquidity_tier") == "sharp"
+        and it["fixture"].get("is_pinnacle", True) is not False
+        and str(it["fixture"].get("fixture_id") or "") not in open_fids
+    ]
+    top_items = sharp_items[:12]
     if not top_items:
         return [], []
 
@@ -1065,6 +1137,19 @@ def run_optional_fallback_slate(
         best_mk = (it.get("best_signal") or {}).get("market_key")
         hm, am, min_xg_m = _fixture_xg_sample(fx)
         data_tier = _fixture_data_tier(fx)
+        sels = _prioritize_selections_for_agent2(
+            fx.get("qualifying_selections") or [],
+            best_market_key=best_mk,
+            limit=12,
+            enforce_handicap_bans=True,
+        )
+        # Filter out reverse-steam selections (<= -1.2%) for Fair-Price optional picks
+        clean_sels = [
+            s for s in sels
+            if float((s.get("line_movement") or {}).get("implied_prob_shift_pct") or 0.0) > -1.2
+        ]
+        if not clean_sels:
+            continue
         pack.append(
             {
                 "fixture_id": fid,
@@ -1073,39 +1158,43 @@ def run_optional_fallback_slate(
                 "away_team": fx["away_team"],
                 "league": fx["league"],
                 "bookmaker": fx["bookmaker"],
+                "liquidity_tier": fx["liquidity_tier"],
                 "data_tier": data_tier,
                 "xg_sample_matches": {"home": hm, "away": am, "min_matches": min_xg_m},
                 "xg_context": fx["xg_context"],
                 "poisson_lambdas": it["lambdas"],
                 "best_screen_signal": it["best_signal"],
-                "qualifying_selections": _prioritize_selections_for_agent2(
-                    fx.get("qualifying_selections") or [], best_market_key=best_mk, limit=12
-                ),
+                "qualifying_selections": clean_sels,
                 "agent1_brief": briefs_map.get(fid, {}),
             }
         )
 
+    if not pack:
+        return [], []
+
     sys_prompt = (
-        "You are Agent 2 (Sharp Pricing Analyst) running an OPTIONAL ACTION FALLBACK pass because today's "
-        "strict core +2.0% EV pass yielded 0 bets. Your job is to identify the 1 to 2 BEST available "
-        "OPTIONAL singles (strictly capped at 0.50u-0.75u by the risk engine) from these fixtures:\n"
-        "- SINGLES ONLY (1X2, Asian Handicap, Over/Under). Max 1 proposal per fixture_id. Prefer core odds 1.80 to 3.20.\n"
-        "- Decimal odds >= 1.80 strictly.\n"
-        "- Pick the highest-conviction lean supported by Pinnacle line movement, xG/goals fundamentals, form, or Agent 1 context "
-        "where fair_prob gives at least +0.5% to +2.5% EV over Pinnacle No-Vig.\n"
-        "- Avoid heavy reverse-steam traps (implied_prob_shift_pct <= -2.5%) and obvious public-hype traps.\n"
+        "You are Agent 2 (Sharp Pricing Analyst) running VIGZERO v2.0's HIGH-CONFIDENCE FAIR-PRICE OPTIONAL pass "
+        "(Quant Pitch v4.3 Tier 2) across SHARP, HIGH-LIQUIDITY Pinnacle leagues ONLY. "
+        "Core +2.0% EV volume was light today; identify the 1 to 2 cleanest HIGH-CONFIDENCE singles where multi-factor "
+        "alignment (xG differential, form, verified team news, tactics, motivation, stable/supportive Pinnacle odds) is "
+        "strongly aligned even if Pinnacle pricing is near fair value (EV >= 0.0% to +2.5%):\n"
+        "- SINGLES ONLY (1X2, Asian Handicap, Over/Under). Max 1 proposal per fixture_id. Core odds 1.80 to 2.80 preferred.\n"
+        "- STRICTLY BANNED: naked -0.5 AH and steep <= -1.25 AH. Prefer draw-protected 0.0 AH (DNB), -0.25 AH, -0.75 AH, "
+        "-1.0 AH, or underdog cushions (+0.5 / +0.75 / +1.0 / +1.25 AH).\n"
+        "- NEVER pick any side with reverse steam (implied_prob_shift_pct <= -1.2%) or public-hype trap.\n"
+        "- If NO sharp fixture genuinely meets high-confidence multi-factor alignment, return {\"proposals\": []}.\n"
         "- Return ONLY valid JSON: {\"proposals\": [{\"fixture_id\": \"...\", \"market_key\": \"...\", \"market_type\": \"1X2|Asian Handicap|Over/Under\", "
-        "\"side\": \"Home|Draw|Away|Over|Under\", \"line\": null_or_number, \"selection\": \"...\", \"odds\": 2.00, "
-        "\"pinnacle_novig_prob\": 0.50, \"fair_prob\": 0.51, \"thesis\": \"[OPTIONAL ACTION] ...\"}]}."
+        "\"side\": \"Home|Draw|Away|Over|Under\", \"line\": null_or_number, \"selection\": \"...\", \"odds\": 1.92, "
+        "\"pinnacle_novig_prob\": 0.52, \"fair_prob\": 0.53, \"thesis\": \"[HIGH-CONFIDENCE FAIR PRICE] ...\"}]}."
     )
     user_prompt = (
-        f"Pass mode: {mode} (OPTIONAL FALLBACK SLATE — max {max_picks} picks). "
-        "Select the 1-2 sharpest optional singles from today's remaining slate:\n"
+        f"Pass mode: {mode} (HIGH-CONFIDENCE FAIR-PRICE OPTIONAL — max {max_picks} sharp picks). "
+        "Select the 1-2 sharpest draw-protected high-confidence singles:\n"
         + json.dumps(pack, indent=2, ensure_ascii=False)
     )
     res = call_gemini_json(
         api_key, sys_prompt, user_prompt,
-        use_google_search=False, role="reasoning", thinking_level="HIGH",
+        use_google_search=False, role="reasoning", thinking_level="MEDIUM",
     )
     proposals_raw = (res.get("proposals") or [])[: max_picks + 1]
 
@@ -1149,6 +1238,7 @@ def run_optional_fallback_slate(
                 "xg_available": (data_tier == "XG"),
                 "shortlist_wave": 1,
                 "is_optional_fallback": True,
+                "optional_tier_tag": "HIGH_CONFIDENCE_FAIR_PRICE",
                 "xg_sample_matches": {"home": hm, "away": am, "min_matches": min_xg_m},
                 "market_key": sel_match["market_key"],
                 "market_type": sel_match["market_type"],
@@ -1169,8 +1259,6 @@ def run_optional_fallback_slate(
     if not hydrated:
         return [], []
 
-    # Agent 3 still audits fallback picks to block reverse-steam & public-hype traps,
-    # while allowing thin-edge OPTIONAL picks (+0.5% EV, capped 0.50-0.75u).
     audit_pack = [
         {
             "fixture_id": p["fixture_id"],
@@ -1193,16 +1281,18 @@ def run_optional_fallback_slate(
         for p in hydrated
     ]
     a3_sys = (
-        "You are Agent 3 (Syndicate Risk Manager) auditing OPTIONAL ACTION FALLBACK picks (already capped at 0.50u-0.75u). "
-        "APPROVE the cleanest 1-2 picks that have NO toxic reverse-steam (implied_prob_shift_pct <= -2.5% without news) "
-        "and NO glaring public-hype trap. VETO only if there is a clear trap or major injury contradiction. "
+        "You are Agent 3 (Syndicate Risk Manager) auditing VIGZERO v2.0 HIGH-CONFIDENCE FAIR-PRICE OPTIONAL picks "
+        "(sharp liquid leagues only, capped 0.50u-0.85u, tracked separately from Official stats). "
+        "APPROVE the cleanest 1-2 draw-protected picks that have strong multi-factor alignment, NO reverse steam "
+        "(implied_prob_shift_pct > -1.2%), NO -0.5 AH or <= -1.25 AH trap, and NO public-hype trap. "
+        "VETO if there is a trap, dead rubber, or major injury contradiction. "
         "Return ONLY valid JSON: {\"reviews\": [{\"fixture_id\": \"...\", \"verdict\": \"APPROVE|NO BET\", "
         "\"contrarian_veto\": false, \"contrarian_check\": \"...\", \"steam_explained_by_public_news\": false, "
         "\"steam_action\": \"PASS|HALF_STAKE|VETO\", \"steam_check\": \"...\", \"veto_reason\": \"...\", \"audit_summary\": \"...\"}]}."
     )
     a3_res = call_gemini_json(
         api_key, a3_sys,
-        f"Pass mode: {mode} (OPTIONAL FALLBACK). Audit:\n" + json.dumps(audit_pack, indent=2, ensure_ascii=False),
+        f"Pass mode: {mode} (HIGH-CONFIDENCE FAIR-PRICE OPTIONAL). Audit:\n" + json.dumps(audit_pack, indent=2, ensure_ascii=False),
         use_google_search=False, role="reasoning", thinking_level="HIGH",
     )
     reviews_by_id = {str(r.get("fixture_id") or ""): r for r in (a3_res.get("reviews") or [])}
@@ -1219,9 +1309,11 @@ def run_optional_fallback_slate(
 
 
 def _stamp_ledger_sync(ledger: Dict[str, Any], rules_doc: Dict[str, Any]) -> None:
-    """Refresh official bankroll invariants, separate optional_stats, and live EET sync timestamp."""
+    """Refresh official bankroll invariants, separate optional_stats, model_version, and live EET sync timestamp."""
     eng.refresh_bankroll_state(ledger, rules_doc.get("active_rules") or {})
     ledger["optional_stats"] = eng.compute_optional_stats(ledger.get("bets") or [])
+    if rules_doc.get("current_version"):
+        ledger["model_version"] = rules_doc["current_version"]
     ledger["last_sync_eet"] = a0.iso_sofia()
     eng.save_json(LEDGER_PATH, ledger)
 
@@ -1573,26 +1665,28 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
                     flush=True,
                 )
 
-    # Zero-Pick Optional Action Fallback: ONLY if core Waves 1+2 approved 0 picks AND no open bets exist
+    # High-Confidence Fair-Price Optional Tier: ONLY if core volume is light (< 2 open bets) AND sharp fixtures exist
     existing_open = [b for b in ledger.get("bets", []) if b.get("status") in ("PENDING", "PROVISIONAL")]
-    if len(approved) == 0 and len(existing_open) == 0 and screen["items"]:
+    slots_needed = max(0, 2 - len(existing_open))
+    if len(approved) < 2 and slots_needed > 0 and screen["items"]:
         print(
-            "[VIGZERO CLOUD] Core model yielded 0 picks; running Optional Action Fallback (1-2 OPTIONAL picks, 0.50-0.75u)...",
+            f"[VIGZERO CLOUD] Core slate light ({len(existing_open)} open); running Sharp High-Confidence "
+            f"Fair-Price Optional pass (up to {slots_needed} sharp OPTIONAL pick(s), 0.50-0.85u)...",
             flush=True,
         )
         try:
             approved_fb, rejected_fb = run_optional_fallback_slate(
-                gemini_key, screen["items"], briefs_map, rules_doc, ledger, mode, max_picks=2
+                gemini_key, screen["items"], briefs_map, rules_doc, ledger, mode, max_picks=slots_needed
             )
             eng.commit_approved_bets(ledger, approved_fb)
             approved.extend(approved_fb)
             rejected.extend(rejected_fb)
             print(
-                f"[VIGZERO CLOUD] Optional Action Fallback finished: {len(approved_fb)} OPTIONAL pick(s) approved.",
+                f"[VIGZERO CLOUD] High-Confidence Fair-Price Optional finished: {len(approved_fb)} OPTIONAL pick(s) approved.",
                 flush=True,
             )
         except Exception as fb_err:
-            print(f"[VIGZERO CLOUD] Optional Action Fallback failed ({fb_err}); continuing cleanly.", flush=True)
+            print(f"[VIGZERO CLOUD] High-Confidence Fair-Price Optional failed ({fb_err}); continuing cleanly.", flush=True)
 
     _stamp_ledger_sync(ledger, rules_doc)
     print(
