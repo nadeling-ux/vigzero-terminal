@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-28T12:46:45+02:00",
+  "last_sync_eet": "2026-12-28T18:32:25+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 111.9311,
@@ -3520,10 +3520,10 @@
       "stake_pct": 0.849,
       "stake_units": 0.95,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-28T12:46:45+02:00",
-      "updated_eet": "2026-12-28T12:46:45+02:00",
+      "updated_eet": "2026-12-28T18:32:25+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -3558,7 +3558,7 @@
             "LOW_LIQUIDITY"
           ],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
+          "steam_check": "PASS | 18:00 Update [PROMOTED_1800_LOCKED]: @ 1.98 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 1.98 locked for stats)",
           "kelly_math": "f*=5.44% × 0.25x = 1.36% → OPTIONAL tier (LOW_LIQUIDITY): 0.95 u"
         },
         "agent4_audit": {
@@ -3569,7 +3569,17 @@
         }
       },
       "earliest_odds": 1.98,
-      "earliest_captured_eet": "2026-12-28T12:46:45+02:00"
+      "earliest_captured_eet": "2026-12-28T12:46:45+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-28T18:32:25+02:00",
+        "earliest_odds": 1.98,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
     },
     {
       "id": "VZ-20261228-mt_467969059",
@@ -3614,10 +3624,10 @@
       "stake_pct": 0.849,
       "stake_units": 0.95,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-28T12:46:45+02:00",
-      "updated_eet": "2026-12-28T12:46:45+02:00",
+      "updated_eet": "2026-12-28T18:32:25+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -3652,7 +3662,7 @@
             "LOW_LIQUIDITY"
           ],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
+          "steam_check": "PASS | 18:00 Update [PROMOTED_1800_LOCKED]: @ 2.11 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 2.11 locked for stats)",
           "kelly_math": "f*=4.57% × 0.25x = 1.14% → OPTIONAL tier (LOW_LIQUIDITY): 0.95 u"
         },
         "agent4_audit": {
@@ -3663,7 +3673,17 @@
         }
       },
       "earliest_odds": 2.11,
-      "earliest_captured_eet": "2026-12-28T12:46:45+02:00"
+      "earliest_captured_eet": "2026-12-28T12:46:45+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-28T18:32:25+02:00",
+        "earliest_odds": 2.11,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
     },
     {
       "id": "VZ-20261228-mt_378575606",
@@ -3708,10 +3728,10 @@
       "stake_pct": 0.724,
       "stake_units": 0.81,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-28T12:46:45+02:00",
-      "updated_eet": "2026-12-28T12:46:45+02:00",
+      "updated_eet": "2026-12-28T18:32:25+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -3746,7 +3766,7 @@
             "LOW_LIQUIDITY"
           ],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
+          "steam_check": "PASS | 18:00 Update [PROMOTED_1800_LOCKED]: @ 2.07 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 2.07 locked for stats)",
           "kelly_math": "f*=3.85% × 0.25x = 0.96% → OPTIONAL tier (LOW_LIQUIDITY): 0.81 u"
         },
         "agent4_audit": {
@@ -3757,7 +3777,195 @@
         }
       },
       "earliest_odds": 2.07,
-      "earliest_captured_eet": "2026-12-28T12:46:45+02:00"
+      "earliest_captured_eet": "2026-12-28T12:46:45+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-28T18:32:25+02:00",
+        "earliest_odds": 2.07,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
+    },
+    {
+      "id": "VZ-20261228-mt_899809599",
+      "fixture_id": "mt_899809599",
+      "kickoff_eet": "2026-12-28T20:00:00+02:00",
+      "date_eet": "2026-12-28",
+      "home_team": "Marítimo",
+      "away_team": "Sporting Braga",
+      "league": "Liga Portugal Betclic",
+      "country": "Portugal",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::0.75",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 0.75,
+      "selection": "Marítimo +0.75 AH",
+      "odds": 2.1,
+      "pinnacle_novig_prob": 0.463876,
+      "pinnacle_novig_odds": 2.1557,
+      "fair_prob": 0.492,
+      "ev_pct": 3.32,
+      "line_movement": {
+        "early_odds_1200": 2.11,
+        "final_odds_1800": 2.1,
+        "delta_odds": -0.01,
+        "implied_prob_shift_pct": 0.22,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 3.018,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.893,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.0",
+      "created_eet": "2026-12-28T18:32:25+02:00",
+      "updated_eet": "2026-12-28T18:32:25+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting; headlines only reference generic match previews and historical player stat pages.",
+          "tactics": "Mitchell van der Gaag's Marítimo host Franclim Carvalho's Sporting Braga in Liga Portugal Betclic.",
+          "motivation": "Both sides seek league points in a competitive mid-season fixture.",
+          "weather": "Thin public reporting; evening conditions in Madeira, Portugal.",
+          "sentiment": "Minimal substantive public narrative beyond standard preview and betting-tip coverage."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 49.2,
+          "pinnacle_novig_prob_pct": 46.39,
+          "ev_pct": 3.32,
+          "data_tier": "XG",
+          "thesis": "Marítimo's 17th-place table position and 29 goals conceded severely mask their underlying performance (18.18 xGA, a +10.82 goal negative defensive variance in 14 matches; xGD of -0.209/m). Blending Pinnacle's 0.4639 no-vig probability with our Poisson rating (1.183 vs 1.322) yields a conservative fair value around 0.492 (+3.32% EV) on the +0.75 home underdog cushion."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS — Minimal public hype (NONE) and backing a 17th-place underdog (+0.75 AH) actively fades raw table-position and goals-conceded recency bias.",
+          "steam_check": "PASS — Line is stable (2.11 to 2.10, +0.22% shift); no reverse steam against our side, though also lacking active sharp confirmation.",
+          "kelly_math": "f*=3.02% × 0.25x = 0.75% → STANDARD floor 1.00 u (0.89%) (1.00 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.1,
+      "earliest_captured_eet": "2026-12-28T18:32:25+02:00"
+    },
+    {
+      "id": "VZ-20261228-mt_155165056",
+      "fixture_id": "mt_155165056",
+      "kickoff_eet": "2026-12-28T22:45:00+02:00",
+      "date_eet": "2026-12-28",
+      "home_team": "FC Porto",
+      "away_team": "CD Nacional",
+      "league": "Liga Portugal Betclic",
+      "country": "Portugal",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "OU::Under::3.25",
+      "market_type": "Over/Under",
+      "side": "Under",
+      "line": 3.25,
+      "selection": "Under 3.25 Goals",
+      "odds": 1.98,
+      "pinnacle_novig_prob": 0.488068,
+      "pinnacle_novig_odds": 2.0489,
+      "fair_prob": 0.52,
+      "ev_pct": 2.96,
+      "line_movement": {
+        "early_odds_1200": 2.21,
+        "final_odds_1800": 1.98,
+        "delta_odds": -0.23,
+        "implied_prob_shift_pct": 5.841,
+        "direction": "HEAVY_STEAM_FOR"
+      },
+      "kelly_full_pct": 3.02,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.893,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.0",
+      "created_eet": "2026-12-28T18:32:25+02:00",
+      "updated_eet": "2026-12-28T18:32:25+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on confirmed injuries or suspensions; headlines only include generic preview/lineup pages.",
+          "tactics": "Francesco Farioli's FC Porto host João Henriques's CD Nacional, who recently suffered a 4-0 home defeat to Benfica.",
+          "motivation": "FC Porto face title-race pressure in Liga Portugal Betclic, while Nacional look to rebound from heavy recent league defeat.",
+          "weather": "Thin public reporting; late December evening conditions in Porto, Portugal.",
+          "sentiment": "Pre-match coverage focuses on Porto as the higher-profile side facing a struggling Nacional."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 52.0,
+          "pinnacle_novig_prob_pct": 48.81,
+          "ev_pct": 2.96,
+          "data_tier": "XG",
+          "thesis": "Underlying xG totals sit well below 3.25 (Porto 3.11 xG/m, Nacional 2.37 xG/m; Dixon-Coles lambdas sum to 2.783), and Porto are overperforming xGF by +5.42 goals across 15 matches. Strong late Pinnacle steam confirms the Under side (+5.84% shift on Under 3.25 from 2.21 to 1.98 and +6.42% on Under 3.0), while avoiding backing against an unbeaten Porto side with a single-side handicap."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS — Public narrative centers on Porto (Home); backing Under 3.25 Goals fades expectations of a high-scoring Porto showcase rather than chasing public favorite hype.",
+          "steam_check": "PASS — Heavy supportive sharp Pinnacle steam (+5.841% implied probability shift from 2.21 to 1.98 on Under 3.25, corroborated by Under 3.0 steam), with no reverse move.",
+          "kelly_math": "f*=3.02% × 0.25x = 0.76% → STANDARD floor 1.00 u (0.89%) (1.00 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.98,
+      "earliest_captured_eet": "2026-12-28T18:32:25+02:00"
     }
   ],
   "optional_stats": {
