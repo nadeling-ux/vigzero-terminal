@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.0",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-29T12:43:04+02:00",
+  "last_sync_eet": "2026-12-29T18:36:15+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 109.9311,
@@ -4067,25 +4067,24 @@
       "odds": 2.43,
       "pinnacle_novig_prob": 0.395075,
       "pinnacle_novig_odds": 2.5312,
-      "fair_prob": 0.477,
+      "fair_prob": 0.4866,
       "ev_pct": 15.911,
       "line_movement": {
-        "early_odds_1200": 2.9,
-        "final_odds_1800": 2.43,
-        "delta_odds": -0.47,
-        "implied_prob_shift_pct": 6.67,
-        "direction": "HEAVY_STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.43,
+        "final_odds_1800": 2.34,
+        "delta_odds": -0.09,
+        "implied_prob_shift_pct": 1.556,
+        "direction": "STEAM_FOR"
       },
-      "kelly_full_pct": 11.127,
+      "kelly_full_pct": 10.347,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 2.782,
       "stake_units": 3.06,
-      "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "scaled_by_daily_cap": true,
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-29T12:43:04+02:00",
-      "updated_eet": "2026-12-29T12:43:04+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -4100,26 +4099,26 @@
       },
       "agent_notes": {
         "agent1_context": {
-          "team_news": "Middlesbrough have a player doubtful after omission vs Sheffield United; Bolton manager Steven Schumacher gave a fitness update on Sam Dalby.",
-          "tactics": "Middlesbrough are predicted to make two changes under Kim Hellberg following their Sheffield United loss.",
-          "motivation": "Boro look to bounce back from a recent defeat against Steven Schumacher's Bolton.",
-          "weather": "No weather issues reported.",
-          "sentiment": "Balanced pre-match coverage focused on Boro's response and key fitness doubts."
+          "team_news": "Middlesbrough have a player facing a late fitness test after missing the Sheffield United match.",
+          "tactics": "Kim Hellberg's side will look to utilize home advantage against Steven Schumacher's Bolton.",
+          "motivation": "Middlesbrough are eager to bounce back, while Bolton aim for a strong away performance.",
+          "weather": "Cool evening conditions anticipated in Middlesbrough.",
+          "sentiment": "Cautious optimism from the home supporters."
         },
         "agent2_pricing": {
-          "fair_prob_pct": 47.7,
-          "pinnacle_novig_prob_pct": 39.51,
-          "ev_pct": 15.911,
+          "fair_prob_pct": 48.66,
+          "pinnacle_novig_prob_pct": 41.06,
+          "ev_pct": 13.864,
           "data_tier": "XG",
-          "thesis": "Bolton Wanderers +1 AH in the Championship features heavy supportive market steam (+6.67% implied probability shift) and a robust blended model probability of 47.7%, clearing the required EV threshold comfortably at decimal odds of 2.43."
+          "thesis": "Strong positive EV of 13.87% identified on Bolton +1 AH with supportive market steam and robust xG-blended probability of 48.66% at odds of 2.34."
         },
         "agent3_risk": {
           "verdict": "APPROVE",
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
-          "kelly_math": "f*=11.13% × 0.25x = 2.78% (3.06 u)"
+          "steam_check": "PASS | 18:00 Update: 2.43 → 2.34 (Interim CLV -0.22%, 18:00 EV +13.86%; earliest @ 2.43 locked for stats)",
+          "kelly_math": "f*=10.35% × 0.25x = 2.59% (2.84 u) | Daily Cap Scale ×0.690 → 1.79% (1.96 u)"
         },
         "agent4_audit": {
           "closing_novig_odds": null,
@@ -4129,7 +4128,17 @@
         }
       },
       "earliest_odds": 2.43,
-      "earliest_captured_eet": "2026-12-29T12:43:04+02:00"
+      "earliest_captured_eet": "2026-12-29T12:43:04+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-29T18:36:15+02:00",
+        "earliest_odds": 2.43,
+        "final_1800_odds": 2.34,
+        "final_1800_novig_odds": 2.4353,
+        "final_1800_novig_prob": 0.410635,
+        "final_1800_ev_pct": 13.864,
+        "interim_clv_pct": -0.218,
+        "status_note": "RE-CONFIRMED_1800"
+      }
     },
     {
       "id": "VZ-20261229-mt_155834860",
@@ -4157,25 +4166,24 @@
       "odds": 2.57,
       "pinnacle_novig_prob": 0.374784,
       "pinnacle_novig_odds": 2.6682,
-      "fair_prob": 0.4406,
+      "fair_prob": 0.4437,
       "ev_pct": 13.234,
       "line_movement": {
-        "early_odds_1200": 2.62,
-        "final_odds_1800": 2.57,
-        "delta_odds": -0.05,
-        "implied_prob_shift_pct": 0.743,
-        "direction": "STABLE",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.57,
+        "final_odds_1800": 2.54,
+        "delta_odds": -0.03,
+        "implied_prob_shift_pct": 0.501,
+        "direction": "STABLE"
       },
-      "kelly_full_pct": 8.429,
+      "kelly_full_pct": 8.247,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 2.107,
       "stake_units": 2.32,
-      "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "scaled_by_daily_cap": true,
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-29T12:43:04+02:00",
-      "updated_eet": "2026-12-29T12:43:04+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -4190,26 +4198,26 @@
       },
       "agent_notes": {
         "agent1_context": {
-          "team_news": "Leeds manager Daniel Farke provided updates on Ampadu, Okafor, and Gudmundsson ahead of the trip to Hull.",
-          "tactics": "Thin public reporting on specific tactical adjustments between Sergej Jakirović and Farke.",
-          "motivation": "Standard Premier League fixture with active media coverage on Leeds' fitness updates.",
-          "weather": "No weather issues reported.",
-          "sentiment": "Focused on Leeds' key player availability."
+          "team_news": "Thin public reporting",
+          "tactics": "Thin public reporting",
+          "motivation": "Thin public reporting",
+          "weather": "Thin public reporting",
+          "sentiment": "Thin public reporting"
         },
         "agent2_pricing": {
-          "fair_prob_pct": 44.06,
-          "pinnacle_novig_prob_pct": 37.48,
-          "ev_pct": 13.234,
+          "fair_prob_pct": 44.37,
+          "pinnacle_novig_prob_pct": 37.98,
+          "ev_pct": 12.7,
           "data_tier": "XG",
-          "thesis": "Hull City at home provides a significant +EV opportunity at +0.25 AH. Despite Leeds' higher table position, the model identifies a strong mispricing against the Pinnacle no-vig probability, supported by stable line movement and a favorable blended probability."
+          "thesis": "Hull City +0.25 home cushion presents a 12.69% EV edge backed by a 44.37% blended probability at 2.54 decimal odds."
         },
         "agent3_risk": {
           "verdict": "APPROVE",
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
-          "kelly_math": "f*=8.43% × 0.25x = 2.11% (2.32 u)"
+          "steam_check": "PASS | 18:00 Update: 2.57 → 2.54 (Interim CLV -2.39%, 18:00 EV +12.70%; earliest @ 2.57 locked for stats)",
+          "kelly_math": "f*=8.25% × 0.25x = 2.06% (2.27 u) | Daily Cap Scale ×0.690 → 1.42% (1.57 u)"
         },
         "agent4_audit": {
           "closing_novig_odds": null,
@@ -4219,7 +4227,17 @@
         }
       },
       "earliest_odds": 2.57,
-      "earliest_captured_eet": "2026-12-29T12:43:04+02:00"
+      "earliest_captured_eet": "2026-12-29T12:43:04+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-29T18:36:15+02:00",
+        "earliest_odds": 2.57,
+        "final_1800_odds": 2.54,
+        "final_1800_novig_odds": 2.633,
+        "final_1800_novig_prob": 0.379792,
+        "final_1800_ev_pct": 12.7,
+        "interim_clv_pct": -2.393,
+        "status_note": "RE-CONFIRMED_1800"
+      }
     },
     {
       "id": "VZ-20261229-mt_895553083",
@@ -4264,10 +4282,10 @@
       "stake_pct": 0.864,
       "stake_units": 0.95,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-29T12:43:04+02:00",
-      "updated_eet": "2026-12-29T12:43:04+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -4302,7 +4320,7 @@
             "LOW_LIQUIDITY"
           ],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
+          "steam_check": "PASS | 18:00 Update [PROMOTED_1800_LOCKED]: @ 2.97 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 2.97 locked for stats)",
           "kelly_math": "f*=5.80% × 0.25x = 1.45% → OPTIONAL tier (LOW_LIQUIDITY): 0.95 u"
         },
         "agent4_audit": {
@@ -4313,96 +4331,17 @@
         }
       },
       "earliest_odds": 2.97,
-      "earliest_captured_eet": "2026-12-29T12:43:04+02:00"
-    },
-    {
-      "id": "VZ-20261229-mt_466280406",
-      "fixture_id": "mt_466280406",
-      "kickoff_eet": "2026-12-29T21:45:00+02:00",
-      "date_eet": "2026-12-29",
-      "home_team": "West Bromwich Albion",
-      "away_team": "Preston North End",
-      "league": "Championship",
-      "country": "England",
-      "league_id": null,
-      "liquidity_tier": "sharp",
-      "bookmaker": "Pinnacle",
-      "data_tier": "XG",
-      "xg_available": true,
-      "risk_tier": "STANDARD",
-      "is_optional": false,
-      "optional_reasons": [],
-      "shortlist_wave": 1,
-      "market_key": "AH::Away::1.0",
-      "market_type": "Asian Handicap",
-      "side": "Away",
-      "line": 1.0,
-      "selection": "Preston North End +1 AH",
-      "odds": 2.21,
-      "pinnacle_novig_prob": 0.437218,
-      "pinnacle_novig_odds": 2.2872,
-      "fair_prob": 0.5008,
-      "ev_pct": 10.677,
-      "line_movement": {
-        "early_odds_1200": 2.21,
-        "final_odds_1800": null,
-        "delta_odds": 0.0,
-        "implied_prob_shift_pct": 0.0,
-        "direction": "BASELINE_1200"
-      },
-      "kelly_full_pct": 8.824,
-      "kelly_multiplier_used": 0.25,
-      "stake_pct": 2.206,
-      "stake_units": 2.43,
-      "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
-      "model_version": "vigzero_v2.0",
-      "created_eet": "2026-12-29T12:43:04+02:00",
-      "updated_eet": "2026-12-29T12:43:04+02:00",
-      "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
-      },
-      "agent_notes": {
-        "agent1_context": {
-          "team_news": "Thin public reporting on specific injuries; previews mention two big lineup decisions.",
-          "tactics": "Thin public reporting on setups between James Morrison and Graham Alexander.",
-          "motivation": "Standard Championship fixture.",
-          "weather": "No weather issues reported.",
-          "sentiment": "Mild lean toward West Brom (Football.com headlines a 2-0 home prediction)."
-        },
-        "agent2_pricing": {
-          "fair_prob_pct": 50.08,
-          "pinnacle_novig_prob_pct": 43.72,
-          "ev_pct": 10.677,
-          "data_tier": "XG",
-          "thesis": "Preston North End +1 AH offers significant value. While West Brom is a strong home side, the blended probability indicates the market is underestimating Preston's resilience, providing a safety net against a narrow home win."
-        },
-        "agent3_risk": {
-          "verdict": "APPROVE",
-          "risk_tier": "STANDARD",
-          "optional_reasons": [],
-          "contrarian_check": "PASS",
-          "steam_check": "PASS",
-          "kelly_math": "f*=8.82% × 0.25x = 2.21% (2.43 u)"
-        },
-        "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
-        }
-      },
-      "earliest_odds": 2.21,
-      "earliest_captured_eet": "2026-12-29T12:43:04+02:00"
+      "earliest_captured_eet": "2026-12-29T12:43:04+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-29T18:36:15+02:00",
+        "earliest_odds": 2.97,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
     },
     {
       "id": "VZ-20261229-mt_150009610",
@@ -4447,10 +4386,10 @@
       "stake_pct": 0.864,
       "stake_units": 0.95,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-29T12:43:04+02:00",
-      "updated_eet": "2026-12-29T12:43:04+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -4485,7 +4424,7 @@
             "LOW_LIQUIDITY"
           ],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
+          "steam_check": "PASS | 18:00 Update [PROMOTED_1800_LOCKED]: @ 2.37 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 2.37 locked for stats)",
           "kelly_math": "f*=7.71% × 0.25x = 1.93% → OPTIONAL tier (LOW_LIQUIDITY): 0.95 u"
         },
         "agent4_audit": {
@@ -4496,7 +4435,17 @@
         }
       },
       "earliest_odds": 2.37,
-      "earliest_captured_eet": "2026-12-29T12:43:04+02:00"
+      "earliest_captured_eet": "2026-12-29T12:43:04+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-29T18:36:15+02:00",
+        "earliest_odds": 2.37,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
     },
     {
       "id": "VZ-20261229-mt_644096943",
@@ -4524,25 +4473,24 @@
       "odds": 3.2,
       "pinnacle_novig_prob": 0.287818,
       "pinnacle_novig_odds": 3.4744,
-      "fair_prob": 0.3433,
+      "fair_prob": 0.3536,
       "ev_pct": 9.856,
       "line_movement": {
-        "early_odds_1200": 3.03,
-        "final_odds_1800": 3.2,
-        "delta_odds": 0.17,
-        "implied_prob_shift_pct": -1.753,
-        "direction": "STEAM_AGAINST",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 3.2,
+        "final_odds_1800": 3.07,
+        "delta_odds": -0.13,
+        "implied_prob_shift_pct": 1.652,
+        "direction": "STEAM_FOR"
       },
-      "kelly_full_pct": 4.48,
+      "kelly_full_pct": 4.133,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 1.12,
       "stake_units": 1.23,
-      "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "scaled_by_daily_cap": true,
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-29T12:43:04+02:00",
-      "updated_eet": "2026-12-29T12:43:04+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -4557,26 +4505,26 @@
       },
       "agent_notes": {
         "agent1_context": {
-          "team_news": "Leicester Mercury reports injury news and return dates for Smallbone, Thomas, and Nelson ahead of the Leyton Orient trip.",
-          "tactics": "Leicester City are predicted to make two changes to their lineup under Russell Martin.",
-          "motivation": "Standard League One fixture with focus on Leicester's rotation and injury returns.",
-          "weather": "No weather issues reported.",
-          "sentiment": "Focused on Leicester City's squad news and predicted changes."
+          "team_news": "Leicester City are guaranteed to be without five players as their squad is confirmed for the trip to Leyton Orient.",
+          "tactics": "Russell Martin's Leicester side will look to dominate possession against Richie Wellens' Leyton Orient.",
+          "motivation": "Leicester are pushing for promotion, while Leyton Orient look for a major scalp at home.",
+          "weather": "Cold evening weather expected in London.",
+          "sentiment": "Optimism for an upset among the home faithful despite Leicester's status."
         },
         "agent2_pricing": {
-          "fair_prob_pct": 34.33,
-          "pinnacle_novig_prob_pct": 28.78,
-          "ev_pct": 9.856,
+          "fair_prob_pct": 35.36,
+          "pinnacle_novig_prob_pct": 30.43,
+          "ev_pct": 8.555,
           "data_tier": "XG",
-          "thesis": "Leicester City is the stronger side, but the current odds for Leyton Orient at 0.0 AH are significantly inflated. The model identifies a strong +EV opportunity on the home side at this price point."
+          "thesis": "Leyton Orient 0.0 AH (DNB) provides strong +EV at 3.07 odds, supported by positive steam and favorable home context against Leicester."
         },
         "agent3_risk": {
           "verdict": "APPROVE",
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
-          "kelly_math": "f*=4.48% × 0.25x = 1.12% (1.23 u)"
+          "steam_check": "PASS | 18:00 Update: 3.20 → 3.07 (Interim CLV -2.61%, 18:00 EV +8.55%; earliest @ 3.20 locked for stats)",
+          "kelly_math": "f*=4.13% × 0.25x = 1.03% (1.14 u) | Daily Cap Scale ×0.690 → 0.71% (0.78 u)"
         },
         "agent4_audit": {
           "closing_novig_odds": null,
@@ -4586,7 +4534,17 @@
         }
       },
       "earliest_odds": 3.2,
-      "earliest_captured_eet": "2026-12-29T12:43:04+02:00"
+      "earliest_captured_eet": "2026-12-29T12:43:04+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-29T18:36:15+02:00",
+        "earliest_odds": 3.2,
+        "final_1800_odds": 3.07,
+        "final_1800_novig_odds": 3.2858,
+        "final_1800_novig_prob": 0.30434,
+        "final_1800_ev_pct": 8.555,
+        "interim_clv_pct": -2.611,
+        "status_note": "RE-CONFIRMED_1800"
+      }
     },
     {
       "id": "VZ-20261229-mt_466259219",
@@ -4617,22 +4575,21 @@
       "fair_prob": 0.4528,
       "ev_pct": 5.955,
       "line_movement": {
-        "early_odds_1200": 1.877,
-        "final_odds_1800": 2.34,
-        "delta_odds": 0.463,
-        "implied_prob_shift_pct": -10.541,
-        "direction": "HEAVY_STEAM_AGAINST",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.34,
+        "final_odds_1800": 2.33,
+        "delta_odds": -0.01,
+        "implied_prob_shift_pct": 0.261,
+        "direction": "STABLE"
       },
       "kelly_full_pct": 4.444,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 1.111,
       "stake_units": 1.22,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-29T12:43:04+02:00",
-      "updated_eet": "2026-12-29T12:43:04+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -4665,7 +4622,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
+          "steam_check": "PASS | 18:00 Update [PROMOTED_1800_STABLE]: 2.34 → 2.33 (Interim CLV -2.65%, 18:00 EV +5.50%; earliest @ 2.34 locked for stats)",
           "kelly_math": "f*=4.44% × 0.25x = 1.11% (1.22 u)"
         },
         "agent4_audit": {
@@ -4676,7 +4633,17 @@
         }
       },
       "earliest_odds": 2.34,
-      "earliest_captured_eet": "2026-12-29T12:43:04+02:00"
+      "earliest_captured_eet": "2026-12-29T12:43:04+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-29T18:36:15+02:00",
+        "earliest_odds": 2.34,
+        "final_1800_odds": 2.33,
+        "final_1800_novig_odds": 2.4037,
+        "final_1800_novig_prob": 0.416024,
+        "final_1800_ev_pct": 5.502,
+        "interim_clv_pct": -2.65,
+        "status_note": "PROMOTED_1800_STABLE"
+      }
     },
     {
       "id": "VZ-20261229-mt_988327970",
@@ -4707,22 +4674,21 @@
       "fair_prob": 0.45,
       "ev_pct": 3.5,
       "line_movement": {
-        "early_odds_1200": 2.68,
-        "final_odds_1800": 2.3,
-        "delta_odds": -0.38,
-        "implied_prob_shift_pct": 6.165,
-        "direction": "HEAVY_STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.3,
+        "final_odds_1800": 2.31,
+        "delta_odds": 0.01,
+        "implied_prob_shift_pct": -0.185,
+        "direction": "STABLE"
       },
       "kelly_full_pct": 2.692,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 0.91,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-29T12:43:04+02:00",
-      "updated_eet": "2026-12-29T12:43:04+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -4755,7 +4721,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
+          "steam_check": "PASS | 18:00 Update [PROMOTED_1800_STABLE]: 2.30 → 2.31 (Interim CLV -4.14%, 18:00 EV +3.95%; earliest @ 2.30 locked for stats)",
           "kelly_math": "f*=2.69% × 0.25x = 0.67% → STANDARD floor 1.00 u (0.91%) (1.00 u)"
         },
         "agent4_audit": {
@@ -4766,7 +4732,17 @@
         }
       },
       "earliest_odds": 2.3,
-      "earliest_captured_eet": "2026-12-29T12:43:04+02:00"
+      "earliest_captured_eet": "2026-12-29T12:43:04+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-29T18:36:15+02:00",
+        "earliest_odds": 2.3,
+        "final_1800_odds": 2.31,
+        "final_1800_novig_odds": 2.3993,
+        "final_1800_novig_prob": 0.416781,
+        "final_1800_ev_pct": 3.95,
+        "interim_clv_pct": -4.139,
+        "status_note": "PROMOTED_1800_STABLE"
+      }
     },
     {
       "id": "VZ-20261229-mt_511948576",
@@ -4797,22 +4773,21 @@
       "fair_prob": 0.521,
       "ev_pct": 3.158,
       "line_movement": {
-        "early_odds_1200": 2.04,
-        "final_odds_1800": 1.98,
-        "delta_odds": -0.06,
-        "implied_prob_shift_pct": 1.485,
-        "direction": "STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 1.98,
+        "final_odds_1800": 2.01,
+        "delta_odds": 0.03,
+        "implied_prob_shift_pct": -0.726,
+        "direction": "STABLE"
       },
       "kelly_full_pct": 3.222,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 0.91,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.0",
       "created_eet": "2026-12-29T12:43:04+02:00",
-      "updated_eet": "2026-12-29T12:43:04+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -4845,7 +4820,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS",
-          "steam_check": "PASS",
+          "steam_check": "PASS | 18:00 Update [PROMOTED_1800_STABLE]: 1.98 → 2.01 (Interim CLV -3.88%, 18:00 EV +4.72%; earliest @ 1.98 locked for stats)",
           "kelly_math": "f*=3.22% × 0.25x = 0.81% → STANDARD floor 1.00 u (0.91%) (1.00 u)"
         },
         "agent4_audit": {
@@ -4856,7 +4831,470 @@
         }
       },
       "earliest_odds": 1.98,
-      "earliest_captured_eet": "2026-12-29T12:43:04+02:00"
+      "earliest_captured_eet": "2026-12-29T12:43:04+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-29T18:36:15+02:00",
+        "earliest_odds": 1.98,
+        "final_1800_odds": 2.01,
+        "final_1800_novig_odds": 2.06,
+        "final_1800_novig_prob": 0.485439,
+        "final_1800_ev_pct": 4.721,
+        "interim_clv_pct": -3.883,
+        "status_note": "PROMOTED_1800_STABLE"
+      }
+    },
+    {
+      "id": "VZ-20261229-mt_200197727",
+      "fixture_id": "mt_200197727",
+      "kickoff_eet": "2026-12-29T19:45:00+02:00",
+      "date_eet": "2026-12-29",
+      "home_team": "Hapoel Petach Tikva",
+      "away_team": "Maccabi Haifa",
+      "league": "Israeli Premier League",
+      "country": "Israel",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 1.0,
+      "selection": "Hapoel Petach Tikva +1 AH",
+      "odds": 2.42,
+      "pinnacle_novig_prob": 0.388575,
+      "pinnacle_novig_odds": 2.5735,
+      "fair_prob": 0.5077,
+      "ev_pct": 22.863,
+      "line_movement": {
+        "early_odds_1200": 2.57,
+        "final_odds_1800": 2.42,
+        "delta_odds": -0.15,
+        "implied_prob_shift_pct": 2.534,
+        "direction": "HEAVY_STEAM_FOR"
+      },
+      "kelly_full_pct": 16.101,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.597,
+      "stake_units": 0.66,
+      "scaled_by_daily_cap": true,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.0",
+      "created_eet": "2026-12-29T18:36:15+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Hapoel Petach Tikva host Maccabi Haifa with squad selections finalized.",
+          "tactics": "Maccabi Haifa will look to dictate play through midfield against a resilient home defense.",
+          "motivation": "Maccabi Haifa continue their push at the top of the Israeli Premier League.",
+          "weather": "Clear evening conditions expected.",
+          "sentiment": "Expectation heavily favors the visiting side."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 50.77,
+          "pinnacle_novig_prob_pct": 38.86,
+          "ev_pct": 22.863,
+          "data_tier": "XG",
+          "thesis": "Strong +EV home underdog cushion (+1 AH) supported by heavy steam and Bayesian blend against Maccabi Haifa."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS",
+          "kelly_math": "f*=16.10% × 0.25x = 4.03% → OPTIONAL tier (LOW_LIQUIDITY): 0.95 u | Daily Cap Scale ×0.690 → 0.60% (0.66 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.42,
+      "earliest_captured_eet": "2026-12-29T18:36:15+02:00"
+    },
+    {
+      "id": "VZ-20261229-mt_899742703",
+      "fixture_id": "mt_899742703",
+      "kickoff_eet": "2026-12-29T22:15:00+02:00",
+      "date_eet": "2026-12-29",
+      "home_team": "Everton",
+      "away_team": "Manchester City",
+      "league": "Premier League",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::0.25",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 0.25,
+      "selection": "Everton +0.25 AH",
+      "odds": 2.95,
+      "pinnacle_novig_prob": 0.320524,
+      "pinnacle_novig_odds": 3.1199,
+      "fair_prob": 0.3951,
+      "ev_pct": 16.555,
+      "line_movement": {
+        "early_odds_1200": 2.94,
+        "final_odds_1800": 2.95,
+        "delta_odds": 0.01,
+        "implied_prob_shift_pct": -0.106,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 8.489,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 1.465,
+      "stake_units": 1.61,
+      "scaled_by_daily_cap": true,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.0",
+      "created_eet": "2026-12-29T18:36:15+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Everton face Manchester City with Enzo Maresca's side dealing with a goalkeeper dilemma regarding Donnarumma.",
+          "tactics": "Manchester City will dominate possession while David Moyes sets Everton up to hit on the counter.",
+          "motivation": "Everton look to pull off an upset at home against the league heavyweights.",
+          "weather": "Cold and crisp winter evening on Merseyside.",
+          "sentiment": "High anticipation and nervous tension for the home supporters."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 39.51,
+          "pinnacle_novig_prob_pct": 32.05,
+          "ev_pct": 16.555,
+          "data_tier": "XG",
+          "thesis": "Everton +0.25 AH provides robust +EV draw-protected positioning against Manchester City under Moyes' tactical setup."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS",
+          "kelly_math": "f*=8.49% × 0.25x = 2.12% (2.33 u) | Daily Cap Scale ×0.690 → 1.47% (1.61 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.95,
+      "earliest_captured_eet": "2026-12-29T18:36:15+02:00"
+    },
+    {
+      "id": "VZ-20261229-mt_511974459",
+      "fixture_id": "mt_511974459",
+      "kickoff_eet": "2026-12-29T20:00:00+02:00",
+      "date_eet": "2026-12-29",
+      "home_team": "Beitar Jerusalem",
+      "away_team": "Bnei Sakhnin",
+      "league": "Israeli Premier League",
+      "country": "Israel",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::0.25",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 0.25,
+      "selection": "Bnei Sakhnin +0.25 AH",
+      "odds": 2.93,
+      "pinnacle_novig_prob": 0.311628,
+      "pinnacle_novig_odds": 3.209,
+      "fair_prob": 0.3753,
+      "ev_pct": 9.963,
+      "line_movement": {
+        "early_odds_1200": 3.29,
+        "final_odds_1800": 2.93,
+        "delta_odds": -0.36,
+        "implied_prob_shift_pct": 3.817,
+        "direction": "HEAVY_STEAM_FOR"
+      },
+      "kelly_full_pct": 5.162,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.597,
+      "stake_units": 0.66,
+      "scaled_by_daily_cap": true,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.0",
+      "created_eet": "2026-12-29T18:36:15+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Beitar Jerusalem prepare to face Bnei Sakhnin in the Israeli Premier League.",
+          "tactics": "Almog Cohen's Beitar will look to press high against Yossi Abukasis' well-organized visitors.",
+          "motivation": "Both clubs need a win to maintain their respective league ambitions.",
+          "weather": "Mild evening conditions in Israel.",
+          "sentiment": "High stakes match with fierce rival undertones."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 37.53,
+          "pinnacle_novig_prob_pct": 31.16,
+          "ev_pct": 9.963,
+          "data_tier": "XG",
+          "thesis": "Bnei Sakhnin +0.25 AH offers strong +EV (9.95%) supported by heavy steam and solid defensive metrics."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS",
+          "kelly_math": "f*=5.16% × 0.25x = 1.29% → OPTIONAL tier (LOW_LIQUIDITY): 0.95 u | Daily Cap Scale ×0.690 → 0.60% (0.66 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.93,
+      "earliest_captured_eet": "2026-12-29T18:36:15+02:00"
+    },
+    {
+      "id": "VZ-20261229-mt_466219074",
+      "fixture_id": "mt_466219074",
+      "kickoff_eet": "2026-12-29T21:45:00+02:00",
+      "date_eet": "2026-12-29",
+      "home_team": "Newport County",
+      "away_team": "Shrewsbury Town",
+      "league": "League Two",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::0.0",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 0.0,
+      "selection": "Shrewsbury Town 0.0 AH",
+      "odds": 3.04,
+      "pinnacle_novig_prob": 0.303151,
+      "pinnacle_novig_odds": 3.2987,
+      "fair_prob": 0.3577,
+      "ev_pct": 8.741,
+      "line_movement": {
+        "early_odds_1200": 3.0,
+        "final_odds_1800": 3.04,
+        "delta_odds": 0.04,
+        "implied_prob_shift_pct": -0.366,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 4.285,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.739,
+      "stake_units": 0.81,
+      "scaled_by_daily_cap": true,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.0",
+      "created_eet": "2026-12-29T18:36:15+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting",
+          "tactics": "Thin public reporting",
+          "motivation": "Thin public reporting",
+          "weather": "Thin public reporting",
+          "sentiment": "Thin public reporting"
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 35.77,
+          "pinnacle_novig_prob_pct": 30.32,
+          "ev_pct": 8.741,
+          "data_tier": "XG",
+          "thesis": "Draw-protected DNB value on Shrewsbury Town with +8.75% blended EV comfortably clearing the sharp threshold."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS",
+          "kelly_math": "f*=4.28% × 0.25x = 1.07% (1.18 u) | Daily Cap Scale ×0.690 → 0.74% (0.81 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 3.04,
+      "earliest_captured_eet": "2026-12-29T18:36:15+02:00"
+    },
+    {
+      "id": "VZ-20261229-mt_155874960",
+      "fixture_id": "mt_155874960",
+      "kickoff_eet": "2026-12-29T21:45:00+02:00",
+      "date_eet": "2026-12-29",
+      "home_team": "Rochdale",
+      "away_team": "Salford City",
+      "league": "League Two",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::0.0",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 0.0,
+      "selection": "Rochdale 0.0 AH",
+      "odds": 2.69,
+      "pinnacle_novig_prob": 0.345794,
+      "pinnacle_novig_odds": 2.8919,
+      "fair_prob": 0.4014,
+      "ev_pct": 7.977,
+      "line_movement": {
+        "early_odds_1200": 2.74,
+        "final_odds_1800": 2.69,
+        "delta_odds": -0.05,
+        "implied_prob_shift_pct": 0.672,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 4.72,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.815,
+      "stake_units": 0.9,
+      "scaled_by_daily_cap": true,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.0",
+      "created_eet": "2026-12-29T18:36:15+02:00",
+      "updated_eet": "2026-12-29T18:36:15+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Rochdale and Salford City have released preliminary line-up expectations.",
+          "tactics": "An open League Two contest with both managers pushing for an attacking approach.",
+          "motivation": "Festive period points are crucial for both clubs' promotion aspirations.",
+          "weather": "Cold and damp conditions expected.",
+          "sentiment": "Balanced expectations from pundits."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 40.14,
+          "pinnacle_novig_prob_pct": 34.58,
+          "ev_pct": 7.977,
+          "data_tier": "XG",
+          "thesis": "The model identifies a significant mispricing in the 0.0 AH market. With a blended probability of 40.14% against the market's implied 34.58%, the 7.98% EV edge is robust for a League Two fixture where home advantage and recent form metrics suggest Rochdale is undervalued."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS",
+          "kelly_math": "f*=4.72% × 0.25x = 1.18% (1.30 u) | Daily Cap Scale ×0.690 → 0.81% (0.90 u)"
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.69,
+      "earliest_captured_eet": "2026-12-29T18:36:15+02:00"
     }
   ],
   "optional_stats": {
@@ -4872,8 +5310,8 @@
     "avg_clv_pct": -7.448,
     "avg_brier": 0.2344,
     "avg_ev_pct": 4.455,
-    "open_count": 2,
-    "open_units": 1.9,
+    "open_count": 4,
+    "open_units": 3.22,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 11,
