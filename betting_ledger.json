@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.1",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-30T11:18:14+02:00",
+  "last_sync_eet": "2026-12-30T12:07:52+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 110.4809,
@@ -5640,6 +5640,192 @@
       },
       "earliest_odds": 2.19,
       "earliest_captured_eet": "2026-12-30T11:18:14+02:00"
+    },
+    {
+      "id": "VZ-20261230-mt_157046678",
+      "fixture_id": "mt_157046678",
+      "kickoff_eet": "2026-12-30T18:00:00+02:00",
+      "date_eet": "2026-12-30",
+      "home_team": "Widad Temara",
+      "away_team": "Raja Club Athletic",
+      "league": "Botola Pro",
+      "country": "Morocco",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::0.0",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 0.0,
+      "selection": "Widad Temara 0.0 AH",
+      "odds": 2.05,
+      "pinnacle_novig_prob": 0.458174,
+      "pinnacle_novig_odds": 2.1826,
+      "fair_prob": 0.508,
+      "ev_pct": 4.14,
+      "line_movement": {
+        "early_odds_1200": 2.41,
+        "final_odds_1800": 2.05,
+        "delta_odds": -0.36,
+        "implied_prob_shift_pct": 7.287,
+        "direction": "HEAVY_STEAM_FOR",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 3.943,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.742,
+      "stake_units": 0.82,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2026-12-30T12:07:52+02:00",
+      "updated_eet": "2026-12-30T12:07:52+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Raja Club Athletic's Guendouz has returned to training and is nearing a comeback from injury.",
+          "tactics": "Widad Temara are coming off a tight draw against Ittihad Riadi Tanger on Dec 27.",
+          "motivation": "Raja Club Athletic are riding high after winning the Casablanca derby against Wydad, with players even donating their derby win bonuses to a late former teammate's family.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Positive sentiment surrounds Raja following their derby victory and Guendouz's return to training."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 50.8,
+          "pinnacle_novig_prob_pct": 45.82,
+          "ev_pct": 4.14,
+          "data_tier": "XG",
+          "thesis": "Brand-name fade + xG regression spot with massive Pinnacle sharp confirmation (+7.29% steam on Widad Temara 0.0 AH from 2.41 to 2.05; -5.93% against Raja 1X2). Raja Club Athletic (9th) are riding high off an emotional Casablanca derby win over Wydad, but their underlying metrics are worse than 14th-place Widad Temara (xGD/m -0.511 vs -0.411) and are heavily inflated by unsustainable finishing (G-xG +3.83 across 10 games). Widad Temara draw frequently (DDDLD), making 0.0 AH DNB the optimal draw-protected structure with strong xG support (lambdas 1.32 vs 1.09)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS: Genuine contrarian fade of brand-name Raja following emotional derby win.",
+          "steam_check": "PASS: Heavy sharp steam for Widad Temara 0.0 AH (+7.29%).",
+          "kelly_math": "f*=3.94% × 0.25x = 0.99% → OPTIONAL tier (LOW_LIQUIDITY): 0.82 u",
+          "audit_summary": "Approved. Classic brand-name fade of Raja with robust sharp steam and DNB protection."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.05,
+      "earliest_captured_eet": "2026-12-30T12:07:52+02:00"
+    },
+    {
+      "id": "VZ-20261230-mt_988360324",
+      "fixture_id": "mt_988360324",
+      "kickoff_eet": "2026-12-30T22:15:00+02:00",
+      "date_eet": "2026-12-30",
+      "home_team": "Ipswich Town",
+      "away_team": "Chelsea",
+      "league": "Premier League",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "OU::Under::2.75",
+      "market_type": "Over/Under",
+      "side": "Under",
+      "line": 2.75,
+      "selection": "Under 2.75 Goals",
+      "odds": 1.833,
+      "pinnacle_novig_prob": 0.533917,
+      "pinnacle_novig_odds": 1.873,
+      "fair_prob": 0.562,
+      "ev_pct": 3.015,
+      "line_movement": {
+        "early_odds_1200": 2.12,
+        "final_odds_1800": 1.833,
+        "delta_odds": -0.287,
+        "implied_prob_shift_pct": 7.386,
+        "direction": "HEAVY_STEAM_FOR",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 3.619,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.905,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2026-12-30T12:07:52+02:00",
+      "updated_eet": "2026-12-30T12:07:52+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Chelsea's João Pedro received a positive knee scan, leaving Xabi Alonso with a selection dilemma ahead of kickoff. Ipswich face Brentford on Dec 26 prior to this match.",
+          "tactics": "Both sides are navigating a busy holiday schedule with rotation likely.",
+          "motivation": "Ipswich are experiencing off-field managerial disruption, with reports of advanced talks to bring in Carlos Corberán (and earlier mentions of Anthony Barry) as head coach.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Media focus is split between João Pedro's fitness for Chelsea and Ipswich's looming managerial change."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 56.2,
+          "pinnacle_novig_prob_pct": 53.39,
+          "ev_pct": 3.015,
+          "data_tier": "XG",
+          "thesis": "Strong xG Regression archetype paired with heavy sharp steam (+7.39% implied probability shift from 2.12 opening to 1.833 on Under 2.75, mirrored across Under 2.5 at +6.83%). The opener anchored on Chelsea's inflated actual goals (1.94 GF / 1.77 GA per match), masking a massive +9.28 G-xG finishing overperformance. Underlying xG paints a far tighter match (Chelsea 1.40 xGF / 1.43 xGA; Ipswich 1.03 xGF / 1.66 xGA; Poisson lambdas 1.35 vs 1.37). Busy festive schedule rotation and Ipswich's off-field managerial disruption further suppress attacking cohesion. Taking the 2.75 line at low vig (2.40%) adds half-loss protection at exactly 3 goals while clearing the +2.0% sharp EV hurdle."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: Fades Chelsea actual goals inflation; no public hype trap.",
+          "steam_check": "PASS: Heavy sharp steam for Under 2.75 (+7.39%).",
+          "kelly_math": "f*=3.62% × 0.25x = 0.90% (1.00 u)",
+          "audit_summary": "Approved. Strong xG regression and heavy sharp confirmation on Under 2.75."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.833,
+      "earliest_captured_eet": "2026-12-30T12:07:52+02:00"
     }
   ],
   "optional_stats": {
@@ -5655,8 +5841,8 @@
     "avg_clv_pct": -7.482,
     "avg_brier": 0.2241,
     "avg_ev_pct": 6.386,
-    "open_count": 0,
-    "open_units": 0,
+    "open_count": 1,
+    "open_units": 0.82,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 15,
