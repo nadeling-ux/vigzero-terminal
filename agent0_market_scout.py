@@ -236,20 +236,24 @@ def utc_to_sofia_iso(utc_iso: str) -> str:
         return utc_iso
 
 
-def compute_scan_window(date_str: str, overlap_minutes: int = 30) -> Tuple[datetime, datetime]:
+def compute_scan_window(
+    date_str: str,
+    overlap_minutes: int = 30,
+    start_hour: int = 12,
+    start_minute: int = 0,
+) -> Tuple[datetime, datetime]:
     """
     Compute the DST-safe Europe/Sofia wall-clock scan window:
-      [date_str 12:00:00 Europe/Sofia, next_day (12:00 + overlap_minutes) Europe/Sofia)
+      [date_str HH:MM:00 Europe/Sofia, next_day (HH:MM + overlap_minutes) Europe/Sofia)
 
     Using explicit local wall-clock dates (instead of +24h) prevents a 1-hour blind spot on
-    autumn DST fall-back days, and the 30-minute overlap past tomorrow's 12:00 guarantees
-    that fixtures kicking off at 12:00–12:29 tomorrow are never dropped by cloud-schedule
-    jitter (0–15 min) or the 10-minute pre-kickoff lock.
+    autumn DST fall-back days, and the 30-minute overlap past tomorrow's early scan guarantees
+    that seam fixtures are never dropped by cloud-schedule jitter or the 10-minute pre-kickoff lock.
     """
-    start_dt = datetime.fromisoformat(f"{date_str}T12:00:00").replace(tzinfo=SOFIA_TZ)
+    start_dt = datetime.fromisoformat(f"{date_str}T{start_hour:02d}:{start_minute:02d}:00").replace(tzinfo=SOFIA_TZ)
     next_date = (start_dt.date() + timedelta(days=1)).isoformat()
-    end_noon = datetime.fromisoformat(f"{next_date}T12:00:00").replace(tzinfo=SOFIA_TZ)
-    end_dt = end_noon + timedelta(minutes=overlap_minutes)
+    end_anchor = datetime.fromisoformat(f"{next_date}T{start_hour:02d}:{start_minute:02d}:00").replace(tzinfo=SOFIA_TZ)
+    end_dt = end_anchor + timedelta(minutes=overlap_minutes)
     return start_dt, end_dt
 
 
@@ -971,9 +975,8 @@ def run_slate_scan(
         save_json(comp_cache_path, {"cached_at_eet": iso_sofia(), "competitions": comp_map})
 
     # DST-safe rolling 24h window with 30-minute seam overlap:
-    # [date_str 12:00:00 Sofia, next_day 12:30:00 Sofia) so cloud-schedule jitter (0–15 min)
-    # and the 10-min pre-kickoff lock NEVER drop 12:00–12:29 next-day kickoffs.
-    window_start, window_end = compute_scan_window(date_str, overlap_minutes=30)
+    # [date_str 11:30:00 Sofia, next_day 12:00:00 Sofia) matching the 11:30 / 17:15 / 20:45 schedule
+    window_start, window_end = compute_scan_window(date_str, overlap_minutes=30, start_hour=11, start_minute=30)
     next_date_str = window_end.strftime("%Y-%m-%d")
 
     utc_off = sofia_utc_offset(date_str)
@@ -1173,6 +1176,14 @@ def run_slate_scan(
                 "markets": parsed["markets"],
                 "selections": selection_index,
             }
+        elif mode == "mid":
+            snap_entry["mid_1715"] = {
+                "captured_eet": now_iso,
+                "bookmaker": parsed["bookmaker"],
+                "is_pinnacle": is_pinnacle,
+                "markets": parsed["markets"],
+                "selections": selection_index,
+            }
         else:
             snap_entry["final_1800"] = {
                 "captured_eet": now_iso,
@@ -1183,11 +1194,12 @@ def run_slate_scan(
             }
 
         early_sels = (snap_entry.get("early_1200") or snap_entry.get("early_1230") or {}).get("selections", {})
+        mid_sels = (snap_entry.get("mid_1715") or {}).get("selections", {})
         enriched_selections: List[Dict[str, Any]] = []
         for sel in parsed["qualifying_selections"]:
             mk = sel["market_key"]
-            early_ref = early_sels.get(mk)
-            if mode == "final":
+            early_ref = early_sels.get(mk) or (mid_sels.get(mk) if mode == "final" else None)
+            if mode in ("mid", "final"):
                 ref_odds = early_ref["odds"] if early_ref else sel.get("opening_odds")
                 ref_prob = early_ref["novig_prob"] if early_ref else None
                 lm = classify_line_movement(ref_odds, sel["odds"], ref_prob, sel["novig_prob"])
@@ -1202,7 +1214,7 @@ def run_slate_scan(
                         "final_odds_1800": None,
                         "delta_odds": 0.0,
                         "implied_prob_shift_pct": 0.0,
-                        "direction": "BASELINE_1200",
+                        "direction": "BASELINE_1130",
                     }
             sel_out = dict(sel)
             sel_out["line_movement"] = lm
@@ -1405,7 +1417,7 @@ def _lookup_snapshot_novig(bet: Dict[str, Any], snapshots_doc: Dict[str, Any]) -
                 day_entry = d_map[mid]
                 break
     if day_entry:
-        for slot in ("closing", "final_1800", "final_1730", "early_1200", "early_1230"):
+        for slot in ("closing", "final_1800", "mid_1715", "final_1730", "early_1200", "early_1230"):
             slot_data = day_entry.get(slot) or {}
             sels = slot_data.get("selections") or {}
             if market_key and market_key in sels:
@@ -1504,9 +1516,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="VIGZERO Agent 0 — TheStatsAPI Market, Steam & xG Scout")
     parser.add_argument(
         "--mode",
-        choices=["early", "final", "settle", "healthcheck"],
+        choices=["early", "mid", "final", "settle", "healthcheck"],
         required=True,
-        help="Execution mode: early (12:00 EET), final (18:00 EET), settle (90m scores & closing Pinnacle odds), healthcheck",
+        help="Execution mode: early (11:30 EET), mid (17:15 EET), final (20:45 EET), settle (90m scores & closing Pinnacle odds), healthcheck",
     )
     parser.add_argument(
         "--date",
@@ -1547,7 +1559,7 @@ def main() -> int:
         )
         return 0
 
-    if args.mode in ("early", "final"):
+    if args.mode in ("early", "mid", "final"):
         slate = run_slate_scan(
             args.mode,
             args.date,

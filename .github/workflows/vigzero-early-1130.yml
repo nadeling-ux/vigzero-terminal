@@ -1,0 +1,91 @@
+name: "VIGZERO 11:30 EET — Background 5-Agent Early Scan"
+
+on:
+  schedule:
+    # Off-peak :17 trigger avoids GitHub Actions :00 queue spikes,
+    # starting ~11:20 Sofia so full 5-agent scan & dashboard deploy finish ~11:30 Sofia.
+    # 11:17 Europe/Sofia = 09:17 UTC (EET winter) / 08:17 UTC (EEST summer)
+    - cron: "17 8 * * *"
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vigzero-syndicate-run
+  cancel-in-progress: false
+
+jobs:
+  early-syndicate-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check Europe/Sofia local window (DST guard)
+        id: tz_guard
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          SOFIA_HM=$((10#$(TZ="Europe/Sofia" date +%H%M)))
+          echo "Current Europe/Sofia HHMM: $SOFIA_HM"
+          # Exact 1-hour disjoint window (11:15..12:14 Sofia) handles up to 57m cron lag with zero double-runs across EET/EEST
+          if [ "$SOFIA_HM" -ge 1115 ] && [ "$SOFIA_HM" -le 1214 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.tz_guard.outputs.run == 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        if: steps.tz_guard.outputs.run == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        if: steps.tz_guard.outputs.run == 'true'
+        run: pip install --quiet -r requirements.txt
+
+      - name: Run Headless 5-Agent Early Pass (11:30 EET)
+        if: steps.tz_guard.outputs.run == 'true'
+        env:
+          PYTHONUNBUFFERED: "1"
+          THESTATSAPI_API_KEY: ${{ secrets.THESTATSAPI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$THESTATSAPI_API_KEY" ]; then
+            echo "::warning::THESTATSAPI_API_KEY secret is not set in GitHub Actions Repository Secrets; skipping run."
+            exit 0
+          fi
+          python3 -u vigzero_cloud_runner.py --mode early
+
+      - name: Commit & push updated dashboard ledgers (guaranteed retry)
+        if: always() && steps.tz_guard.outputs.run == 'true'
+        run: |
+          git config user.name "vigzero-syndicate[bot]"
+          git config user.email "vigzero-syndicate[bot]@users.noreply.github.com"
+          git add betting_ledger.json odds_snapshots.json rules_changelog.json competitions_cache.json
+          if ! git diff --cached --quiet; then
+            git commit -m "syndicate(early): $(TZ=Europe/Sofia date +%Y-%m-%d) 11:30 EET background scan"
+            PUSHED=false
+            for i in 1 2 3; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                PUSHED=true
+                break
+              fi
+              sleep 5
+            done
+            if [ "$PUSHED" != "true" ]; then
+              echo "::error::Failed to push early ledger update after 3 retries."
+              exit 1
+            fi
+          else
+            echo "No ledger or snapshot changes to commit."
+          fi

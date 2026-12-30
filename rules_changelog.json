@@ -1,6 +1,6 @@
 {
-  "current_version": "vigzero_v2.0",
-  "last_audit_eet": "2026-12-29T12:34:34+02:00",
+  "current_version": "vigzero_v2.1",
+  "last_audit_eet": "2026-12-30T11:05:00+02:00",
   "active_rules": {
     "bet_type": "SINGLES_ONLY",
     "allowed_markets": [
@@ -25,6 +25,12 @@
       "ban_minus_half_ah": true,
       "ban_steep_favorite_ah_at_or_below": -1.25,
       "steep_ah_override_min_steam_pct": 1.5
+    },
+    "context_and_calibration": {
+      "require_rich_news_for_standard": true,
+      "thin_news_steam_override_pct": 2.0,
+      "block_thin_news_low_liquidity": true,
+      "max_kelly_prob_edge_pp": 6.0
     },
     "anti_overfitting": {
       "min_settled_bets_before_any_change": 20,
@@ -97,6 +103,26 @@
         "handicap_guardrails.ban_steep_favorite_ah_at_or_below: null -> -1.25",
         "optional_rules.require_sharp_liquidity_for_fallback: false -> true",
         "optional_rules.min_ev_pct_fair_price: 0.5 -> 0.0 (sharp liquid leagues only, 0.50-0.85u)"
+      ]
+    },
+    {
+      "version": "vigzero_v2.1",
+      "timestamp_eet": "2026-12-30T11:05:00+02:00",
+      "author": "First-10 Giant-Killer Audit & 3x Schedule Upgrade",
+      "change_type": "METHODOLOGY_UPGRADE",
+      "summary": "36-bet autopsy proved RICH NEWS official picks went 9W-3L-2V (+13.20u, +97.0% ROI) vs THIN NEWS 1W-5L-1V (-3.27u, -59.1% ROI), and 1X2 official picks went 6W-2L (+114.8% ROI, +1.69% CLV). Upgraded: (1) Agent 1 3-pronged fresh (7d) club-normalized RSS scout eliminating false thin reporting; (2) Rich-News Gate demoting thin-news picks without >=+2.0% steam to OPTIONAL (<=0.75u) and blocking thin-news low-liquidity bets; (3) Calibrated 70/30 Bayesian prior + +6pp Kelly prob-edge sanity cap preventing phantom +15-23% Poisson stake spikes; (4) Hard injury-crisis contradiction veto & First-10 Giant-Killer archetype playbook (active 1X2 surprises + draw-protected AH); (5) Upgraded cloud schedule to 3 daily Europe/Sofia passes: 11:30 Early, 17:15 Mid Steam, 20:45 Late Lineups.",
+      "metrics_snapshot": {
+        "total_settled": 18,
+        "avg_clv_pct": -2.32,
+        "avg_brier": 0.2756,
+        "bankroll": 109.9311
+      },
+      "diffs": [
+        "context_and_calibration.require_rich_news_for_standard: true",
+        "context_and_calibration.block_thin_news_low_liquidity: true",
+        "context_and_calibration.max_kelly_prob_edge_pp: 6.0",
+        "prescreen.poisson_w: 0.38 -> 0.30 (calibrated 70/30 prior)",
+        "schedule: 12:00/18:00 -> 11:30/17:15/20:45 Europe/Sofia"
       ]
     }
   ]

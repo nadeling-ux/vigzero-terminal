@@ -200,6 +200,31 @@ def is_optional_bet(bet: Dict[str, Any]) -> bool:
     return bool(bet.get("is_optional") is True or str(bet.get("risk_tier") or "").upper() == "OPTIONAL")
 
 
+def _is_thin_news(agent1_context: Optional[Dict[str, Any]]) -> bool:
+    """Detect fixtures where Agent 1 found no verifiable matchday team news/context."""
+    if not isinstance(agent1_context, dict) or not agent1_context:
+        return False
+    news = str(agent1_context.get("team_news") or "").strip().lower()
+    if not news:
+        return True
+    thin_markers = (
+        "thin public reporting",
+        "no relevant team news",
+        "no confirmed injury",
+        "no specific injury",
+        "no injury or lineup news",
+        "headlines contain no",
+        "minimal media coverage",
+        "unavailable",
+    )
+    if any(m in news for m in thin_markers):
+        concrete_tokens = ("missing", "suspended", "ruled out", "injured", "out for", "fines", "bans", "sacked", "winning streak", "unbeaten")
+        if len(news) >= 95 and any(tok in news for tok in concrete_tokens):
+            return False
+        return True
+    return len(news) < 22
+
+
 def evaluate_and_size_slate(
     proposals: List[Dict[str, Any]],
     ledger: Dict[str, Any],
@@ -217,6 +242,7 @@ def evaluate_and_size_slate(
     rules = rules_doc.get("active_rules", {})
     opt_rules = rules.get("optional_rules") or {}
     hc_rules = rules.get("handicap_guardrails") or {}
+    ctx_rules = rules.get("context_and_calibration") or {}
     opt_fallback_min_ev = float(opt_rules.get("min_ev_pct_fair_price", opt_rules.get("min_ev_pct_fallback", 0.5)))
     opt_fallback_max_u = float(opt_rules.get("fair_price_max_stake_units", opt_rules.get("fallback_max_stake_units", 0.75)))
     opt_max_u = float(opt_rules.get("max_stake_units", 0.95))
@@ -225,6 +251,10 @@ def evaluate_and_size_slate(
     ban_minus_half_ah = bool(hc_rules.get("ban_minus_half_ah", False))
     steep_ah_thresh = hc_rules.get("ban_steep_favorite_ah_at_or_below")
     steep_ah_override_steam = float(hc_rules.get("steep_ah_override_min_steam_pct", 1.5))
+    require_rich_news_std = bool(ctx_rules.get("require_rich_news_for_standard", False))
+    thin_news_steam_override = float(ctx_rules.get("thin_news_steam_override_pct", 2.0))
+    block_thin_low_liq = bool(ctx_rules.get("block_thin_news_low_liquidity", False))
+    max_kelly_prob_edge_pp = ctx_rules.get("max_kelly_prob_edge_pp")
 
     bk = refresh_bankroll_state(ledger, rules)
     bankroll = bk["current"]
@@ -272,6 +302,9 @@ def evaluate_and_size_slate(
         lm = prop.get("line_movement") or {}
         shift_pct = lm.get("implied_prob_shift_pct")
         line_val = prop.get("line")
+        agent1 = prop.get("agent1_context") or {}
+        thin_news = _is_thin_news(agent1)
+        has_strong_steam_for = shift_pct is not None and float(shift_pct) >= thin_news_steam_override
 
         if bet_type != "SINGLE":
             reasons.append("PARLAY_FORBIDDEN_SINGLES_ONLY")
@@ -298,6 +331,10 @@ def evaluate_and_size_slate(
                             f"BANNED_STEEP_FAVORITE_AH ({ah_line:g} <= {float(steep_ah_thresh):g}; requires supportive steam >= +{steep_ah_override_steam:.1f}%)"
                         )
 
+        # VIGZERO v2.1 Rich-News Gate: block blind thin-news bets in low-liquidity leagues without strong steam
+        if block_thin_low_liq and thin_news and liquidity_tier != "sharp" and not has_strong_steam_for:
+            reasons.append(f"THIN_NEWS_LOW_LIQUIDITY_BLOCKED ({league})")
+
         ev_pct = compute_ev_pct(odds, fair_prob) if odds > 1.0 else -100.0
         min_ev_floor, block_reason = _get_min_ev_floor(league, country, market_type, liquidity_tier, rules)
         effective_ev_floor = opt_fallback_min_ev if (is_fallback_opt and block_reason is None) else min_ev_floor
@@ -315,8 +352,8 @@ def evaluate_and_size_slate(
             reasons.append("CORRELATION_LIMIT_1_PER_FIXTURE")
         elif fixture_id in existing_open_by_fixture:
             existing = existing_open_by_fixture[fixture_id]
-            # On final pass, allow confirming/updating an earlier PROVISIONAL bet on the same fixture
-            if not (pass_mode == "final" and existing.get("status") == "PROVISIONAL"):
+            # On mid/final pass, allow confirming/updating an earlier PROVISIONAL bet on the same fixture
+            if not (pass_mode in ("mid", "final") and existing.get("status") == "PROVISIONAL"):
                 reasons.append("FIXTURE_ALREADY_ACTIVE_IN_LEDGER")
 
         # Agent 3 qualitative vetoes
@@ -326,7 +363,7 @@ def evaluate_and_size_slate(
         if risk_input.get("contrarian_veto") is True:
             reasons.append("CONTRARIAN_PUBLIC_HYPE_VETO")
 
-        # Pinnacle reverse-steam check (12:00 -> 18:00)
+        # Pinnacle reverse-steam check (11:30 -> 17:15 -> 20:45)
         steam_modifier = 1.0
         steam_note = risk_input.get("steam_check") or "PASS — Stable Pinnacle pricing"
         if is_fallback_opt and opt_require_sharp_fallback and shift_pct is not None and float(shift_pct) <= -1.2:
@@ -340,8 +377,20 @@ def evaluate_and_size_slate(
                     steam_modifier = 0.5
                     steam_note = f"CAUTION (0.5x STAKE) — Sharp steam against ({shift_pct:+.2f}% shift) without public news"
 
-        # Fractional Kelly sizing
-        full_kelly_frac = compute_full_kelly_fraction(odds, fair_prob)
+        # VIGZERO v2.1 Calibrated Fractional Kelly sizing
+        kelly_prob = fair_prob
+        kelly_prob_capped = False
+        if (
+            max_kelly_prob_edge_pp is not None
+            and pinnacle_prob > 0.0
+            and not (shift_pct is not None and float(shift_pct) >= 1.5 and not thin_news)
+        ):
+            max_prob = min(0.95, pinnacle_prob + (float(max_kelly_prob_edge_pp) / 100.0))
+            if kelly_prob > max_prob:
+                kelly_prob = max_prob
+                kelly_prob_capped = True
+
+        full_kelly_frac = compute_full_kelly_fraction(odds, kelly_prob)
         raw_stake_pct = full_kelly_frac * active_kelly * steam_modifier * 100.0
         if not reasons and not is_fallback_opt and raw_stake_pct < min_bet_pct:
             reasons.append(f"STAKE_BELOW_MIN_FLOOR ({raw_stake_pct:.2f}% < {min_bet_pct:.1f}%)")
@@ -375,6 +424,8 @@ def evaluate_and_size_slate(
             optional_reasons.append("HIGH_CONFIDENCE_FAIR_PRICE")
         elif is_fallback_opt:
             optional_reasons.append("OPTIONAL_FALLBACK_SLATE")
+        if require_rich_news_std and thin_news and not has_strong_steam_for:
+            optional_reasons.append("THIN_NEWS_NO_STEAM")
         if not xg_available_flag or data_tier == "NON_XG":
             optional_reasons.append("NO_XG_DATA")
         if min_sample_m is not None and int(min_sample_m) > 0 and int(min_sample_m) < 10:
@@ -400,8 +451,11 @@ def evaluate_and_size_slate(
             opt_damp = 0.75 if (steam_modifier == 1.0 and not bk.get("circuit_breaker_active")) else 1.0
             opt_pct = min(raw_stake_pct * opt_damp, single_cap_pct)
             opt_units = round(bankroll * (opt_pct / 100.0), 2)
-            # High-Confidence Fair-Price / Fallback optional picks size 0.50 u - 0.85 u (or fallback cap); others 0.50 u - 0.95 u
-            opt_ceiling = opt_fallback_max_u if is_fallback_opt else opt_max_u
+            # Thin-news optional picks cap at <= 0.75u; Fair-Price / Fallback cap <= 0.85u; others <= 0.95u
+            if "THIN_NEWS_NO_STEAM" in optional_reasons:
+                opt_ceiling = min(opt_max_u, 0.75)
+            else:
+                opt_ceiling = opt_fallback_max_u if is_fallback_opt else opt_max_u
             if is_fair_price_opt and opt_units < 0.65:
                 # Fair-Price (~0%-1.5% EV) has tiny raw Kelly; assign disciplined 0.65u-0.85u flat-band optional stake
                 opt_units = round(min(opt_ceiling, 0.75 if ev_pct >= 0.8 else 0.65), 2)
@@ -425,14 +479,14 @@ def evaluate_and_size_slate(
         status = "PROVISIONAL" if pass_mode == "early" else "PENDING"
 
         bet_id = prop.get("id") or f"VZ-{date_eet.replace('-', '')}-{fixture_id}"
-        if fixture_id in existing_open_by_fixture and pass_mode == "final":
+        if fixture_id in existing_open_by_fixture and pass_mode in ("mid", "final"):
             bet_id = existing_open_by_fixture[fixture_id]["id"]
 
-        agent1 = prop.get("agent1_context") or {}
         agent2 = prop.get("agent2_pricing") or {}
 
         kelly_math_str = (
             f"f*={full_kelly_frac*100:.2f}% × {active_kelly:.3g}x"
+            + (" [prob-edge capped +6pp]" if kelly_prob_capped else "")
             + (f" × {steam_modifier:.2g}x steam" if steam_modifier < 1.0 else "")
             + f" = {raw_stake_pct:.2f}%"
             + tier_math_note
@@ -511,6 +565,7 @@ def evaluate_and_size_slate(
                     "contrarian_check": risk_input.get("contrarian_check", "PASS — No public hype trap detected."),
                     "steam_check": steam_note,
                     "kelly_math": kelly_math_str,
+                    "audit_summary": risk_input.get("audit_summary") or None,
                 },
                 "agent4_audit": {
                     "closing_novig_odds": None,

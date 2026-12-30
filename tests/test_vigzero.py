@@ -619,7 +619,7 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         rep19 = eng.run_agent4_audit(ledger, rules_doc, settlements)
         self.assertEqual(rep19["total_settled_non_void"], 19)
         self.assertEqual(len(rep19["rule_changes"]), 0)
-        self.assertEqual(rules_doc["current_version"], "vigzero_v2.0")
+        self.assertEqual(rules_doc["current_version"], "vigzero_v2.1")
 
         # 20th bet crosses >= 20 anti-overfitting gate -> MUST trigger rule update v1.0 -> v1.1
         bid20 = "VZ-TEST-19"
@@ -647,7 +647,7 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         )
         self.assertEqual(rep20["total_settled_non_void"], 20)
         self.assertGreater(len(rep20["rule_changes"]), 0)
-        self.assertEqual(rules_doc["current_version"], "vigzero_v2.1")
+        self.assertEqual(rules_doc["current_version"], "vigzero_v2.2")
         self.assertIn("Volatile League", rules_doc["active_rules"]["blacklisted_leagues"])
 
     def test_cloud_runner_stage0_settlement_continues_to_stage1(self) -> None:
@@ -1102,7 +1102,7 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         self.assertAlmostEqual(ledger["bankroll"]["current"], 100.0, places=4)
         self.assertEqual(rep["total_settled_non_void"], 0)
         self.assertEqual(len(rep["rule_changes"]), 0)
-        self.assertEqual(rules_doc["current_version"], "vigzero_v2.0")
+        self.assertEqual(rules_doc["current_version"], "vigzero_v2.1")
         self.assertNotIn("Optional Test League", rules_doc["active_rules"]["blacklisted_leagues"])
 
         # Separate optional track MUST record all 20 bets & self-improve optional_rules
@@ -1303,6 +1303,86 @@ class TestQuantRiskAndAuditEngine(unittest.TestCase):
         rej_fp_map = {r["fixture_id"]: r["reasons"] for r in rej_fp}
         self.assertTrue(any("REQUIRES_SHARP_LIQUIDITY" in x for x in rej_fp_map["fp_thin"]))
         self.assertTrue(any("REVERSE_STEAM" in x for x in rej_fp_map["fp_rev"]))
+
+    def test_vigzero_v21_rich_news_gate_kelly_cap_and_rss_cleanup(self) -> None:
+        import vigzero_cloud_runner as cr
+
+        self.assertEqual(cr._clean_team_query_name("Burgos Club de Fútbol"), "Burgos")
+        self.assertEqual(cr._clean_team_query_name("KRC Genk"), "Genk")
+        self.assertEqual(cr._clean_team_query_name("Lommel SK"), "Lommel")
+        self.assertEqual(cr._clean_team_query_name("Bali United FC"), "Bali United")
+
+        ledger = make_clean_ledger()
+        rules_doc = make_clean_rules()
+        proposals = [
+            # 1. THIN NEWS on low_liquidity without strong steam -> MUST BE BLOCKED
+            {
+                "fixture_id": "v21_thin_low",
+                "home_team": "Wadi Degla",
+                "away_team": "Asyut Petroleum",
+                "league": "Egyptian Premier League",
+                "liquidity_tier": "low_liquidity",
+                "market_type": "Asian Handicap",
+                "side": "Away",
+                "line": 0.25,
+                "selection": "Asyut +0.25 AH",
+                "odds": 2.90,
+                "pinnacle_novig_prob": 0.32,
+                "fair_prob": 0.37,
+                "line_movement": {"implied_prob_shift_pct": 0.4},
+                "agent1_context": {"team_news": "Thin public reporting; headlines contain no injury news."},
+                "agent3_review": {"verdict": "APPROVE"},
+            },
+            # 2. THIN NEWS on sharp league without strong steam -> MUST BE DEMOTED TO OPTIONAL <= 0.75u
+            {
+                "fixture_id": "v21_thin_sharp",
+                "home_team": "Hull City",
+                "away_team": "Leeds United",
+                "league": "Premier League",
+                "liquidity_tier": "sharp",
+                "market_type": "Asian Handicap",
+                "side": "Home",
+                "line": 0.25,
+                "selection": "Hull City +0.25 AH",
+                "odds": 2.57,
+                "pinnacle_novig_prob": 0.375,
+                "fair_prob": 0.443,
+                "line_movement": {"implied_prob_shift_pct": 0.1},
+                "agent1_context": {"team_news": "Thin public reporting"},
+                "agent3_review": {"verdict": "APPROVE"},
+            },
+            # 3. RICH NEWS with +10pp raw prob spike & NO strong steam -> STANDARD, Kelly prob-edge capped at +6pp (< 2.0u)
+            {
+                "fixture_id": "v21_rich_cap",
+                "home_team": "KRC Genk",
+                "away_team": "Lommel SK",
+                "league": "Pro League",
+                "liquidity_tier": "sharp",
+                "market_type": "Asian Handicap",
+                "side": "Away",
+                "line": 1.0,
+                "selection": "Lommel SK +1 AH",
+                "odds": 2.63,
+                "pinnacle_novig_prob": 0.363,
+                "fair_prob": 0.460,  # +9.7pp above Pinnacle -> Kelly must cap at 0.423 (+6pp)
+                "line_movement": {"implied_prob_shift_pct": -0.5},
+                "agent1_context": {"team_news": "Genk missing starting striker Durosinmi and captain Heynen ahead of derby."},
+                "agent3_review": {"verdict": "APPROVE", "audit_summary": "Verified derby absence edge."},
+            },
+        ]
+        approved, rejected = eng.evaluate_and_size_slate(proposals, ledger, rules_doc, pass_mode="early")
+        rej_map = {r["fixture_id"]: r["reasons"] for r in rejected}
+        self.assertTrue(any("THIN_NEWS_LOW_LIQUIDITY_BLOCKED" in x for x in rej_map["v21_thin_low"]))
+
+        app_map = {b["fixture_id"]: b for b in approved}
+        self.assertEqual(app_map["v21_thin_sharp"]["risk_tier"], "OPTIONAL")
+        self.assertIn("THIN_NEWS_NO_STEAM", app_map["v21_thin_sharp"]["optional_reasons"])
+        self.assertLessEqual(app_map["v21_thin_sharp"]["stake_units"], 0.75)
+
+        self.assertEqual(app_map["v21_rich_cap"]["risk_tier"], "STANDARD")
+        self.assertLess(app_map["v21_rich_cap"]["stake_units"], 2.20)
+        self.assertIn("prob-edge capped +6pp", app_map["v21_rich_cap"]["agent_notes"]["agent3_risk"]["kelly_math"])
+        self.assertEqual(app_map["v21_rich_cap"]["agent_notes"]["agent3_risk"]["audit_summary"], "Verified derby absence edge.")
 
 
 if __name__ == "__main__":

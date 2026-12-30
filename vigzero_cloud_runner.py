@@ -252,13 +252,13 @@ def prescreen_slate(
         lambdas = estimate_fixture_lambdas(fx)
         grid = _dixon_coles_grid(lambdas[0], lambdas[1]) if lambdas else None
 
-        # VIGZERO v2.0 (Quant Pitch v4.3 Hybrid): ~60/40 Bayesian prior (38% xG / 22% non-xG / 16% small-sample)
+        # VIGZERO v2.1 Calibrated 70/30 Bayesian prior (30% xG / 18% non-xG / 14% small-sample)
         if data_tier == "XG" and min_xg_m >= 10:
-            poisson_w = 0.38
+            poisson_w = 0.30
         elif data_tier == "NON_XG" and min_xg_m >= 10:
-            poisson_w = 0.22
+            poisson_w = 0.18
         else:
-            poisson_w = 0.16
+            poisson_w = 0.14
 
         best_signal: Optional[Dict[str, Any]] = None
         min_ev = float(fx.get("min_ev_required_pct") or 2.0)
@@ -556,7 +556,7 @@ def call_gemini_json(
     if max_models is not None:
         models_to_try = models_to_try[:max_models]
     last_err: Optional[Exception] = None
-    base_timeout = read_timeout if read_timeout is not None else (60 if role == "scout" else 50)
+    base_timeout = read_timeout if read_timeout is not None else (65 if role == "reasoning" else 60)
 
     for mdl in models_to_try:
         url = f"{GEMINI_BASE_URL}/{mdl}:generateContent"
@@ -686,15 +686,21 @@ def call_gemini_json(
     raise RuntimeError(f"Gemini API call failed across models {models_to_try}: {last_err}")
 
 
-def _fetch_google_news_headlines(home_team: str, away_team: str, league: str, limit: int = 5) -> List[str]:
-    """Free live Google News RSS headline lookup used as fallback if Gemini Search Grounding is quota-limited."""
+def _clean_team_query_name(name: str) -> str:
+    """Strip common club prefixes/suffixes (FC, CF, SC, SK, AC, FK, Club de Fútbol) so news queries match real headlines."""
+    s = str(name or "").strip()
+    s = re.sub(r"\b(FC|CF|SC|SK|AC|FK|SV|AS|SS|US|CD|UD|CA|RC|RCD|SD|KRC|KAA|RSC|KVC|OSC|OGC|AFC|Club de Fútbol|Club de Futbol)\b", "", s, flags=re.IGNORECASE)
+    s = re.sub(r"\s+", " ", s).strip(" -.")
+    return s or str(name or "").strip()
+
+
+def _rss_search_once(query: str, limit: int = 4) -> List[str]:
     import xml.etree.ElementTree as ET
     from urllib.parse import quote_plus
 
-    query = f'"{home_team}" "{away_team}" football injury OR lineup OR preview'
     url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
     try:
-        resp = requests.get(url, timeout=8, headers={"User-Agent": "VIGZERO-Syndicate/1.0"})
+        resp = requests.get(url, timeout=7, headers={"User-Agent": "VIGZERO-Syndicate/2.1"})
         if resp.status_code != 200:
             return []
         root = ET.fromstring(resp.text)
@@ -709,8 +715,36 @@ def _fetch_google_news_headlines(home_team: str, away_team: str, league: str, li
         return []
 
 
+def _fetch_google_news_headlines(home_team: str, away_team: str, league: str, limit: int = 8) -> List[str]:
+    """
+    3-pronged fresh (7d) live Google News RSS lookup per fixture:
+      1. Unquoted match preview / team news / lineup
+      2. Home club injury / suspension / manager / form
+      3. Away club injury / suspension / manager / form
+    Eliminates false 'Thin public reporting' caused by overly rigid exact-quoted full API team names.
+    """
+    h = _clean_team_query_name(home_team)
+    a = _clean_team_query_name(away_team)
+    queries = [
+        f"{h} {a} preview OR lineup OR \"team news\" OR injury when:7d",
+        f"\"{h}\" injury OR suspended OR lineup OR manager OR sacked football when:7d",
+        f"\"{a}\" injury OR suspended OR lineup OR manager OR sacked football when:7d",
+    ]
+    seen: set[str] = set()
+    merged: List[str] = []
+    for q in queries:
+        for hl in _rss_search_once(q, limit=3):
+            key = hl.split(" (")[0].strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                merged.append(hl)
+                if len(merged) >= limit:
+                    return merged
+    return merged
+
+
 def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode: str) -> Dict[str, Dict[str, Any]]:
-    """Agent 1 (Deep Context Scout): Live Google Search grounding (with parallel RSS news fallback), ZERO odds/EV visibility."""
+    """Agent 1 (Deep Context Scout): Live Google Search grounding (with 3-pronged parallel RSS news fallback), ZERO odds/EV visibility."""
     from concurrent.futures import ThreadPoolExecutor
 
     fixture_stubs = [
@@ -727,18 +761,22 @@ def run_agent1_context(api_key: str, shortlist_items: List[Dict[str, Any]], mode
         for it in shortlist_items
     ]
     sys_prompt = (
-        "You are Agent 1 (Deep Context Scout) for VIGZERO sharp soccer betting syndicate. "
-        "Gather factual, verified pre-match intelligence ONLY. "
+        "You are Agent 1 (Deep Context Scout) for VIGZERO v2.1 sharp soccer betting syndicate. "
+        "Gather factual, verified, GAME-CHANGING pre-match intelligence ONLY—specifically hunting: "
+        "(1) Named injuries, yellow/red suspensions, goalkeeper/CB/striker absences, and confirmed XIs; "
+        "(2) Schedule congestion (<72h cup/European turnaround vs rested opponent) & tactical mismatches; "
+        "(3) Motivation & momentum shocks (relegation/playoff six-pointers, coach under fire / fan pressure, derby ambushes, winless-rut desperation, home fortresses); "
+        "(4) Public/media brand-name bias or table-position illusion creating contrarian surprise value. "
         "You have ZERO access to odds or betting lines. Never fabricate injuries or lineups—if reliable "
-        "team news is unavailable for a smaller league, explicitly state 'Thin public reporting'. "
-        "Keep each field concise (1-2 sentences max). "
+        "team news is truly unavailable after checking headlines, explicitly state 'Thin public reporting'. "
+        "Keep each field dense and specific (1-2 sentences max, naming actual players/absences/streaks when present). "
         "Return ONLY a valid JSON object matching: "
         '{"briefs": [{"fixture_id": "...", "team_news": "...", "tactics": "...", '
         '"motivation": "...", "weather": "...", "sentiment": "...", "public_hype_side": "NONE|Home|Away|Over|Under"}]}.'
     )
     user_prompt = (
-        f"Pass mode: {mode}. Search current verified news, injuries, suspensions, confirmed/expected lineups, "
-        f"schedule congestion, weather, and public/media sentiment for these {len(fixture_stubs)} senior soccer fixtures:\n"
+        f"Pass mode: {mode}. Search current verified news, named injuries/suspensions, confirmed/expected lineups, "
+        f"<72h schedule fatigue, manager pressure, momentum/motivation, weather, and public brand-name sentiment for these {len(fixture_stubs)} senior soccer fixtures:\n"
         + json.dumps(fixture_stubs, indent=2, ensure_ascii=False)
     )
     global _SEARCH_GROUNDING_BLOCKED
@@ -882,30 +920,31 @@ def run_agent2_pricing(
         )
 
     sys_prompt = (
-        "You are Agent 2 (Sharp Pricing & +EV Analyst) for VIGZERO v2.0 (Quant Pitch v4.3 Hybrid) in a CLEAN context window. "
-        "Your job is to price genuine sharp soccer mispricings accurately—do NOT paralyze into 0 proposals when clear +2.0% to +7.5% EV edges exist, "
-        "and do NOT fabricate inflated >+8% EV guesses.\n"
-        "PRICING METHODOLOGY (4-STEP HYBRID):\n"
-        "1. 60/40 BAYESIAN PRIOR: Start from ~60% Pinnacle No-Vig probability + ~40% internal xG/Dixon-Coles power rating "
-        "(see best_screen_signal.blended_prob & poisson_lambdas; use ~78/22 for data_tier='NON_XG').\n"
-        "2. STANDARDIZED CAPPED SITUATIONAL ADJUSTMENTS (apply ONLY when verified in Agent 1 context / stats):\n"
-        "   - Rest & Fatigue: 0.0% to ±3.5% (ONLY if <=3 days rest vs >=6 days rest).\n"
-        "   - Look-Ahead / Rotation: 0.0% to -2.5% (ONLY if must-win cup/European tie within <=4 days).\n"
-        "   - Verified Key Absences (starting GK, multi-CB, primary creator/striker): 0.0% to ±4.0%.\n"
-        "   - xG Regression / H2H Friction: 0.0% to -3.0%.\n"
-        "   - Final-Round Dead-Rubber Filter: auto-pass backing a locked-in team vs a side fighting for survival/promotion/Europe.\n"
-        "3. DRAW-PROTECTION & HANDICAP BANS (STRICT):\n"
-        "   - STRICTLY BANNED: naked -0.5 AH on narrow favorites. Route favorite bets into draw-protected 0.0 AH (DNB), -0.25 AH, -0.75 AH, or -1.0 AH.\n"
-        "   - STRICTLY BANNED: steep <= -1.25 AH favorite traps (allowed ONLY if confirmed multi-key absences AND supportive Pinnacle steam >= +1.5%).\n"
-        "   - ACTIVELY HUNT UNDERDOG CUSHIONS (+0.5 / +0.75 / +1.0 / +1.25 AH) when injury-hit or fatigued favorites visit resilient/strong home sides.\n"
-        "4. CORE GUARDRAILS:\n"
+        "You are Agent 2 (Sharp Pricing & +EV Analyst) for VIGZERO v2.1 (First-10 Giant-Killer + Quant Pitch Hybrid) in a CLEAN context window. "
+        "Our highest-ROI wins (e.g. Sparta Rotterdam @ 2.69, Central Coast Mariners @ 4.27, Lommel SK +1 AH @ 2.63, Cesena @ 3.41, Vaduz +0.5, Reading @ 2.46, Burgos @ 3.14, Millwall Under 2.5) "
+        "all came from pairing calibrated xG/market math with GAME-CHANGING team news, momentum, motivation, and contrarian brand-name fades.\n"
+        "PRICING METHODOLOGY (5-STEP GIANT-KILLER FRAMEWORK):\n"
+        "1. CALIBRATED 70/30 BAYESIAN PRIOR: Start from ~70% Pinnacle No-Vig + ~30% internal xG/Dixon-Coles rating "
+        "(see best_screen_signal.blended_prob; ~82/18 for NON_XG). NEVER blindly copy raw Poisson +15%..+23% EV outliers without verified context!\n"
+        "2. HUNT THE 4 PROVEN GIANT-KILLER / SURPRISE ARCHETYPES (apply capped adjustments atop the prior):\n"
+        "   - Game-Changing Absences / <72h Fatigue Shock (±0% to ±4.0%): Named starting GK, multi-CB, primary striker/creator out, or <72h European/cup turnaround vs rested opponent. "
+        "HARD RULE: NEVER back a team suffering a confirmed severe injury crisis (e.g. 5-10+ players out or fresh key injury blow) just because season xG looks good—FADE them or pass!\n"
+        "   - Brand-Name & Table-Position Illusion Fade (0% to ±3.5%): Public overprices big-name clubs or surface table rank when underlying xG/momentum/coach pressure contradicts reputation.\n"
+        "   - Momentum, Desperation & Derby Ambush (0% to ±3.0%): Relegation/playoff six-pointers, winless-rut desperation, home fortresses, or manager-under-fire spots.\n"
+        "   - xG Regression / Finishing Variance (0% to -3.0%): Fading unsustainable G-xG overperformance; auto-pass dead-rubber locked-in teams.\n"
+        "3. RICH CONTEXT DISCIPLINE (CRITICAL): Our ledger shows RICH NEWS = +97% ROI vs THIN NEWS = -59% ROI. "
+        "If agent1_brief.team_news says 'Thin public reporting', DO NOT propose the fixture UNLESS Pinnacle has strong supportive steam >= +2.0% AND clear xG mispricing!\n"
+        "4. MARKET SELECTION (ACTIVE 1X2 SURPRISES + DRAW-PROTECTED AH):\n"
+        "   - 1X2 is our highest-ROI market (+115% ROI, +1.69% CLV): actively back high-conviction 1X2 surprises/underdogs when game-changing news + momentum + xG all align.\n"
+        "   - STRICTLY BANNED: naked -0.5 AH on favorites (use 0.0 AH DNB, -0.25 AH, -0.75 AH, or -1.0 AH) and steep <= -1.25 AH traps (allowed ONLY with confirmed multi-key absences AND >= +1.5% steam).\n"
+        "   - Use underdog cushions (+0.25 / +0.5 / +0.75 / +1.0 / +1.25 AH) when fading fatigued/injury-hit favorites where draw/1-goal protection is optimal.\n"
+        "5. CORE GUARDRAILS:\n"
         "   - SINGLES ONLY (1X2, Asian Handicap, Over/Under). Max 1 proposal per fixture_id. Decimal odds >= 1.80.\n"
         "   - EV% = ((odds * fair_prob) - 1) * 100 MUST clear min_ev_required_pct (+2.0% sharp, +3.0% low_liquidity, +3.5% restricted).\n"
-        "   - Small-sample & longshot discipline: Be conservative if min_matches < 10 or odds > 3.50 (require strong news + supportive steam).\n"
-        "   - Do NOT skip data_tier='NON_XG' solely for lacking xG if goals/form/table/news/steam justify +EV.\n"
+        "   - Keep fair_prob disciplined (rarely > +6pp above Pinnacle No-Vig unless major confirmed injury crisis + supportive steam).\n"
         "- Return ONLY valid JSON: {\"proposals\": [{\"fixture_id\": \"...\", \"market_key\": \"...\", \"market_type\": \"1X2|Asian Handicap|Over/Under\", "
         "\"side\": \"Home|Draw|Away|Over|Under\", \"line\": null_or_number, \"selection\": \"...\", \"odds\": 2.10, "
-        "\"pinnacle_novig_prob\": 0.48, \"fair_prob\": 0.505, \"thesis\": \"...\"}]}. "
+        "\"pinnacle_novig_prob\": 0.48, \"fair_prob\": 0.515, \"thesis\": \"...\"}]}. "
         "If no fixture truly has +EV, return {\"proposals\": []}."
     )
 
@@ -1055,19 +1094,18 @@ def run_agent3_risk_audit(
     ]
 
     sys_prompt = (
-        "You are Agent 3 (Syndicate Risk Manager & Devil's Advocate) for VIGZERO v2.0 in a BLANK context window. "
-        "Your job is to protect bankroll from confirmation bias, public-hype traps, phantom noise, and toxic sharp steam—while approving genuine sharp edges cleanly. "
+        "You are Agent 3 (Syndicate Risk Manager & Devil's Advocate) for VIGZERO v2.1 in a BLANK context window. "
+        "Protect bankroll from phantom Poisson outliers, blind thin-news bets, injury-crisis contradictions, public-hype traps, and toxic reverse steam—while approving genuine giant-killer / sharp edges cleanly. "
         "For EVERY proposal:\n"
-        "1. Attack Agent 2's thesis critically, checking whether the 60/40 Bayesian prior + capped situational edge is genuinely real.\n"
-        "2. Enforce Contrarian Sentiment check: set contrarian_veto=true and verdict='NO BET' if we are buying into public media hype or recency bias.\n"
-        "3. Enforce Pinnacle Reverse-Steam check: if implied_prob_shift_pct <= -2.5% against our side without verified public news explaining it, set verdict='NO BET' (or steam_action='HALF_STAKE' only if mild -2.5% to -3.4%).\n"
-        "4. Enforce VIGZERO v2.0 Draw-Protection & Handicap Bans:\n"
-        "   - VETO any naked -0.5 AH proposal on a favorite (must use draw-protected 0.0 / -0.25 / -0.75 / -1.0 AH).\n"
-        "   - VETO any steep <= -1.25 AH favorite trap UNLESS confirmed multi-key opponent absences AND supportive Pinnacle steam >= +1.5%.\n"
-        "   - VETO backing a locked-in dead-rubber side against a team fighting for survival, promotion, or continental qualification.\n"
-        "5. Small-sample, non-xG & longshot skepticism: Check data_tier, xg_sample_matches.min_matches, and odds directly. "
-        "Do NOT auto-veto data_tier='NON_XG' solely because xG is absent if the thesis is solidly supported by season goals/form/table/news/steam (the risk engine automatically flags NON_XG as OPTIONAL and caps stake < 1.0u); "
-        "HOWEVER, VETO any proposal relying on <10 matches of data, unverified/thin injury claims, or longshot odds > 3.50 unless corroborated by confirmed major injury/lineup news AND supportive sharp Pinnacle steam.\n"
+        "1. INJURY-CRISIS CONTRADICTION CHECK (HARD VETO): If Agent 1 news reports that OUR BACKED TEAM is missing multiple key players / suffering a fresh injury crisis (e.g. 5-10+ players out or key striker/GK ruled out), set verdict='NO BET' immediately—never bet into a confirmed injury crisis just because season xG looks high.\n"
+        "2. RICH-CONTEXT DISCIPLINE: If Agent 1 news says 'Thin public reporting' with NO concrete lineup/injury/momentum edge AND implied_prob_shift_pct < +2.0%, set verdict='NO BET' (blind thin-news Poisson bets have -59% ROI).\n"
+        "3. Contrarian Sentiment check: set contrarian_veto=true and verdict='NO BET' if we are buying into public media hype or recency bias. Reward genuine contrarian fades of overpriced brand-name favorites.\n"
+        "4. Pinnacle Reverse-Steam check: if implied_prob_shift_pct <= -2.5% against our side without verified public news explaining it, set verdict='NO BET' (or steam_action='HALF_STAKE' only if mild -2.5% to -3.4%).\n"
+        "5. Draw-Protection & Handicap Bans:\n"
+        "   - VETO naked -0.5 AH on a favorite (must use draw-protected 0.0 / -0.25 / -0.75 / -1.0 AH).\n"
+        "   - VETO steep <= -1.25 AH favorite traps UNLESS confirmed multi-key opponent absences AND supportive Pinnacle steam >= +1.5%.\n"
+        "   - VETO dead-rubber locked-in teams against sides fighting for survival, promotion, or Europe.\n"
+        "6. Small-sample & longshot skepticism: VETO any proposal relying on <10 matches of data or odds > 3.50 unless corroborated by confirmed game-changing team news / motivation asymmetry AND non-negative Pinnacle line movement.\n"
         "Return ONLY valid JSON: {\"reviews\": [{\"fixture_id\": \"...\", \"verdict\": \"APPROVE|NO BET\", "
         "\"contrarian_veto\": false, \"contrarian_check\": \"PASS/VETO explanation\", "
         "\"steam_explained_by_public_news\": false, \"steam_action\": \"PASS|HALF_STAKE|VETO\", "
@@ -1643,18 +1681,18 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
                 except Exception as w2_err:
                     print(f"[VIGZERO CLOUD] Wave 2 expansion hit non-fatal error ({w2_err}); keeping Wave 1 results.", flush=True)
 
-    # On final pass, reconcile 12:00 PROVISIONAL picks BEFORE checking Zero-Pick Fallback:
-    # - Keep & promote (locking earliest 12:00 odds) whenever market moved IN FAVOR or stayed stable
-    # - Drop ONLY if market moved AGAINST our side AND established rules / 18:00 Agent 3 evidence invalidate it
-    if mode == "final":
+    # On mid (17:15) and final (20:45) passes, reconcile earlier PROVISIONAL picks BEFORE checking Fair-Price Fallback:
+    # - Keep & promote (locking earliest odds) whenever market moved IN FAVOR or stayed stable
+    # - Drop ONLY if market moved AGAINST our side AND established rules / Agent 3 evidence invalidate it
+    if mode in ("mid", "final"):
         approved_fids = {str(b.get("fixture_id")) for b in approved}
         rec = reconcile_provisional_bets_on_final_pass(
             ledger, slate, approved_fids, rejected_proposals=rejected
         )
         if rec["promoted"]:
             print(
-                f"[VIGZERO CLOUD] Promoted {rec['promoted']} PROVISIONAL pick(s) to PENDING on final pass "
-                f"(earliest 12:00 odds preserved for stats; 18:00 EV/CLV deltas recorded).",
+                f"[VIGZERO CLOUD] Promoted {rec['promoted']} PROVISIONAL pick(s) to PENDING on {mode} pass "
+                f"(earliest odds preserved for stats; latest EV/CLV deltas recorded).",
                 flush=True,
             )
         if rec["dropped"]:
@@ -1700,7 +1738,7 @@ def run_cloud_pass(mode: str, date_str: str) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="VIGZERO Headless 5-Agent Cloud Runner")
-    parser.add_argument("--mode", choices=["early", "final"], required=True)
+    parser.add_argument("--mode", choices=["early", "mid", "final"], required=True)
     parser.add_argument("--date", default=a0.now_sofia().strftime("%Y-%m-%d"))
     args = parser.parse_args()
     return run_cloud_pass(mode=args.mode, date_str=args.date)
