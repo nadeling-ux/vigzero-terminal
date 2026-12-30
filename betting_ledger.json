@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.1",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-30T12:07:52+02:00",
+  "last_sync_eet": "2026-12-30T17:49:18+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 110.4809,
@@ -5397,22 +5397,21 @@
       "fair_prob": 0.3763,
       "ev_pct": 8.751,
       "line_movement": {
-        "early_odds_1200": 2.99,
-        "final_odds_1800": 2.89,
-        "delta_odds": -0.1,
-        "implied_prob_shift_pct": 1.157,
-        "direction": "STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.89,
+        "final_odds_1800": 2.9,
+        "delta_odds": 0.01,
+        "implied_prob_shift_pct": -0.222,
+        "direction": "STABLE"
       },
       "kelly_full_pct": 4.63,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 1.158,
       "stake_units": 1.28,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2026-12-30T11:18:14+02:00",
-      "updated_eet": "2026-12-30T11:18:14+02:00",
+      "updated_eet": "2026-12-30T17:49:18+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -5445,7 +5444,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS: Successfully fades public derby hype on Hearts with supportive line steam.",
-          "steam_check": "PASS: Positive steam (+1.16%) in favor of selection.",
+          "steam_check": "PASS: Positive steam (+1.16%) in favor of selection. | 18:00 Update [PROMOTED_1800_STABLE]: 2.89 → 2.90 (Interim CLV -6.67%, 18:00 EV +9.13%; earliest @ 2.89 locked for stats)",
           "kelly_math": "f*=4.63% × 0.25x = 1.16% (1.28 u)",
           "audit_summary": "Meets all criteria with positive line movement, solid sample size (19 matches), and a draw-protected +0.25 AH underdog position."
         },
@@ -5457,7 +5456,17 @@
         }
       },
       "earliest_odds": 2.89,
-      "earliest_captured_eet": "2026-12-30T11:18:14+02:00"
+      "earliest_captured_eet": "2026-12-30T11:18:14+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-30T17:49:18+02:00",
+        "earliest_odds": 2.89,
+        "final_1800_odds": 2.9,
+        "final_1800_novig_odds": 3.0964,
+        "final_1800_novig_prob": 0.32296,
+        "final_1800_ev_pct": 9.127,
+        "interim_clv_pct": -6.666,
+        "status_note": "PROMOTED_1800_STABLE"
+      }
     },
     {
       "id": "VZ-20261230-mt_022587545",
@@ -5485,25 +5494,24 @@
       "odds": 2.44,
       "pinnacle_novig_prob": 0.385675,
       "pinnacle_novig_odds": 2.5929,
-      "fair_prob": 0.4413,
+      "fair_prob": 0.44,
       "ev_pct": 7.677,
       "line_movement": {
-        "early_odds_1200": 2.32,
-        "final_odds_1800": 2.44,
-        "delta_odds": 0.12,
-        "implied_prob_shift_pct": -2.12,
-        "direction": "STEAM_AGAINST",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.54,
+        "final_odds_1800": 2.39,
+        "delta_odds": -0.15,
+        "implied_prob_shift_pct": 2.755,
+        "direction": "HEAVY_STEAM_FOR"
       },
-      "kelly_full_pct": 5.331,
+      "kelly_full_pct": 3.712,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 1.333,
       "stake_units": 1.47,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2026-12-30T11:18:14+02:00",
-      "updated_eet": "2026-12-30T11:18:14+02:00",
+      "updated_eet": "2026-12-30T17:49:18+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -5518,27 +5526,27 @@
       },
       "agent_notes": {
         "agent1_context": {
-          "team_news": "Liverpool boss Andoni Iraola confirmed recoveries for Hugo Ekitike and Conor Bradley are slower than expected, leaving both doubtful or sidelined; Aston Villa field a largely settled XI.",
-          "tactics": "Unai Emery's Villa will look to trap Liverpool's build-up with a high defensive line and exploit absences in Iraola's defense.",
-          "motivation": "Aston Villa are highly confident at home; Liverpool face intense media scrutiny as 'struggling Reds' needing to avoid another setback.",
-          "weather": "Chilly, crisp Birmingham night at Villa Park.",
-          "sentiment": "Contrarian narrative developing: media previews point toward trouble ahead for Liverpool, yet public brand backing remains active."
+          "team_news": "Liverpool monitor injury updates and return dates for Virgil van Dijk, Bradley Barcola, and Cody Gakpo. Aston Villa come off a 2-0 win over Leeds.",
+          "tactics": "Quick turnaround for both sides after Dec 26 fixtures; Aston Villa enter in sharper form at home.",
+          "motivation": "Liverpool are framed as struggling Reds facing a tough trip to Villa Park.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Media narrative favors Aston Villa amid Liverpool's injury concerns and form."
         },
         "agent2_pricing": {
-          "fair_prob_pct": 44.13,
-          "pinnacle_novig_prob_pct": 38.57,
-          "ev_pct": 7.677,
+          "fair_prob_pct": 44.0,
+          "pinnacle_novig_prob_pct": 39.99,
+          "ev_pct": 5.16,
           "data_tier": "XG",
-          "thesis": "Under 3 Goals provides 7.67% blended EV, leveraging confirmed attacking/defensive absences for Liverpool and Emery's structured defensive block."
+          "thesis": "High-conviction sharp-money and quant alignment: Pinnacle shows HEAVY_STEAM_FOR on Under 3.0 (+2.755% implied probability shift, 2.54 to 2.39) echoed across all adjacent Under lines (+2.1% to +2.5%). Combined Poisson lambdas sit at 2.912 (Villa 1.451, Liverpool 1.461), well below the inflated market expectation, with Aston Villa due finishing regression (+6.22 G-xG) and Liverpool managing quick turnaround fitness checks on key attackers Cody Gakpo and Bradley Barcola alongside Virgil van Dijk."
         },
         "agent3_risk": {
           "verdict": "APPROVE",
           "risk_tier": "STANDARD",
           "optional_reasons": [],
-          "contrarian_check": "PASS: Fades public brand backing on Liverpool / overs with structured tactical profile.",
-          "steam_check": "PASS: Mild steam against (-2.12%) is within acceptable bounds (< -2.5%) and supported by confirmed Liverpool attacking absences.",
-          "kelly_math": "f*=5.33% × 0.25x = 1.33% (1.47 u)",
-          "audit_summary": "Valid totals under selection with strong xG sample size, positive EV, and justified lineup context."
+          "contrarian_check": "PASS: Aligns with sharp steam on Under 3 goals.",
+          "steam_check": "PASS: Heavy steam for (+2.755%) backed by Liverpool rotation and injury checks. | 18:00 Update: 2.44 → 2.39 (Interim CLV -2.42%, 18:00 EV +5.16%; earliest @ 2.44 locked for stats)",
+          "kelly_math": "f*=3.71% × 0.25x = 0.93% (1.03 u)",
+          "audit_summary": "Approved Under 3 goals with heavy sharp steam confirmation and supportive Poisson math."
         },
         "agent4_audit": {
           "closing_novig_odds": null,
@@ -5548,7 +5556,17 @@
         }
       },
       "earliest_odds": 2.44,
-      "earliest_captured_eet": "2026-12-30T11:18:14+02:00"
+      "earliest_captured_eet": "2026-12-30T11:18:14+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-30T17:49:18+02:00",
+        "earliest_odds": 2.44,
+        "final_1800_odds": 2.39,
+        "final_1800_novig_odds": 2.5005,
+        "final_1800_novig_prob": 0.39992,
+        "final_1800_ev_pct": 5.16,
+        "interim_clv_pct": -2.42,
+        "status_note": "RE-CONFIRMED_1800"
+      }
     },
     {
       "id": "VZ-20261230-mt_466259274",
@@ -5579,22 +5597,21 @@
       "fair_prob": 0.485,
       "ev_pct": 6.215,
       "line_movement": {
-        "early_odds_1200": 2.1,
-        "final_odds_1800": 2.19,
-        "delta_odds": 0.09,
-        "implied_prob_shift_pct": -1.957,
-        "direction": "STEAM_AGAINST",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.19,
+        "final_odds_1800": 2.25,
+        "delta_odds": 0.06,
+        "implied_prob_shift_pct": -0.971,
+        "direction": "STEAM_AGAINST"
       },
       "kelly_full_pct": 5.223,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 1.306,
       "stake_units": 1.44,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2026-12-30T11:18:14+02:00",
-      "updated_eet": "2026-12-30T11:18:14+02:00",
+      "updated_eet": "2026-12-30T17:49:18+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -5627,7 +5644,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS: Fades Brentford overperformance and table position illusion with clean Coventry health.",
-          "steam_check": "PASS: Mild steam against (-1.96%) is well within tolerance and backed by verified injury/suspension context.",
+          "steam_check": "PASS: Mild steam against (-1.96%) is well within tolerance and backed by verified injury/suspension context. | 18:00 Update [PROMOTED_1800_STABLE]: 2.19 → 2.25 (Interim CLV -5.52%, 18:00 EV +9.12%; earliest @ 2.19 locked for stats)",
           "kelly_math": "f*=5.22% × 0.25x = 1.31% (1.44 u)",
           "audit_summary": "Solid giant-killer setup with positive EV, adequate sample size, draw-protected handicap (+0.5 AH), and confirmed key absences for Brentford."
         },
@@ -5639,102 +5656,17 @@
         }
       },
       "earliest_odds": 2.19,
-      "earliest_captured_eet": "2026-12-30T11:18:14+02:00"
-    },
-    {
-      "id": "VZ-20261230-mt_157046678",
-      "fixture_id": "mt_157046678",
-      "kickoff_eet": "2026-12-30T18:00:00+02:00",
-      "date_eet": "2026-12-30",
-      "home_team": "Widad Temara",
-      "away_team": "Raja Club Athletic",
-      "league": "Botola Pro",
-      "country": "Morocco",
-      "league_id": null,
-      "liquidity_tier": "low_liquidity",
-      "bookmaker": "Pinnacle",
-      "data_tier": "XG",
-      "xg_available": true,
-      "risk_tier": "OPTIONAL",
-      "is_optional": true,
-      "optional_reasons": [
-        "LOW_LIQUIDITY"
-      ],
-      "shortlist_wave": 1,
-      "market_key": "AH::Home::0.0",
-      "market_type": "Asian Handicap",
-      "side": "Home",
-      "line": 0.0,
-      "selection": "Widad Temara 0.0 AH",
-      "odds": 2.05,
-      "pinnacle_novig_prob": 0.458174,
-      "pinnacle_novig_odds": 2.1826,
-      "fair_prob": 0.508,
-      "ev_pct": 4.14,
-      "line_movement": {
-        "early_odds_1200": 2.41,
-        "final_odds_1800": 2.05,
-        "delta_odds": -0.36,
-        "implied_prob_shift_pct": 7.287,
-        "direction": "HEAVY_STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
-      },
-      "kelly_full_pct": 3.943,
-      "kelly_multiplier_used": 0.25,
-      "stake_pct": 0.742,
-      "stake_units": 0.82,
-      "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
-      "model_version": "vigzero_v2.1",
-      "created_eet": "2026-12-30T12:07:52+02:00",
-      "updated_eet": "2026-12-30T12:07:52+02:00",
-      "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
-      },
-      "agent_notes": {
-        "agent1_context": {
-          "team_news": "Raja Club Athletic's Guendouz has returned to training and is nearing a comeback from injury.",
-          "tactics": "Widad Temara are coming off a tight draw against Ittihad Riadi Tanger on Dec 27.",
-          "motivation": "Raja Club Athletic are riding high after winning the Casablanca derby against Wydad, with players even donating their derby win bonuses to a late former teammate's family.",
-          "weather": "Thin public reporting.",
-          "sentiment": "Positive sentiment surrounds Raja following their derby victory and Guendouz's return to training."
-        },
-        "agent2_pricing": {
-          "fair_prob_pct": 50.8,
-          "pinnacle_novig_prob_pct": 45.82,
-          "ev_pct": 4.14,
-          "data_tier": "XG",
-          "thesis": "Brand-name fade + xG regression spot with massive Pinnacle sharp confirmation (+7.29% steam on Widad Temara 0.0 AH from 2.41 to 2.05; -5.93% against Raja 1X2). Raja Club Athletic (9th) are riding high off an emotional Casablanca derby win over Wydad, but their underlying metrics are worse than 14th-place Widad Temara (xGD/m -0.511 vs -0.411) and are heavily inflated by unsustainable finishing (G-xG +3.83 across 10 games). Widad Temara draw frequently (DDDLD), making 0.0 AH DNB the optimal draw-protected structure with strong xG support (lambdas 1.32 vs 1.09)."
-        },
-        "agent3_risk": {
-          "verdict": "APPROVE",
-          "risk_tier": "OPTIONAL",
-          "optional_reasons": [
-            "LOW_LIQUIDITY"
-          ],
-          "contrarian_check": "PASS: Genuine contrarian fade of brand-name Raja following emotional derby win.",
-          "steam_check": "PASS: Heavy sharp steam for Widad Temara 0.0 AH (+7.29%).",
-          "kelly_math": "f*=3.94% × 0.25x = 0.99% → OPTIONAL tier (LOW_LIQUIDITY): 0.82 u",
-          "audit_summary": "Approved. Classic brand-name fade of Raja with robust sharp steam and DNB protection."
-        },
-        "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
-        }
-      },
-      "earliest_odds": 2.05,
-      "earliest_captured_eet": "2026-12-30T12:07:52+02:00"
+      "earliest_captured_eet": "2026-12-30T11:18:14+02:00",
+      "latest_market_update": {
+        "updated_eet": "2026-12-30T17:49:18+02:00",
+        "earliest_odds": 2.19,
+        "final_1800_odds": 2.25,
+        "final_1800_novig_odds": 2.3179,
+        "final_1800_novig_prob": 0.431423,
+        "final_1800_ev_pct": 9.125,
+        "interim_clv_pct": -5.518,
+        "status_note": "PROMOTED_1800_STABLE"
+      }
     },
     {
       "id": "VZ-20261230-mt_988360324",
@@ -5754,33 +5686,32 @@
       "is_optional": false,
       "optional_reasons": [],
       "shortlist_wave": 1,
-      "market_key": "OU::Under::2.75",
-      "market_type": "Over/Under",
-      "side": "Under",
-      "line": 2.75,
-      "selection": "Under 2.75 Goals",
-      "odds": 1.833,
-      "pinnacle_novig_prob": 0.533917,
-      "pinnacle_novig_odds": 1.873,
-      "fair_prob": 0.562,
-      "ev_pct": 3.015,
+      "market_key": "AH::Home::0.75",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 0.75,
+      "selection": "Ipswich Town +0.75 AH",
+      "odds": 2.0,
+      "pinnacle_novig_prob": 0.489067,
+      "pinnacle_novig_odds": 2.0447,
+      "fair_prob": 0.525,
+      "ev_pct": 5.0,
       "line_movement": {
-        "early_odds_1200": 2.12,
-        "final_odds_1800": 1.833,
-        "delta_odds": -0.287,
-        "implied_prob_shift_pct": 7.386,
-        "direction": "HEAVY_STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.04,
+        "final_odds_1800": 2.0,
+        "delta_odds": -0.04,
+        "implied_prob_shift_pct": 0.84,
+        "direction": "STABLE"
       },
-      "kelly_full_pct": 3.619,
+      "kelly_full_pct": 5.0,
       "kelly_multiplier_used": 0.25,
-      "stake_pct": 0.905,
-      "stake_units": 1.0,
+      "stake_pct": 1.25,
+      "stake_units": 1.38,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2026-12-30T12:07:52+02:00",
-      "updated_eet": "2026-12-30T12:07:52+02:00",
+      "updated_eet": "2026-12-30T17:49:18+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -5795,27 +5726,115 @@
       },
       "agent_notes": {
         "agent1_context": {
-          "team_news": "Chelsea's João Pedro received a positive knee scan, leaving Xabi Alonso with a selection dilemma ahead of kickoff. Ipswich face Brentford on Dec 26 prior to this match.",
-          "tactics": "Both sides are navigating a busy holiday schedule with rotation likely.",
-          "motivation": "Ipswich are experiencing off-field managerial disruption, with reports of advanced talks to bring in Carlos Corberán (and earlier mentions of Anthony Barry) as head coach.",
+          "team_news": "Chelsea monitor Joao Pedro (positive knee scan), Reece James, and Marco Palestra ahead of the trip to Portman Road. Ipswich previously dealt with illness prior to facing Brentford.",
+          "tactics": "Midweek Premier League turnaround under 4 days from Boxing Day fixtures; Chelsea projected to rotate their XI.",
+          "motivation": "Ipswich are in advanced talks with Carlos Corberán and linked with Anthony Barry, creating managerial uncertainty under Gary O'Neil.",
           "weather": "Thin public reporting.",
-          "sentiment": "Media focus is split between João Pedro's fitness for Chelsea and Ipswich's looming managerial change."
+          "sentiment": "Public focus heavily on Chelsea's lineup decisions and Ipswich's looming managerial change."
         },
         "agent2_pricing": {
-          "fair_prob_pct": 56.2,
-          "pinnacle_novig_prob_pct": 53.39,
-          "ev_pct": 3.015,
+          "fair_prob_pct": 52.5,
+          "pinnacle_novig_prob_pct": 48.91,
+          "ev_pct": 5.0,
           "data_tier": "XG",
-          "thesis": "Strong xG Regression archetype paired with heavy sharp steam (+7.39% implied probability shift from 2.12 opening to 1.833 on Under 2.75, mirrored across Under 2.5 at +6.83%). The opener anchored on Chelsea's inflated actual goals (1.94 GF / 1.77 GA per match), masking a massive +9.28 G-xG finishing overperformance. Underlying xG paints a far tighter match (Chelsea 1.40 xGF / 1.43 xGA; Ipswich 1.03 xGF / 1.66 xGA; Poisson lambdas 1.35 vs 1.37). Busy festive schedule rotation and Ipswich's off-field managerial disruption further suppress attacking cohesion. Taking the 2.75 line at low vig (2.40%) adds half-loss protection at exactly 3 goals while clearing the +2.0% sharp EV hurdle."
+          "thesis": "Classic xG regression and brand-name fade against Chelsea (+9.28 G-xG overperformance, negative -0.032 xGD despite 8th place) facing a <4 day festive turnaround with projected rotation and fitness checks on Joao Pedro, Reece James, and Marco Palestra. While Ipswich carry managerial uncertainty and DLLLL form, the +0.75 AH cushion protects against a 1-goal Chelsea win (half loss) and captures calibrated xG value (Poisson lambdas 1.35 vs 1.373) backed by mild +0.84% market support from 12:00 to 18:00."
         },
         "agent3_risk": {
           "verdict": "APPROVE",
           "risk_tier": "STANDARD",
           "optional_reasons": [],
-          "contrarian_check": "PASS: Fades Chelsea actual goals inflation; no public hype trap.",
-          "steam_check": "PASS: Heavy sharp steam for Under 2.75 (+7.39%).",
-          "kelly_math": "f*=3.62% × 0.25x = 0.90% (1.00 u)",
-          "audit_summary": "Approved. Strong xG regression and heavy sharp confirmation on Under 2.75."
+          "contrarian_check": "PASS: Clean contrarian fade of brand-name favorite Chelsea facing fixture congestion.",
+          "steam_check": "PASS: Stable line movement (+0.84%) with minor Chelsea fitness queries.",
+          "kelly_math": "f*=5.00% × 0.25x = 1.25% (1.38 u)",
+          "audit_summary": "Approved Ipswich +0.75 AH value with stable odds and solid xG regression thesis against Chelsea."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    },
+    {
+      "id": "VZ-20261230-mt_377454163",
+      "fixture_id": "mt_377454163",
+      "kickoff_eet": "2026-12-30T21:45:00+02:00",
+      "date_eet": "2026-12-30",
+      "home_team": "Dundee United",
+      "away_team": "Celtic",
+      "league": "Scottish Premiership",
+      "country": "Scotland",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 1.0,
+      "selection": "Dundee United +1 AH",
+      "odds": 2.15,
+      "pinnacle_novig_prob": 0.45021,
+      "pinnacle_novig_odds": 2.2212,
+      "fair_prob": 0.495,
+      "ev_pct": 6.425,
+      "line_movement": {
+        "early_odds_1200": 2.08,
+        "final_odds_1800": 2.15,
+        "delta_odds": 0.07,
+        "implied_prob_shift_pct": -1.808,
+        "direction": "STEAM_AGAINST"
+      },
+      "kelly_full_pct": 5.587,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 1.397,
+      "stake_units": 1.54,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2026-12-30T17:49:18+02:00",
+      "updated_eet": "2026-12-30T17:49:18+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Celtic face a significant injury crisis with seven players out, anxious waits on three others, and doubts over Hassan and Tounekti. Dundee United are without Rangers loanee Lyall Cameron for three months following surgery.",
+          "tactics": "Festive fixture congestion biting hard for Martin O'Neill's Celtic after drawing with Motherwell on Dec 26.",
+          "motivation": "Celtic under pressure to respond after dropping points against Motherwell while managing absences ahead of Rangers.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Heavy focus on Celtic's mounting injury crisis."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 49.5,
+          "pinnacle_novig_prob_pct": 45.02,
+          "ev_pct": 6.425,
+          "data_tier": "XG",
+          "thesis": "Classic giant-killer fade spot: Celtic enter with a confirmed severe injury crisis (7 players out, 3 anxious waits, doubts over Hassan and Tounekti), festive congestion after dropping points to Motherwell on Dec 26, and a lookahead spot before Rangers. Season xG still respects Celtic (+1.38 xGD vs Dundee United's -0.23 xGD), and Dundee United miss Lyall Cameron, but Poisson lambdas (1.39 vs 1.80) project only a ~0.41-goal gap. Taking Dundee United +1 AH at 2.15 captures strong draw and 1-goal push protection against an over-priced, depleted favorite (fair_prob 0.495, +4.48pp over Pinnacle no-vig, EV +6.43%)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: Classic giant-killer fade of depleted giant Celtic.",
+          "steam_check": "PASS: Mild reverse steam (-1.81%) fully explained by Celtic's severe 7-player injury crisis and lookahead spot.",
+          "kelly_math": "f*=5.59% × 0.25x = 1.40% (1.54 u)",
+          "audit_summary": "Approved Dundee United +1 AH taking advantage of Celtic's severe injury crisis and fixture congestion."
         },
         "agent4_audit": {
           "closing_novig_odds": null,
@@ -5824,8 +5843,288 @@
           "lesson": null
         }
       },
-      "earliest_odds": 1.833,
-      "earliest_captured_eet": "2026-12-30T12:07:52+02:00"
+      "earliest_odds": 2.15,
+      "earliest_captured_eet": "2026-12-30T17:49:18+02:00"
+    },
+    {
+      "id": "VZ-20261230-mt_733621653",
+      "fixture_id": "mt_733621653",
+      "kickoff_eet": "2026-12-30T21:30:00+02:00",
+      "date_eet": "2026-12-30",
+      "home_team": "Fulham",
+      "away_team": "Arsenal",
+      "league": "Premier League",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 1.0,
+      "selection": "Fulham +1 AH",
+      "odds": 1.98,
+      "pinnacle_novig_prob": 0.495148,
+      "pinnacle_novig_odds": 2.0196,
+      "fair_prob": 0.53,
+      "ev_pct": 4.94,
+      "line_movement": {
+        "early_odds_1200": 1.952,
+        "final_odds_1800": 1.98,
+        "delta_odds": 0.028,
+        "implied_prob_shift_pct": -0.721,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 5.041,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 1.26,
+      "stake_units": 1.39,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2026-12-30T17:49:18+02:00",
+      "updated_eet": "2026-12-30T17:49:18+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Arsenal received an injury boost in training pictures ahead of the derby, though they monitored a worry after Crystal Palace and Bukayo Saka's status. Fulham recently got a Hugo Larsson boost despite a prior double suspension.",
+          "tactics": "London derby midweek turnaround from Dec 26/27 fixtures; Arsenal expected to press for a statement away win.",
+          "motivation": "Arsenal chasing a decisive away result against Marco Silva/Álvaro Arbeloa's Fulham side.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Heavy media conviction on an Arsenal away victory."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 53.0,
+          "pinnacle_novig_prob_pct": 49.51,
+          "ev_pct": 4.94,
+          "data_tier": "XG",
+          "thesis": "Brand-name and table-position illusion fade in a congested midweek London derby (Dec 26/27 turnaround). Despite Arsenal sitting 1st and Fulham 18th, underlying xGD separation is only 0.88/match (1.73/1.12 vs 1.31/1.58), and Fulham carry severe negative finishing variance (-7.20 G-xG) due for positive regression. With Arsenal monitoring Bukayo Saka after Palace and Fulham desperate for relegation points, +1.0 AH offers strong 1-goal push protection at +4.94% EV."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: Valid contrarian fade of league leader Arsenal in congested London derby.",
+          "steam_check": "PASS: Stable line movement (-0.72% shift) within normal variance.",
+          "kelly_math": "f*=5.04% × 0.25x = 1.26% (1.39 u)",
+          "audit_summary": "Approved Fulham +1 AH draw-protected underdog play capitalizing on Arsenal fatigue and negative finishing variance."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.98,
+      "earliest_captured_eet": "2026-12-30T17:49:18+02:00"
+    },
+    {
+      "id": "VZ-20261230-mt_730915500",
+      "fixture_id": "mt_730915500",
+      "kickoff_eet": "2026-12-30T20:00:00+02:00",
+      "date_eet": "2026-12-30",
+      "home_team": "Wydad Casablanca",
+      "away_team": "AS FAR Rabat",
+      "league": "Botola Pro",
+      "country": "Morocco",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "OU::Over::2.0",
+      "market_type": "Over/Under",
+      "side": "Over",
+      "line": 2.0,
+      "selection": "Over 2 Goals",
+      "odds": 1.854,
+      "pinnacle_novig_prob": 0.511468,
+      "pinnacle_novig_odds": 1.9552,
+      "fair_prob": 0.56,
+      "ev_pct": 3.824,
+      "line_movement": {
+        "early_odds_1200": 1.934,
+        "final_odds_1800": 1.854,
+        "delta_odds": -0.08,
+        "implied_prob_shift_pct": 2.294,
+        "direction": "STEAM_FOR"
+      },
+      "kelly_full_pct": 4.478,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.842,
+      "stake_units": 0.93,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2026-12-30T17:49:18+02:00",
+      "updated_eet": "2026-12-30T17:49:18+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Wydad Casablanca received positive news that Moufid's injury is not worrying and he will be available for the Clasico against AS FAR.",
+          "tactics": "High-profile Moroccan Botola Pro Clasico; AS FAR come off recent league action vs FUS Rabat.",
+          "motivation": "Major domestic rivalry clash between Wydad Casablanca and AS FAR Rabat.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Focused on Clasico magnitude and Moufid's availability."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 56.0,
+          "pinnacle_novig_prob_pct": 51.15,
+          "ev_pct": 3.824,
+          "data_tier": "XG",
+          "thesis": "Both Wydad Casablanca (1.65 xGF/m, -2.15 G-xG) and AS FAR Rabat (1.681 xGF/m, -2.81 G-xG) enter the Moroccan Clasico with strong underlying attacking output and notable finishing underperformance, pointing to positive goal regression. With a 2.546 total Poisson lambda, supportive Pinnacle steam (+2.294% from 1.934 to 1.854) across Over 2.0/2.25/2.5/2.75, and positive Wydad availability news on Moufid, Over 2.0 provides push protection on a 2-goal outcome while clearing the 3.0% low-liquidity EV threshold (+3.82% EV on fair_prob 0.560, +4.85pp above Pinnacle no-vig)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS: Strong steam for (+2.29%) supported by positive availability news.",
+          "kelly_math": "f*=4.48% × 0.25x = 1.12% → OPTIONAL tier (LOW_LIQUIDITY): 0.93 u",
+          "audit_summary": "Approved Over 2 goals with supporting sharp steam and positive availability updates."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.854,
+      "earliest_captured_eet": "2026-12-30T17:49:18+02:00"
+    },
+    {
+      "id": "VZ-20261230-mt_157543048",
+      "fixture_id": "mt_157543048",
+      "kickoff_eet": "2026-12-30T21:00:00+02:00",
+      "date_eet": "2026-12-30",
+      "home_team": "CR Belouizdad",
+      "away_team": "CS Constantine",
+      "league": "Algerian Ligue 1",
+      "country": "Algeria",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "NON_XG",
+      "xg_available": false,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "NO_XG_DATA",
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 1.0,
+      "selection": "CS Constantine +1 AH",
+      "odds": 1.892,
+      "pinnacle_novig_prob": 0.504637,
+      "pinnacle_novig_odds": 1.9816,
+      "fair_prob": 0.545,
+      "ev_pct": 3.114,
+      "line_movement": {
+        "early_odds_1200": 2.04,
+        "final_odds_1800": 1.892,
+        "delta_odds": -0.148,
+        "implied_prob_shift_pct": 3.919,
+        "direction": "HEAVY_STEAM_FOR"
+      },
+      "kelly_full_pct": 3.491,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.652,
+      "stake_units": 0.72,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2026-12-30T17:49:18+02:00",
+      "updated_eet": "2026-12-30T17:49:18+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "CR Belouizdad face an injury-hit build-up for the clash with CS Constantine (specific player names not detailed in headlines).",
+          "tactics": "Midweek Algerian Ligue 1 fixture.",
+          "motivation": "Thin public reporting.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Caution around Belouizdad's injury-hit preparation."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 54.5,
+          "pinnacle_novig_prob_pct": 50.46,
+          "ev_pct": 3.114,
+          "data_tier": "NON_XG",
+          "thesis": "Injury-hit favorite fade backed by decisive Pinnacle steam (+3.92% shift, 2.04 to 1.892 on +1 AH; -3.82% against CR Belouizdad -1 AH). CR Belouizdad face an injury-hit build-up while the +1.0 AH line offers full push protection on a 1-goal defeat. Starting from the 82/18 NON_XG blended prior (0.5364) and adding a modest +0.86pp adjustment for the confirmed injury-hit preparation and heavy confirming steam yields fair_prob 0.545 (+4.04pp vs no-vig, +3.11% EV, clearing the 3.0% low-liquidity hurdle)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "NO_XG_DATA",
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS: Valid fade of injury-hit home favorite.",
+          "steam_check": "PASS: Heavy steam for (+3.92%) aligned with Belouizdad injury news.",
+          "kelly_math": "f*=3.49% × 0.25x = 0.87% → OPTIONAL tier (NO_XG_DATA, LOW_LIQUIDITY): 0.72 u",
+          "audit_summary": "Approved CS Constantine +1 AH backed by heavy confirming steam and opponent injury reports."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.892,
+      "earliest_captured_eet": "2026-12-30T17:49:18+02:00"
     }
   ],
   "optional_stats": {
@@ -5841,8 +6140,8 @@
     "avg_clv_pct": -7.482,
     "avg_brier": 0.2241,
     "avg_ev_pct": 6.386,
-    "open_count": 1,
-    "open_units": 0.82,
+    "open_count": 2,
+    "open_units": 1.65,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 15,
