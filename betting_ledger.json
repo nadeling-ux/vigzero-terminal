@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.1",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-31T12:04:13+02:00",
+  "last_sync_eet": "2026-12-31T17:45:43+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.3215,
@@ -6518,33 +6518,32 @@
         "SMALL_SAMPLE (9m<10)"
       ],
       "shortlist_wave": 1,
-      "market_key": "AH::Away::0.5",
+      "market_key": "AH::Away::0.0",
       "market_type": "Asian Handicap",
       "side": "Away",
-      "line": 0.5,
-      "selection": "Adelaide United +0.5 AH",
-      "odds": 1.8,
-      "pinnacle_novig_prob": 0.539166,
-      "pinnacle_novig_odds": 1.8547,
-      "fair_prob": 0.575,
-      "ev_pct": 3.5,
+      "line": 0.0,
+      "selection": "Adelaide United 0.0 AH",
+      "odds": 2.29,
+      "pinnacle_novig_prob": 0.41776,
+      "pinnacle_novig_odds": 2.3937,
+      "fair_prob": 0.454,
+      "ev_pct": 3.966,
       "line_movement": {
-        "early_odds_1200": 1.961,
-        "final_odds_1800": 1.8,
-        "delta_odds": -0.161,
-        "implied_prob_shift_pct": 4.561,
-        "direction": "HEAVY_STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.46,
+        "final_odds_1800": 2.29,
+        "delta_odds": -0.17,
+        "implied_prob_shift_pct": 3.065,
+        "direction": "HEAVY_STEAM_FOR"
       },
-      "kelly_full_pct": 4.375,
+      "kelly_full_pct": 3.074,
       "kelly_multiplier_used": 0.25,
-      "stake_pct": 0.818,
-      "stake_units": 0.87,
+      "stake_pct": 0.574,
+      "stake_units": 0.61,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2026-12-31T12:04:03+02:00",
-      "updated_eet": "2026-12-31T12:04:03+02:00",
+      "updated_eet": "2026-12-31T17:44:00+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -6559,18 +6558,18 @@
       },
       "agent_notes": {
         "agent1_context": {
-          "team_news": "Auckland FC are explicitly reported as 'injury-hit' with mounting absences ahead of the New Year's clash.",
-          "tactics": "Matchweek 11 fixture following Auckland FC's Dec 26 clash against Melbourne City (5-day turnaround). Thin public reporting on Adelaide United's specific lineup.",
-          "motivation": "Testing start to the new year for depleted Auckland FC under Andrew Christiansen against Ayrton Andrioli's Adelaide United.",
-          "weather": "Thin public reporting.",
-          "sentiment": "Local reporting emphasizes Auckland FC's mounting injury crisis."
+          "team_news": "Friends of Football reports Auckland FC are injury-hit with mounting absences entering the new year, though no specific player names or confirmed XIs are listed in headlines.",
+          "tactics": "Andrew Christiansen's depleted Auckland FC side face a testing Matchweek 11 fixture against Ayrton Andrioli's Adelaide United following a Boxing Day meeting with Melbourne City.",
+          "motivation": "Auckland FC are looking to navigate a tough injury stretch to start the new year, while Adelaide United come in following their clash with Central Coast Mariners.",
+          "weather": "Thin public reporting",
+          "sentiment": "Media attention highlights Auckland FC's mounting injury concerns heading into this New Year's fixture."
         },
         "agent2_pricing": {
-          "fair_prob_pct": 57.5,
-          "pinnacle_novig_prob_pct": 53.92,
-          "ev_pct": 3.5,
+          "fair_prob_pct": 45.4,
+          "pinnacle_novig_prob_pct": 41.78,
+          "ev_pct": 3.966,
           "data_tier": "XG",
-          "thesis": "High-conviction fade of Auckland FC based on confirmed 'injury-hit' status and a mounting injury crisis reported in local media. Auckland is currently overperforming their season xG by +3.44 goals, while Adelaide United is significantly underperforming (-4.36 goals vs xG), signaling a prime spot for positive regression for the visitors. Despite the table position illusion (7th vs 11th), underlying xG metrics are nearly identical (xGD/match -0.23 vs -0.31). Strong market steam (+4.5% on Away 1X2) validates the news-driven move against the depleted home favorite."
+          "thesis": "Giant-Killer fade of injury-hit Auckland FC backed by sharp Pinnacle steam (+3.07% on Adelaide 0.0 AH, opening 2.87 -> 2.46 -> 2.29) and massive underlying xG divergence. Despite a surface table gap (7th vs 11th), xGD/match is nearly identical (-0.235 vs -0.310), while Adelaide generate far more attacking threat (1.60 vs 1.06 xGF/m). Finishing variance heavily favors regression toward Adelaide (G-xGF -4.36) and against Auckland (+3.44). With mounting confirmed absences hurting Auckland, drawing the line at 0.0 AH provides optimal push protection at +3.97% EV."
         },
         "agent3_risk": {
           "verdict": "APPROVE",
@@ -6578,10 +6577,106 @@
           "optional_reasons": [
             "SMALL_SAMPLE (9m<10)"
           ],
-          "contrarian_check": "PASS - Fading the overperforming home favorite (Auckland) who are facing an injury crisis and negative xG regression. This is a sharp fade of a 'table position illusion'.",
-          "steam_check": "PASS - Strong positive steam (+4.56%) for Adelaide is fully corroborated by the confirmed injury crisis at Auckland FC.",
-          "kelly_math": "f*=4.37% × 0.25x = 1.09% → OPTIONAL tier (SMALL_SAMPLE (9m<10)): 0.87 u",
-          "audit_summary": "Proposal aligns with all risk management protocols. We are backing the side with positive market movement and a confirmed situational edge (opponent injury crisis). The +0.5 AH selection provides the required draw-protection for a road underdog. xG regression metrics further support the value."
+          "contrarian_check": "PASS: Backing 11th-place underdog Adelaide United (0.0 AH at 2.29) against 7th-place Auckland FC with public_hype_side='NONE'. Although media notes Auckland's injury concerns, Adelaide remains a clear market underdog with strong underlying xGF superiority (1.60 vs 1.06 xGF/m) and favorable finishing-variance regression (G-xGF -4.36 vs +3.44), avoiding public-hype traps.",
+          "steam_check": "PASS: Heavy supportive Pinnacle steam of +3.065% (2.46 to 2.29, opening 2.87 per thesis; HEAVY_STEAM_FOR). Aligns directly with Friends of Football reporting Auckland FC are injury-hit with mounting absences, confirming market pricing of the disadvantage.",
+          "kelly_math": "f*=3.07% × 0.25x = 0.77% → OPTIONAL tier (SMALL_SAMPLE (9m<10)): 0.61 u",
+          "audit_summary": "APPROVED: Clean giant-killer edge on draw-protected Adelaide United 0.0 AH at 2.29 (+3.97% EV, fair_prob 0.454 vs Pinnacle no-vig 0.41776). Hard checks pass: no injury crisis on backed side Adelaide, not a thin-news bet, no reverse steam (+3.065% for), no public hype trap, and draw-protected 0.0 AH line. Devil's advocate caveats: xg_sample_matches is borderline at 9 (<10 by 1 match) and headlines omit specific player names/confirmed XIs for Auckland FC; however, the credible Friends of Football injury report corroborated by +3.065% sharp Pinnacle steam satisfies the corroboration exception. Note current drawdown is 5.012% with circuit breaker inactive (0.25x Kelly)."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      }
+    },
+    {
+      "id": "VZ-20270101-mt_895444724",
+      "fixture_id": "mt_895444724",
+      "kickoff_eet": "2027-01-01T10:00:00+02:00",
+      "date_eet": "2027-01-01",
+      "home_team": "Western Sydney Wanderers",
+      "away_team": "Macarthur FC",
+      "league": "A-League Men",
+      "country": "Australia",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "HIGH_CONFIDENCE_FAIR_PRICE",
+        "THIN_NEWS_NO_STEAM",
+        "SMALL_SAMPLE (9m<10)"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "OU::Under::3.25",
+      "market_type": "Over/Under",
+      "side": "Under",
+      "line": 3.25,
+      "selection": "Under 3.25 Goals",
+      "odds": 1.925,
+      "pinnacle_novig_prob": 0.502445,
+      "pinnacle_novig_odds": 1.9903,
+      "fair_prob": 0.525,
+      "ev_pct": 1.063,
+      "line_movement": {
+        "early_odds_1200": 1.952,
+        "final_odds_1800": 1.925,
+        "delta_odds": -0.027,
+        "implied_prob_shift_pct": 0.72,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 1.149,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.705,
+      "stake_units": 0.75,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2026-12-31T17:45:43+02:00",
+      "updated_eet": "2026-12-31T17:45:43+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on injuries, suspensions, or confirmed XIs for either side.",
+          "tactics": "Ufuk Talay's Western Sydney Wanderers meet Sasa Ognenovski's Macarthur FC in A-League Men Matchweek 11.",
+          "motivation": "Billed as a New Year rivalry clash ('New Year, Old Rivals') between Western Sydney Wanderers and Macarthur Bulls.",
+          "weather": "Thin public reporting",
+          "sentiment": "Coverage is light and primarily focused on the rivalry angle for Matchweek 11."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 52.5,
+          "pinnacle_novig_prob_pct": 50.24,
+          "ev_pct": 1.063,
+          "data_tier": "XG",
+          "thesis": "[HIGH-CONFIDENCE FAIR PRICE] Multi-factor alignment favors Under 3.25 in this A-League Men rivalry clash, avoiding the conflicting steam on the Asian Handicap sides. Combined Poisson expected goals sit at 2.823 (Home 1.757 + Away 1.066), well below the 3.25 goal line. Macarthur FC averages just 1.133 xGF/match and 1.000 GA/match, while Western Sydney Wanderers' actual GA/match (1.556) is running significantly above their defensive xGA/match (1.014), indicating regression potential toward lower-scoring games. Pinnacle pricing at 1.925 is stable with mild supportive movement (+0.72% implied prob shift from 1.952 to 1.925), and with no reverse steam or public-hype trap, the quarter-goal cushion on 3 goals offers clean near-fair value (est. EV +1.1%)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "HIGH_CONFIDENCE_FAIR_PRICE",
+            "THIN_NEWS_NO_STEAM",
+            "SMALL_SAMPLE (9m<10)"
+          ],
+          "contrarian_check": "PASS — public_hype_side is NONE with light Matchweek 11 rivalry coverage; no public-hype or narrative trap against Under 3.25.",
+          "steam_check": "PASS — STABLE line moving mildly in our favor (1.952 to 1.925, delta -0.027, implied_prob_shift_pct +0.72%), well above the -1.2% reverse-steam threshold.",
+          "kelly_math": "f*=1.15% × 0.25x = 0.29% → OPTIONAL tier (HIGH_CONFIDENCE_FAIR_PRICE, THIN_NEWS_NO_STEAM, SMALL_SAMPLE (9m<10)): 0.75 u",
+          "audit_summary": "APPROVED for HIGH-CONFIDENCE FAIR-PRICE OPTIONAL (capped 0.50u-0.85u, tracked separately). Clean multi-factor alignment on Under 3.25 Goals: XG-tier combined Poisson projection of 2.823 sits 0.427 goals below the line, supported by Macarthur's low-event profile (1.133 xGF, 1.000 GA) and WSW's likely defensive regression (1.556 GA vs 1.014 xGA). Quarter-goal cushion at 3 goals avoids -0.5/<= -1.25 AH traps and conflicting side steam. Near-fair price offers +1.06% EV (fair 0.525 vs Pinnacle no-vig 0.5024) with mild supportive steam (+0.72%) and no dead-rubber or major injury contradiction. Minor caveat: thin public XI/injury reporting and A-League totals variance warrant keeping optional stake sizing disciplined."
         },
         "agent4_audit": {
           "closing_novig_odds": null,
@@ -6590,8 +6685,8 @@
           "lesson": null
         }
       },
-      "earliest_odds": 1.8,
-      "earliest_captured_eet": "2026-12-31T12:04:03+02:00"
+      "earliest_odds": 1.925,
+      "earliest_captured_eet": "2026-12-31T17:45:43+02:00"
     }
   ],
   "optional_stats": {
@@ -6607,8 +6702,8 @@
     "avg_clv_pct": -7.943,
     "avg_brier": 0.2281,
     "avg_ev_pct": 6.062,
-    "open_count": 1,
-    "open_units": 0.87,
+    "open_count": 2,
+    "open_units": 1.36,
     "by_reason": {
       "LOW_LIQUIDITY": {
         "total": 17,
