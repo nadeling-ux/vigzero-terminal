@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.1",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2027-01-01T17:48:53+02:00",
+  "last_sync_eet": "2027-01-01T21:20:55+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.3215,
@@ -158,6 +158,16 @@
       "cumulative_clv_pct": -2.774,
       "settled_count": 27,
       "label": "Audit (8 settled)"
+    },
+    {
+      "timestamp_eet": "2027-01-01T21:17:01+02:00",
+      "date": "2027-01-01",
+      "bankroll": 106.32,
+      "peak": 111.93,
+      "cumulative_pnl": 6.32,
+      "cumulative_clv_pct": -2.774,
+      "settled_count": 27,
+      "label": "Audit (1 settled)"
     }
   ],
   "bets": [
@@ -6753,21 +6763,31 @@
       "stake_pct": 0.593,
       "stake_units": 0.63,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-01T12:05:38+02:00",
-      "updated_eet": "2027-01-01T17:48:53+02:00",
+      "updated_eet": "2027-01-01T21:17:01+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2027-01-01T21:17:01+02:00",
+        "final_score": "2-2",
+        "home_goals_90": 2,
+        "away_goals_90": 2,
+        "outcome_numeric": 0.0,
+        "pnl_units": -0.63,
+        "closing_novig_odds": 4.1484,
+        "closing_novig_prob": 0.241056,
+        "clv_pct": -29.37,
+        "brier_score": 0.131044,
+        "post_match_xg": {
+          "xg_home": 1.025,
+          "xg_away": 0.597,
+          "big_chances_home": 1,
+          "big_chances_away": 1,
+          "shots_home": 13,
+          "shots_away": 8,
+          "possession_home": 64,
+          "possession_away": 36
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -6796,10 +6816,20 @@
           "audit_summary": "Approved. Excellent giant-killer fade of Al-Ahli backed by sharp steam and major opponent key absences."
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 4.1484,
+          "clv_pct": -29.37,
+          "brier_score": 0.131044,
+          "post_match_xg": {
+            "xg_home": 1.025,
+            "xg_away": 0.597,
+            "big_chances_home": 1,
+            "big_chances_away": 1,
+            "shots_home": 13,
+            "shots_away": 8,
+            "possession_home": 64,
+            "possession_away": 36
+          },
+          "lesson": "[OPTIONAL TRACK] Negative closing line value (-29.37% CLV vs closing 4.15); review pre-match pricing assumptions. [Match xG: 1.02 - 0.60]"
         }
       },
       "earliest_odds": 2.93,
@@ -6856,21 +6886,31 @@
       "stake_pct": 0.941,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "VOID",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-01T12:05:38+02:00",
-      "updated_eet": "2027-01-01T17:48:53+02:00",
+      "updated_eet": "2027-01-01T21:17:01+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
+        "settled_eet": "2027-01-01T21:17:01+02:00",
+        "final_score": "1-1",
+        "home_goals_90": 1,
+        "away_goals_90": 1,
         "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "pnl_units": 0.0,
+        "closing_novig_odds": 2.3635,
+        "closing_novig_prob": 0.423103,
+        "clv_pct": -6.495,
+        "brier_score": null,
+        "post_match_xg": {
+          "xg_home": 1.95,
+          "xg_away": 2.635,
+          "big_chances_home": 1,
+          "big_chances_away": 2,
+          "shots_home": 15,
+          "shots_away": 14,
+          "possession_home": 54,
+          "possession_away": 46
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -6897,10 +6937,20 @@
           "audit_summary": "Approved. Blackburn 0.0 AH cleanly exploits Derby's severe 12-player injury crisis with draw protection."
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
+          "closing_novig_odds": 2.3635,
+          "clv_pct": -6.495,
           "brier_score": null,
-          "lesson": null
+          "post_match_xg": {
+            "xg_home": 1.95,
+            "xg_away": 2.635,
+            "big_chances_home": 1,
+            "big_chances_away": 2,
+            "shots_home": 15,
+            "shots_away": 14,
+            "possession_home": 54,
+            "possession_away": 46
+          },
+          "lesson": "Match voided/pushed; stake refunded, excluded from Brier calibration."
         }
       },
       "earliest_odds": 2.21,
@@ -6958,21 +7008,31 @@
       "stake_pct": 0.696,
       "stake_units": 0.74,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "WON",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-01T12:05:38+02:00",
-      "updated_eet": "2027-01-01T17:48:53+02:00",
+      "updated_eet": "2027-01-01T21:17:01+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2027-01-01T21:17:01+02:00",
+        "final_score": "0-1",
+        "home_goals_90": 0,
+        "away_goals_90": 1,
+        "outcome_numeric": 1.0,
+        "pnl_units": 0.6912,
+        "closing_novig_odds": 1.7538,
+        "closing_novig_prob": 0.570175,
+        "clv_pct": 10.275,
+        "brier_score": 0.216225,
+        "post_match_xg": {
+          "xg_home": 1.257,
+          "xg_away": 0.616,
+          "big_chances_home": 2,
+          "big_chances_away": 2,
+          "shots_home": 11,
+          "shots_away": 7,
+          "possession_home": 50,
+          "possession_away": 50
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -7001,10 +7061,20 @@
           "audit_summary": "Approved. Al-Hilal win selection supported by xG dominance, positive regression, and opponent injury problems."
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 1.7538,
+          "clv_pct": 10.275,
+          "brier_score": 0.216225,
+          "post_match_xg": {
+            "xg_home": 1.257,
+            "xg_away": 0.616,
+            "big_chances_home": 2,
+            "big_chances_away": 2,
+            "shots_home": 11,
+            "shots_away": 7,
+            "possession_home": 50,
+            "possession_away": 50
+          },
+          "lesson": "[OPTIONAL TRACK] Positive process (+10.28% No-Vig CLV vs closing 1.75); variance aligned with edge. [Match xG: 1.26 - 0.62]"
         }
       },
       "earliest_odds": 1.934,
@@ -7019,23 +7089,117 @@
         "interim_clv_pct": 7.272,
         "status_note": "STEAM_CONFIRMED_BELOW_180"
       }
+    },
+    {
+      "id": "VZ-20270101-mt_511976935",
+      "fixture_id": "mt_511976935",
+      "kickoff_eet": "2027-01-01T22:00:00+02:00",
+      "date_eet": "2027-01-01",
+      "home_team": "Leeds United",
+      "away_team": "Everton",
+      "league": "Premier League",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "HIGH_CONFIDENCE_FAIR_PRICE"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "OU::Under::2.25",
+      "market_type": "Over/Under",
+      "side": "Under",
+      "line": 2.25,
+      "selection": "Under 2.25 Goals",
+      "odds": 1.869,
+      "pinnacle_novig_prob": 0.523871,
+      "pinnacle_novig_odds": 1.9089,
+      "fair_prob": 0.538,
+      "ev_pct": 0.552,
+      "line_movement": {
+        "early_odds_1200": 1.961,
+        "final_odds_1800": 1.869,
+        "delta_odds": -0.092,
+        "implied_prob_shift_pct": 2.626,
+        "direction": "HEAVY_STEAM_FOR"
+      },
+      "kelly_full_pct": 0.635,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.611,
+      "stake_units": 0.65,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-01T21:20:55+02:00",
+      "updated_eet": "2027-01-01T21:20:55+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Thin public reporting on specific named injuries or suspensions; Yahoo Sports and the official Leeds site carry predicted lineups and confirmed team news previews without disclosing absences in headlines.",
+          "tactics": "Short festive turnaround (~72h) for Leeds after playing Hull City on Dec 29; Daniel Farke faces David Moyes' Everton.",
+          "motivation": "Major morale boost at Leeds with Daniel Farke signing a new contract until 2029 on Dec 31. Everton face off-field turmoil, with reports of David Moyes grappling with a dysfunctional club as dark clouds gather.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Positive momentum around Leeds following Farke's extension versus negative narrative surrounding Everton's instability."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 53.8,
+          "pinnacle_novig_prob_pct": 52.39,
+          "ev_pct": 0.552,
+          "data_tier": "XG",
+          "thesis": "[HIGH-CONFIDENCE FAIR PRICE] Sharp Pinnacle liquidity heavily backs the low-scoring profile across the entire totals ladder (Under 2.25 +2.63% HEAVY_STEAM_FOR, Under 2.0 +2.95%, Under 1.75 +2.44%) while avoiding any public-hype trap on the Home side. Multi-factor alignment is strong: Leeds concede just 0.78 GA/match (1.05 xGA/match) and face a short ~72h festive turnaround after Hull City on Dec 29, dampening attacking tempo, while David Moyes' Everton generate only 1.00 GF/match (1.21 xGF/match) amid off-field turmoil. The 2.25 Asian line adds half-win protection on exactly two goals."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "HIGH_CONFIDENCE_FAIR_PRICE"
+          ],
+          "contrarian_check": "Public hype is concentrated on the Home side (Leeds momentum after Farke extension vs. Everton instability narrative). Taking Under 2.25 Goals sidesteps the inflated Home moneyline/AH trap completely and retains strong protection on low-scoring draws (0-0, 1-1).",
+          "steam_check": "HEAVY_STEAM_FOR with implied_prob_shift_pct of +2.626% (1.961 to 1.869), well above the -1.2% reverse-steam threshold. Sharp move is confirmed across the entire totals ladder (Under 2.0 +2.95%, Under 1.75 +2.44%) with no headline attacking absences or public injury news explaining the drop.",
+          "kelly_math": "f*=0.64% × 0.25x = 0.16% → OPTIONAL tier (HIGH_CONFIDENCE_FAIR_PRICE): 0.65 u",
+          "audit_summary": "APPROVED as a High-Confidence Fair-Price Optional play (strictly capped within 0.50u-0.85u optional band). Clean Premier League liquid market with XG data tier, strong defensive/low-output multi-factor alignment (Leeds 1.05 xGA/match on short festive turnaround; Everton 1.21 xGF/match under Moyes), Asian 2.25 half-win cushion on exactly 2 goals, and no AH trap or reverse steam. Residual edge is modest (+0.55% EV at 1.869 vs. 0.538 fair prob) following heavy sharp compression, so avoid chasing further shortening below ~1.86."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.869,
+      "earliest_captured_eet": "2027-01-01T21:20:55+02:00"
     }
   ],
   "optional_stats": {
-    "total": 23,
-    "settled_non_void": 20,
-    "wins": 7,
-    "losses": 13,
+    "total": 25,
+    "settled_non_void": 22,
+    "wins": 8,
+    "losses": 14,
     "voids": 3,
-    "win_rate_pct": 35.0,
-    "staked_units": 14.44,
-    "pnl_units": -2.94,
-    "roi_pct": -20.38,
-    "avg_clv_pct": -6.807,
-    "avg_brier": 0.234,
-    "avg_ev_pct": 5.707,
-    "open_count": 2,
-    "open_units": 1.37,
+    "win_rate_pct": 36.36,
+    "staked_units": 15.81,
+    "pnl_units": -2.88,
+    "roi_pct": -18.23,
+    "avg_clv_pct": -7.056,
+    "avg_brier": 0.2285,
+    "avg_ev_pct": 5.622,
+    "open_count": 1,
+    "open_units": 0.65,
     "by_reason": {
       "HIGH_CONFIDENCE_FAIR_PRICE": {
         "total": 1,
@@ -7052,18 +7216,18 @@
         "avg_ev_pct": 1.063
       },
       "LOW_LIQUIDITY": {
-        "total": 17,
-        "settled_non_void": 16,
-        "wins": 5,
-        "losses": 11,
+        "total": 19,
+        "settled_non_void": 18,
+        "wins": 6,
+        "losses": 12,
         "voids": 1,
-        "win_rate_pct": 31.25,
-        "staked_units": 12.08,
-        "pnl_units": -2.96,
-        "roi_pct": -24.51,
-        "avg_clv_pct": -7.959,
-        "avg_brier": 0.226,
-        "avg_ev_pct": 6.601
+        "win_rate_pct": 33.33,
+        "staked_units": 13.45,
+        "pnl_units": -2.9,
+        "roi_pct": -21.56,
+        "avg_clv_pct": -8.135,
+        "avg_brier": 0.2202,
+        "avg_ev_pct": 6.397
       },
       "NO_XG_DATA": {
         "total": 1,
@@ -7276,6 +7440,20 @@
         "avg_clv_pct": -12.351,
         "avg_brier": 0.119,
         "avg_ev_pct": 9.71
+      },
+      "Saudi Pro League": {
+        "total": 2,
+        "settled_non_void": 2,
+        "wins": 1,
+        "losses": 1,
+        "voids": 0,
+        "win_rate_pct": 50.0,
+        "staked_units": 1.37,
+        "pnl_units": 0.06,
+        "roi_pct": 4.47,
+        "avg_clv_pct": -9.547,
+        "avg_brier": 0.1736,
+        "avg_ev_pct": 4.768
       },
       "Scottish Premiership": {
         "total": 1,
