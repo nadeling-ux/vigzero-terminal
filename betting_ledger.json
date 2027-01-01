@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.1",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2026-12-31T21:15:00+02:00",
+  "last_sync_eet": "2027-01-01T12:05:38+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.3215,
@@ -6540,21 +6540,31 @@
       "stake_pct": 0.574,
       "stake_units": 0.61,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "WON",
       "model_version": "vigzero_v2.1",
       "created_eet": "2026-12-31T12:04:03+02:00",
-      "updated_eet": "2026-12-31T17:44:00+02:00",
+      "updated_eet": "2027-01-01T11:56:10+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2027-01-01T11:56:10+02:00",
+        "final_score": "1-2",
+        "home_goals_90": 1,
+        "away_goals_90": 2,
+        "outcome_numeric": 1.0,
+        "pnl_units": 0.7869,
+        "closing_novig_odds": 2.2314,
+        "closing_novig_prob": 0.448156,
+        "clv_pct": 2.626,
+        "brier_score": 0.298116,
+        "post_match_xg": {
+          "xg_home": 1.781,
+          "xg_away": 1.034,
+          "big_chances_home": 2,
+          "big_chances_away": 3,
+          "shots_home": 23,
+          "shots_away": 4,
+          "possession_home": 64,
+          "possession_away": 36
+        }
       },
       "agent_notes": {
         "agent1_context": {
@@ -6583,10 +6593,20 @@
           "audit_summary": "APPROVED: Clean giant-killer edge on draw-protected Adelaide United 0.0 AH at 2.29 (+3.97% EV, fair_prob 0.454 vs Pinnacle no-vig 0.41776). Hard checks pass: no injury crisis on backed side Adelaide, not a thin-news bet, no reverse steam (+3.065% for), no public hype trap, and draw-protected 0.0 AH line. Devil's advocate caveats: xg_sample_matches is borderline at 9 (<10 by 1 match) and headlines omit specific player names/confirmed XIs for Auckland FC; however, the credible Friends of Football injury report corroborated by +3.065% sharp Pinnacle steam satisfies the corroboration exception. Note current drawdown is 5.012% with circuit breaker inactive (0.25x Kelly)."
         },
         "agent4_audit": {
-          "closing_novig_odds": null,
-          "clv_pct": null,
-          "brier_score": null,
-          "lesson": null
+          "closing_novig_odds": 2.2314,
+          "clv_pct": 2.626,
+          "brier_score": 0.298116,
+          "post_match_xg": {
+            "xg_home": 1.781,
+            "xg_away": 1.034,
+            "big_chances_home": 2,
+            "big_chances_away": 3,
+            "shots_home": 23,
+            "shots_away": 4,
+            "possession_home": 64,
+            "possession_away": 36
+          },
+          "lesson": "[OPTIONAL TRACK] Positive process (+2.63% No-Vig CLV vs closing 2.23); variance aligned with edge. [Match xG: 1.78 - 1.03]"
         }
       }
     },
@@ -6634,21 +6654,22 @@
       "stake_pct": 0.705,
       "stake_units": 0.75,
       "scaled_by_daily_cap": false,
-      "status": "PENDING",
+      "status": "LOST",
       "model_version": "vigzero_v2.1",
       "created_eet": "2026-12-31T17:45:43+02:00",
-      "updated_eet": "2026-12-31T17:45:43+02:00",
+      "updated_eet": "2027-01-01T11:56:10+02:00",
       "settlement": {
-        "settled_eet": null,
-        "final_score": null,
-        "home_goals_90": null,
-        "away_goals_90": null,
-        "outcome_numeric": null,
-        "pnl_units": null,
-        "closing_novig_odds": null,
-        "closing_novig_prob": null,
-        "clv_pct": null,
-        "brier_score": null
+        "settled_eet": "2027-01-01T11:56:10+02:00",
+        "final_score": "3-1",
+        "home_goals_90": 3,
+        "away_goals_90": 1,
+        "outcome_numeric": 0.0,
+        "pnl_units": -0.75,
+        "closing_novig_odds": 1.847,
+        "closing_novig_prob": 0.541424,
+        "clv_pct": 4.223,
+        "brier_score": 0.275625,
+        "post_match_xg": null
       },
       "agent_notes": {
         "agent1_context": {
@@ -6679,32 +6700,328 @@
           "audit_summary": "APPROVED for HIGH-CONFIDENCE FAIR-PRICE OPTIONAL (capped 0.50u-0.85u, tracked separately). Clean multi-factor alignment on Under 3.25 Goals: XG-tier combined Poisson projection of 2.823 sits 0.427 goals below the line, supported by Macarthur's low-event profile (1.133 xGF, 1.000 GA) and WSW's likely defensive regression (1.556 GA vs 1.014 xGA). Quarter-goal cushion at 3 goals avoids -0.5/<= -1.25 AH traps and conflicting side steam. Near-fair price offers +1.06% EV (fair 0.525 vs Pinnacle no-vig 0.5024) with mild supportive steam (+0.72%) and no dead-rubber or major injury contradiction. Minor caveat: thin public XI/injury reporting and A-League totals variance warrant keeping optional stake sizing disciplined."
         },
         "agent4_audit": {
+          "closing_novig_odds": 1.847,
+          "clv_pct": 4.223,
+          "brier_score": 0.275625,
+          "post_match_xg": null,
+          "lesson": "[OPTIONAL TRACK] Positive process (+4.22% No-Vig CLV vs closing 1.85); short-term variance against positive CLV process."
+        }
+      },
+      "earliest_odds": 1.925,
+      "earliest_captured_eet": "2026-12-31T17:45:43+02:00"
+    },
+    {
+      "id": "VZ-20270101-mt_023053497",
+      "fixture_id": "mt_023053497",
+      "kickoff_eet": "2027-01-01T16:00:00+02:00",
+      "date_eet": "2027-01-01",
+      "home_team": "Neom SC",
+      "away_team": "Al-Ahli",
+      "league": "Saudi Pro League",
+      "country": "Saudi Arabia",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "1X2::Home",
+      "market_type": "1X2",
+      "side": "Home",
+      "line": null,
+      "selection": "Neom SC (1X2)",
+      "odds": 2.93,
+      "pinnacle_novig_prob": 0.325591,
+      "pinnacle_novig_odds": 3.0713,
+      "fair_prob": 0.362,
+      "ev_pct": 6.066,
+      "line_movement": {
+        "early_odds_1200": 3.67,
+        "final_odds_1800": 2.93,
+        "delta_odds": -0.74,
+        "implied_prob_shift_pct": 6.882,
+        "direction": "HEAVY_STEAM_FOR",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 3.143,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.593,
+      "stake_units": 0.63,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-01T12:05:38+02:00",
+      "updated_eet": "2027-01-01T12:05:38+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Al-Ahli hit by a massive double blow: goalkeeper Edouard Mendy is injured and striker Ivan Toney is suspended for the trip to Neom SC.",
+          "tactics": "Al-Ahli must cope without their starting keeper and primary striker against Christophe Galtier's Neom SC.",
+          "motivation": "Al-Ahli manager Marino Pušić is under pressure following a Super Cup defeat.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Public predictions still lean toward an Al-Ahli away win (1-2) despite the major absences of Mendy and Toney."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 36.2,
+          "pinnacle_novig_prob_pct": 32.56,
+          "ev_pct": 6.066,
+          "data_tier": "XG",
+          "thesis": "High-conviction Giant-Killer fade of public-backed Al-Ahli, who travel without injured starting GK Edouard Mendy and suspended primary striker Ivan Toney under a pressured manager after a Super Cup loss. Pinnacle has steamed Neom SC heavily (+6.88% on 1X2, +10.57% on 0.0 AH) against near-even Poisson lambdas (1.52 vs 1.65)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS: Genuine contrarian fade of public-backed Al-Ahli who are severely handicapped by key absences (Mendy, Toney).",
+          "steam_check": "PASS: Pinnacle steam aligns with verified opponent injury news (Mendy and Toney out).",
+          "kelly_math": "f*=3.14% × 0.25x = 0.79% → OPTIONAL tier (LOW_LIQUIDITY): 0.63 u",
+          "audit_summary": "Approved. Excellent giant-killer fade of Al-Ahli backed by sharp steam and major opponent key absences."
+        },
+        "agent4_audit": {
           "closing_novig_odds": null,
           "clv_pct": null,
           "brier_score": null,
           "lesson": null
         }
       },
-      "earliest_odds": 1.925,
-      "earliest_captured_eet": "2026-12-31T17:45:43+02:00"
+      "earliest_odds": 2.93,
+      "earliest_captured_eet": "2027-01-01T12:05:38+02:00"
+    },
+    {
+      "id": "VZ-20270101-mt_200175269",
+      "fixture_id": "mt_200175269",
+      "kickoff_eet": "2027-01-01T17:00:00+02:00",
+      "date_eet": "2027-01-01",
+      "home_team": "Derby County",
+      "away_team": "Blackburn Rovers",
+      "league": "Championship",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::0.0",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 0.0,
+      "selection": "Blackburn Rovers 0.0 AH",
+      "odds": 2.21,
+      "pinnacle_novig_prob": 0.437218,
+      "pinnacle_novig_odds": 2.2872,
+      "fair_prob": 0.47,
+      "ev_pct": 3.87,
+      "line_movement": {
+        "early_odds_1200": 2.39,
+        "final_odds_1800": 2.21,
+        "delta_odds": -0.18,
+        "implied_prob_shift_pct": 3.408,
+        "direction": "HEAVY_STEAM_FOR",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 3.198,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.941,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-01T12:05:38+02:00",
+      "updated_eet": "2027-01-01T12:05:38+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Derby County are dealing with a massive 12-player injury list and 2 fresh setbacks ahead of Blackburn.",
+          "tactics": "John Eustace's injury-ravaged Derby County host Damien Johnson's Blackburn Rovers.",
+          "motivation": "Derby must patch together a lineup amid a severe injury crisis.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Heavy concern over Derby County's 12-man injury list."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 47.0,
+          "pinnacle_novig_prob_pct": 43.72,
+          "ev_pct": 3.87,
+          "data_tier": "XG",
+          "thesis": "Fading an injury-ravaged Derby County side dealing with a 12-player injury list and 2 fresh setbacks. Blackburn hold a superior underlying xGD/match (-0.42 vs Derby's -0.80, with Derby conceding 1.901 xGA/match) and are backed by +3.41% heavy Pinnacle steam on 0.0 AH, which provides draw protection against Derby's draw-heavy recent form (DDDWW)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS: Fading an injury-ravaged opponent (Derby's 12-player injury list) with draw-protected 0.0 AH.",
+          "steam_check": "PASS: Heavy Pinnacle steam (+3.41%) on 0.0 AH corroborated by Derby's massive 12-player injury list.",
+          "kelly_math": "f*=3.20% × 0.25x = 0.80% → STANDARD floor 1.00 u (0.94%) (1.00 u)",
+          "audit_summary": "Approved. Blackburn 0.0 AH cleanly exploits Derby's severe 12-player injury crisis with draw protection."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.21,
+      "earliest_captured_eet": "2027-01-01T12:05:38+02:00"
+    },
+    {
+      "id": "VZ-20270101-mt_468424251",
+      "fixture_id": "mt_468424251",
+      "kickoff_eet": "2027-01-01T18:30:00+02:00",
+      "date_eet": "2027-01-01",
+      "home_team": "Al-Nassr",
+      "away_team": "Al-Hilal",
+      "league": "Saudi Pro League",
+      "country": "Saudi Arabia",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "1X2::Away",
+      "market_type": "1X2",
+      "side": "Away",
+      "line": null,
+      "selection": "Al-Hilal (1X2)",
+      "odds": 1.934,
+      "pinnacle_novig_prob": 0.500702,
+      "pinnacle_novig_odds": 1.9972,
+      "fair_prob": 0.535,
+      "ev_pct": 3.469,
+      "line_movement": {
+        "early_odds_1200": 2.03,
+        "final_odds_1800": 1.934,
+        "delta_odds": -0.096,
+        "implied_prob_shift_pct": 2.445,
+        "direction": "STEAM_FOR",
+        "baseline_source": "pinnacle_opening"
+      },
+      "kelly_full_pct": 3.714,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.696,
+      "stake_units": 0.74,
+      "scaled_by_daily_cap": false,
+      "status": "PROVISIONAL",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-01T12:05:38+02:00",
+      "updated_eet": "2027-01-01T12:05:38+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Al-Nassr are hit by an injury curse costing them a foreign-player slot for the derby, with uncertainty around teammates joining Cristiano Ronaldo (who missed ACL MD6).",
+          "tactics": "Riyadh derby between Ange Postecoglou's Al-Nassr and Simone Inzaghi's Al-Hilal.",
+          "motivation": "High-stakes derby with analysts calling it Simone Inzaghi's 'last chance' at Al-Hilal amid rumors of Mirel Rădoi or Diego Simeone.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Intense pressure on Al-Hilal's Inzaghi and concern over Al-Nassr's foreign-player injury woes."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 53.5,
+          "pinnacle_novig_prob_pct": 50.07,
+          "ev_pct": 3.469,
+          "data_tier": "XG",
+          "thesis": "Al-Hilal hold a massive underlying +2.35 vs +1.04 xGD/match edge with -5.44 G-xG positive regression due against an Al-Nassr side overperforming xG by +6.01 goals and hit by a foreign-player injury curse. Supportive Pinnacle steam (+2.45% on 1X2, +2.93% on -0.75 AH, +3.57% on -1.0 AH) and high-stakes derby motivation for Inzaghi back a +3.43pp edge over no-vig."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS: No public hype trap; aligns with underlying xG edge and opponent injury woes.",
+          "steam_check": "PASS: Supportive Pinnacle steam (+2.45%) on Al-Hilal backed by solid xG edge and opponent injury issues.",
+          "kelly_math": "f*=3.71% × 0.25x = 0.93% → OPTIONAL tier (LOW_LIQUIDITY): 0.74 u",
+          "audit_summary": "Approved. Al-Hilal win selection supported by xG dominance, positive regression, and opponent injury problems."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 1.934,
+      "earliest_captured_eet": "2027-01-01T12:05:38+02:00"
     }
   ],
   "optional_stats": {
-    "total": 21,
-    "settled_non_void": 18,
-    "wins": 6,
-    "losses": 12,
+    "total": 23,
+    "settled_non_void": 20,
+    "wins": 7,
+    "losses": 13,
     "voids": 3,
-    "win_rate_pct": 33.33,
-    "staked_units": 13.08,
-    "pnl_units": -2.98,
-    "roi_pct": -22.79,
-    "avg_clv_pct": -7.943,
-    "avg_brier": 0.2281,
-    "avg_ev_pct": 6.062,
+    "win_rate_pct": 35.0,
+    "staked_units": 14.44,
+    "pnl_units": -2.94,
+    "roi_pct": -20.38,
+    "avg_clv_pct": -6.807,
+    "avg_brier": 0.234,
+    "avg_ev_pct": 5.707,
     "open_count": 2,
-    "open_units": 1.36,
+    "open_units": 1.37,
     "by_reason": {
+      "HIGH_CONFIDENCE_FAIR_PRICE": {
+        "total": 1,
+        "settled_non_void": 1,
+        "wins": 0,
+        "losses": 1,
+        "voids": 0,
+        "win_rate_pct": 0.0,
+        "staked_units": 0.75,
+        "pnl_units": -0.75,
+        "roi_pct": -100.0,
+        "avg_clv_pct": 4.223,
+        "avg_brier": 0.2756,
+        "avg_ev_pct": 1.063
+      },
       "LOW_LIQUIDITY": {
         "total": 17,
         "settled_non_void": 16,
@@ -6747,6 +7064,20 @@
         "avg_brier": 0.1938,
         "avg_ev_pct": 3.047
       },
+      "SMALL_SAMPLE": {
+        "total": 2,
+        "settled_non_void": 2,
+        "wins": 1,
+        "losses": 1,
+        "voids": 0,
+        "win_rate_pct": 50.0,
+        "staked_units": 1.36,
+        "pnl_units": 0.04,
+        "roi_pct": 2.71,
+        "avg_clv_pct": 3.425,
+        "avg_brier": 0.2869,
+        "avg_ev_pct": 2.514
+      },
       "STEAM_HALF_STAKE": {
         "total": 1,
         "settled_non_void": 0,
@@ -6760,9 +7091,37 @@
         "avg_clv_pct": null,
         "avg_brier": null,
         "avg_ev_pct": null
+      },
+      "THIN_NEWS_NO_STEAM": {
+        "total": 1,
+        "settled_non_void": 1,
+        "wins": 0,
+        "losses": 1,
+        "voids": 0,
+        "win_rate_pct": 0.0,
+        "staked_units": 0.75,
+        "pnl_units": -0.75,
+        "roi_pct": -100.0,
+        "avg_clv_pct": 4.223,
+        "avg_brier": 0.2756,
+        "avg_ev_pct": 1.063
       }
     },
     "by_league": {
+      "A-League Men": {
+        "total": 2,
+        "settled_non_void": 2,
+        "wins": 1,
+        "losses": 1,
+        "voids": 0,
+        "win_rate_pct": 50.0,
+        "staked_units": 1.36,
+        "pnl_units": 0.04,
+        "roi_pct": 2.71,
+        "avg_clv_pct": 3.425,
+        "avg_brier": 0.2869,
+        "avg_ev_pct": 2.514
+      },
       "Algerian Ligue 1": {
         "total": 1,
         "settled_non_void": 1,

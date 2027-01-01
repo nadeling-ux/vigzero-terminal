@@ -1,6 +1,6 @@
 {
   "current_version": "vigzero_v2.1",
-  "last_audit_eet": "2026-12-31T11:56:58+02:00",
+  "last_audit_eet": "2027-01-01T11:56:10+02:00",
   "active_rules": {
     "bet_type": "SINGLES_ONLY",
     "allowed_markets": [
@@ -62,7 +62,7 @@
     "restricted_markets": [],
     "blacklisted_markets": [],
     "optional_rules": {
-      "min_ev_pct_fallback": 0.0,
+      "min_ev_pct_fallback": 0.25,
       "min_ev_pct_fair_price": 0.0,
       "require_sharp_liquidity_for_fallback": true,
       "max_stake_units": 0.95,
@@ -123,6 +123,29 @@
         "context_and_calibration.max_kelly_prob_edge_pp: 6.0",
         "prescreen.poisson_w: 0.38 -> 0.30 (calibrated 70/30 prior)",
         "schedule: 12:00/18:00 -> 11:30/17:15/20:45 Europe/Sofia"
+      ]
+    },
+    {
+      "version": "vigzero_v2.1-opt",
+      "timestamp_eet": "2027-01-01T11:56:10+02:00",
+      "author": "Agent 4 (Optional Track Auditor)",
+      "change_type": "OPTIONAL_SELF_IMPROVEMENT",
+      "summary": "Separate Optional-Track calibration update: optional_rules.min_ev_pct_fallback -> TIGHTEN_EV",
+      "metrics_snapshot": {
+        "optional_settled": 20,
+        "optional_avg_clv_pct": -6.807,
+        "optional_avg_brier": 0.234,
+        "optional_pnl_units": -2.94
+      },
+      "diffs": [
+        {
+          "scope": "optional_portfolio",
+          "target": "optional_rules.min_ev_pct_fallback",
+          "action": "TIGHTEN_EV",
+          "old_value": 0.0,
+          "new_value": 0.25,
+          "reason": "Optional track Avg CLV -6.81% < -0.5% over 20 optional bets; raising optional fallback EV floor to +0.25%."
+        }
       ]
     }
   ]
