@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.1",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2027-01-01T12:05:38+02:00",
+  "last_sync_eet": "2027-01-01T17:48:53+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.3215,
@@ -6753,10 +6753,10 @@
       "stake_pct": 0.593,
       "stake_units": 0.63,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-01T12:05:38+02:00",
-      "updated_eet": "2027-01-01T12:05:38+02:00",
+      "updated_eet": "2027-01-01T17:48:53+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -6791,7 +6791,7 @@
             "LOW_LIQUIDITY"
           ],
           "contrarian_check": "PASS: Genuine contrarian fade of public-backed Al-Ahli who are severely handicapped by key absences (Mendy, Toney).",
-          "steam_check": "PASS: Pinnacle steam aligns with verified opponent injury news (Mendy and Toney out).",
+          "steam_check": "PASS: Pinnacle steam aligns with verified opponent injury news (Mendy and Toney out). | 18:00 Update [PROMOTED_1800_LOCKED]: @ 2.93 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 2.93 locked for stats)",
           "kelly_math": "f*=3.14% × 0.25x = 0.79% → OPTIONAL tier (LOW_LIQUIDITY): 0.63 u",
           "audit_summary": "Approved. Excellent giant-killer fade of Al-Ahli backed by sharp steam and major opponent key absences."
         },
@@ -6803,7 +6803,17 @@
         }
       },
       "earliest_odds": 2.93,
-      "earliest_captured_eet": "2027-01-01T12:05:38+02:00"
+      "earliest_captured_eet": "2027-01-01T12:05:38+02:00",
+      "latest_market_update": {
+        "updated_eet": "2027-01-01T17:48:53+02:00",
+        "earliest_odds": 2.93,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
     },
     {
       "id": "VZ-20270101-mt_200175269",
@@ -6846,10 +6856,10 @@
       "stake_pct": 0.941,
       "stake_units": 1.0,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-01T12:05:38+02:00",
-      "updated_eet": "2027-01-01T12:05:38+02:00",
+      "updated_eet": "2027-01-01T17:48:53+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -6882,7 +6892,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS: Fading an injury-ravaged opponent (Derby's 12-player injury list) with draw-protected 0.0 AH.",
-          "steam_check": "PASS: Heavy Pinnacle steam (+3.41%) on 0.0 AH corroborated by Derby's massive 12-player injury list.",
+          "steam_check": "PASS: Heavy Pinnacle steam (+3.41%) on 0.0 AH corroborated by Derby's massive 12-player injury list. | 18:00 Update [PROMOTED_1800_LOCKED]: @ 2.21 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 2.21 locked for stats)",
           "kelly_math": "f*=3.20% × 0.25x = 0.80% → STANDARD floor 1.00 u (0.94%) (1.00 u)",
           "audit_summary": "Approved. Blackburn 0.0 AH cleanly exploits Derby's severe 12-player injury crisis with draw protection."
         },
@@ -6894,7 +6904,17 @@
         }
       },
       "earliest_odds": 2.21,
-      "earliest_captured_eet": "2027-01-01T12:05:38+02:00"
+      "earliest_captured_eet": "2027-01-01T12:05:38+02:00",
+      "latest_market_update": {
+        "updated_eet": "2027-01-01T17:48:53+02:00",
+        "earliest_odds": 2.21,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
     },
     {
       "id": "VZ-20270101-mt_468424251",
@@ -6927,22 +6947,21 @@
       "fair_prob": 0.535,
       "ev_pct": 3.469,
       "line_movement": {
-        "early_odds_1200": 2.03,
-        "final_odds_1800": 1.934,
-        "delta_odds": -0.096,
-        "implied_prob_shift_pct": 2.445,
-        "direction": "STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 1.934,
+        "final_odds_1800": 1.751,
+        "delta_odds": -0.183,
+        "implied_prob_shift_pct": 5.396,
+        "direction": "HEAVY_STEAM_FOR"
       },
       "kelly_full_pct": 3.714,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 0.696,
       "stake_units": 0.74,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-01T12:05:38+02:00",
-      "updated_eet": "2027-01-01T12:05:38+02:00",
+      "updated_eet": "2027-01-01T17:48:53+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -6977,7 +6996,7 @@
             "LOW_LIQUIDITY"
           ],
           "contrarian_check": "PASS: No public hype trap; aligns with underlying xG edge and opponent injury woes.",
-          "steam_check": "PASS: Supportive Pinnacle steam (+2.45%) on Al-Hilal backed by solid xG edge and opponent injury issues.",
+          "steam_check": "PASS: Supportive Pinnacle steam (+2.45%) on Al-Hilal backed by solid xG edge and opponent injury issues. | 18:00 Update [STEAM_CONFIRMED_BELOW_180]: 1.93 → 1.75 (Interim CLV +7.27%, 18:00 EV -6.32%; earliest @ 1.93 locked for stats)",
           "kelly_math": "f*=3.71% × 0.25x = 0.93% → OPTIONAL tier (LOW_LIQUIDITY): 0.74 u",
           "audit_summary": "Approved. Al-Hilal win selection supported by xG dominance, positive regression, and opponent injury problems."
         },
@@ -6989,7 +7008,17 @@
         }
       },
       "earliest_odds": 1.934,
-      "earliest_captured_eet": "2027-01-01T12:05:38+02:00"
+      "earliest_captured_eet": "2027-01-01T12:05:38+02:00",
+      "latest_market_update": {
+        "updated_eet": "2027-01-01T17:48:53+02:00",
+        "earliest_odds": 1.934,
+        "final_1800_odds": 1.751,
+        "final_1800_novig_odds": 1.8029,
+        "final_1800_novig_prob": 0.554662,
+        "final_1800_ev_pct": -6.322,
+        "interim_clv_pct": 7.272,
+        "status_note": "STEAM_CONFIRMED_BELOW_180"
+      }
     }
   ],
   "optional_stats": {
