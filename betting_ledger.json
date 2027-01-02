@@ -3,7 +3,7 @@
   "model_version": "vigzero_v2.1",
   "currency": "u",
   "timezone": "Europe/Sofia",
-  "last_sync_eet": "2027-01-02T12:02:24+02:00",
+  "last_sync_eet": "2027-01-02T18:09:52+02:00",
   "bankroll": {
     "starting": 100.0,
     "current": 106.3215,
@@ -7233,22 +7233,21 @@
       "fair_prob": 0.54,
       "ev_pct": 8.0,
       "line_movement": {
-        "early_odds_1200": 2.12,
-        "final_odds_1800": 2.0,
-        "delta_odds": -0.12,
-        "implied_prob_shift_pct": 2.83,
-        "direction": "HEAVY_STEAM_FOR",
-        "baseline_source": "pinnacle_opening"
+        "early_odds_1200": 2.0,
+        "final_odds_1800": 1.952,
+        "delta_odds": -0.048,
+        "implied_prob_shift_pct": 1.219,
+        "direction": "STEAM_FOR"
       },
       "kelly_full_pct": 8.0,
       "kelly_multiplier_used": 0.25,
       "stake_pct": 2.0,
       "stake_units": 2.13,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-02T12:02:24+02:00",
-      "updated_eet": "2027-01-02T12:02:24+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -7281,7 +7280,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS - Genuine giant-killer fade of depleted big-name favorite AC Milan.",
-          "steam_check": "PASS - Positive sharp steam (+2.83%) on underdog +0.5 AH.",
+          "steam_check": "PASS - Positive sharp steam (+2.83%) on underdog +0.5 AH. | 18:00 Update [STEAM_CONFIRMED]: 2.00 → 1.95 (Interim CLV +0.47%, 18:00 EV +5.41%; earliest @ 2.00 locked for stats)",
           "kelly_math": "f*=8.00% × 0.25x = 2.00% (2.13 u)",
           "audit_summary": "APPROVED: Giant-killer spot fading AC Milan (6 key injuries) via draw-protected +0.5 AH cushion with supportive sharp steam (+2.83%)."
         },
@@ -7293,7 +7292,17 @@
         }
       },
       "earliest_odds": 2.0,
-      "earliest_captured_eet": "2027-01-02T12:02:24+02:00"
+      "earliest_captured_eet": "2027-01-02T12:02:24+02:00",
+      "latest_market_update": {
+        "updated_eet": "2027-01-02T18:09:52+02:00",
+        "earliest_odds": 2.0,
+        "final_1800_odds": 1.952,
+        "final_1800_novig_odds": 1.9906,
+        "final_1800_novig_prob": 0.502362,
+        "final_1800_ev_pct": 5.408,
+        "interim_clv_pct": 0.472,
+        "status_note": "STEAM_CONFIRMED"
+      }
     },
     {
       "id": "VZ-20270102-mt_155861664",
@@ -7336,10 +7345,10 @@
       "stake_pct": 1.061,
       "stake_units": 1.13,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-02T12:02:24+02:00",
-      "updated_eet": "2027-01-02T12:02:24+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -7372,7 +7381,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS - Under 2.75 aligns with tight home defensive metrics and away regression profile.",
-          "steam_check": "PASS - Heavy sharp steam (+4.75%) on Under 2.75 overrides thin news baseline.",
+          "steam_check": "PASS - Heavy sharp steam (+4.75%) on Under 2.75 overrides thin news baseline. | 18:00 Update [PROMOTED_1800_LOCKED]: @ 2.13 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 2.13 locked for stats)",
           "kelly_math": "f*=4.24% × 0.25x = 1.06% (1.13 u)",
           "audit_summary": "APPROVED: Under 2.75 supported by heavy sharp market movement (+4.75%), clearing the rich-context threshold."
         },
@@ -7384,7 +7393,17 @@
         }
       },
       "earliest_odds": 2.13,
-      "earliest_captured_eet": "2027-01-02T12:02:24+02:00"
+      "earliest_captured_eet": "2027-01-02T12:02:24+02:00",
+      "latest_market_update": {
+        "updated_eet": "2027-01-02T18:09:52+02:00",
+        "earliest_odds": 2.13,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
     },
     {
       "id": "VZ-20270102-mt_644018051",
@@ -7427,10 +7446,10 @@
       "stake_pct": 1.03,
       "stake_units": 1.09,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-02T12:02:24+02:00",
-      "updated_eet": "2027-01-02T12:02:24+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -7463,7 +7482,7 @@
           "risk_tier": "STANDARD",
           "optional_reasons": [],
           "contrarian_check": "PASS - Under selection fades public expectations and aligns with heavy sharp line movement.",
-          "steam_check": "PASS - Heavy sharp steam (+5.41%) backing Under 3.0 Goals.",
+          "steam_check": "PASS - Heavy sharp steam (+5.41%) backing Under 3.0 Goals. | 18:00 Update [PROMOTED_1800_LOCKED]: @ 1.99 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 1.99 locked for stats)",
           "kelly_math": "f*=4.12% × 0.25x = 1.03% (1.09 u)",
           "audit_summary": "APPROVED: Under 3.0 Goals supported by strong sharp steam (+5.41%) and solid push-protected total profile."
         },
@@ -7475,7 +7494,17 @@
         }
       },
       "earliest_odds": 1.99,
-      "earliest_captured_eet": "2027-01-02T12:02:24+02:00"
+      "earliest_captured_eet": "2027-01-02T12:02:24+02:00",
+      "latest_market_update": {
+        "updated_eet": "2027-01-02T18:09:52+02:00",
+        "earliest_odds": 1.99,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
     },
     {
       "id": "VZ-20270102-mt_200189550",
@@ -7520,10 +7549,10 @@
       "stake_pct": 0.64,
       "stake_units": 0.68,
       "scaled_by_daily_cap": false,
-      "status": "PROVISIONAL",
+      "status": "PENDING",
       "model_version": "vigzero_v2.1",
       "created_eet": "2027-01-02T12:02:24+02:00",
-      "updated_eet": "2027-01-02T12:02:24+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
       "settlement": {
         "settled_eet": null,
         "final_score": null,
@@ -7558,7 +7587,7 @@
             "LOW_LIQUIDITY"
           ],
           "contrarian_check": "PASS - Fading severely depleted opponent with confirmed structural availability deficit.",
-          "steam_check": "PASS - Supportive sharp steam (+3.81%) backing home favorite.",
+          "steam_check": "PASS - Supportive sharp steam (+3.81%) backing home favorite. | 18:00 Update [PROMOTED_1800_LOCKED]: @ 2.03 (locked) (Interim CLV N/A, 18:00 EV N/A; earliest @ 2.03 locked for stats)",
           "kelly_math": "f*=3.43% × 0.25x = 0.86% → OPTIONAL tier (LOW_LIQUIDITY): 0.68 u",
           "audit_summary": "APPROVED: Steep -1.5 AH exception satisfied by confirmed opponent injury crisis (only 13 fit players) and sharp Pinnacle steam (+3.81%)."
         },
@@ -7570,7 +7599,655 @@
         }
       },
       "earliest_odds": 2.03,
-      "earliest_captured_eet": "2027-01-02T12:02:24+02:00"
+      "earliest_captured_eet": "2027-01-02T12:02:24+02:00",
+      "latest_market_update": {
+        "updated_eet": "2027-01-02T18:09:52+02:00",
+        "earliest_odds": 2.03,
+        "final_1800_odds": null,
+        "final_1800_novig_odds": null,
+        "final_1800_novig_prob": null,
+        "final_1800_ev_pct": null,
+        "interim_clv_pct": null,
+        "status_note": "PROMOTED_1800_LOCKED"
+      }
+    },
+    {
+      "id": "VZ-20270102-mt_466109897",
+      "fixture_id": "mt_466109897",
+      "kickoff_eet": "2027-01-02T22:00:00+02:00",
+      "date_eet": "2027-01-02",
+      "home_team": "Troyes",
+      "away_team": "Stade Rennais",
+      "league": "Ligue 1",
+      "country": "France",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Home::0.0",
+      "market_type": "Asian Handicap",
+      "side": "Home",
+      "line": 0.0,
+      "selection": "Troyes 0.0 AH",
+      "odds": 2.74,
+      "pinnacle_novig_prob": 0.349425,
+      "pinnacle_novig_odds": 2.8618,
+      "fair_prob": 0.4,
+      "ev_pct": 9.6,
+      "line_movement": {
+        "early_odds_1200": 2.79,
+        "final_odds_1800": 2.74,
+        "delta_odds": -0.05,
+        "implied_prob_shift_pct": 0.669,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 5.517,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 1.379,
+      "stake_units": 1.47,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-02T18:09:52+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Rennes midfielder Mahdi Camara misses the Troyes clash due to injury; Do Marcolino is also out with an ankle injury.",
+          "tactics": "Stephane Dumont's Troyes hosts Franck Haise's Stade Rennais amid Rennes' midfield/squad injury absences.",
+          "motivation": "Rennes is active in the transfer market (linked with Torino winger Zakaria Aboukhlal) as they navigate early-January fixture demands.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Headlines note Rennes' key injury absences ahead of the trip to Troyes."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 40.0,
+          "pinnacle_novig_prob_pct": 34.94,
+          "ev_pct": 9.6,
+          "data_tier": "XG",
+          "thesis": "Classic table-position illusion and xG regression ambush backed by confirmed Rennes injuries. Despite Rennes sitting 6th vs Troyes 14th, their underlying xGD/m is virtually identical (+0.022 Troyes at home vs +0.010 Rennes away) with a massive 12.74-goal combined G-xG variance gap (Troyes -6.34 unlucky vs Rennes +6.40 overperforming). Rennes also enters without injured midfielder Mahdi Camara and Do Marcolino, while Troyes shows steady Pinnacle support (2.79 to 2.74). Starting from Pinnacle no-vig (0.3494) and the 70/30 Bayesian prior (0.4163), a disciplined +5.06pp adjustment puts fair_prob at 0.400 (+9.60% EV) with full draw protection."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS - stable line movement with confirmed Rennes injuries.",
+          "kelly_math": "f*=5.52% × 0.25x = 1.38% (1.47 u)",
+          "audit_summary": "Troyes 0.0 AH approved. Solid sample size, stable line movement, and confirmed Rennes absences support the xG regression thesis."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.74,
+      "earliest_captured_eet": "2027-01-02T18:09:52+02:00"
+    },
+    {
+      "id": "VZ-20270102-mt_200230967",
+      "fixture_id": "mt_200230967",
+      "kickoff_eet": "2027-01-02T22:00:00+02:00",
+      "date_eet": "2027-01-02",
+      "home_team": "Granada",
+      "away_team": "Almería",
+      "league": "LaLiga 2",
+      "country": "Spain",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "1X2::Home",
+      "market_type": "1X2",
+      "side": "Home",
+      "line": null,
+      "selection": "Granada (1X2)",
+      "odds": 2.64,
+      "pinnacle_novig_prob": 0.368824,
+      "pinnacle_novig_odds": 2.7113,
+      "fair_prob": 0.412,
+      "ev_pct": 8.768,
+      "line_movement": {
+        "early_odds_1200": 2.83,
+        "final_odds_1800": 2.64,
+        "delta_odds": -0.19,
+        "implied_prob_shift_pct": 2.568,
+        "direction": "HEAVY_STEAM_FOR"
+      },
+      "kelly_full_pct": 5.346,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 1.337,
+      "stake_units": 1.42,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-02T18:09:52+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Almería returned to training with two players out; Granada's Pau Casadesús is back in training, while Higinio Marín is out with a fourth metatarsal fracture.",
+          "tactics": "Andalusian derby between Pacheta's Granada and Garcia Pimienta's Almería; Granada is weighing winter winger signings due to injuries.",
+          "motivation": "Promotion six-pointer: Granada (32 pts) trails Almería (39 pts), with Almería sitting 4 points off direct promotion.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Pacheta praised for Granada's playoff push; García Pimienta cautious after Granada beat Almería in pre-season."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 41.2,
+          "pinnacle_novig_prob_pct": 36.88,
+          "ev_pct": 8.768,
+          "data_tier": "XG",
+          "thesis": "Highest-conviction spot on the slate where all four Giant-Killer archetypes align: 6th-placed Granada (+0.393 xGD, -4.62 G-xG) holds a massive +0.431 xGD/match underlying advantage over 2nd-placed Almería (-0.038 xGD, unsustainable +8.23 G-xG). This Andalusian derby is a promotion six-pointer at home under Pacheta, backed by heavy coordinated Pinnacle steam (+2.57% on 1X2, 2.83 -> 2.64; +2.49% to +2.83% across AH lines)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS - heavy coordinated Pinnacle steam for Granada.",
+          "kelly_math": "f*=5.35% × 0.25x = 1.34% (1.42 u)",
+          "audit_summary": "Granada (1X2) approved. High-conviction spot with heavy steam, large xG edge, and promotional motivation."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.64,
+      "earliest_captured_eet": "2027-01-02T18:09:52+02:00"
+    },
+    {
+      "id": "VZ-20270102-mt_200230599",
+      "fixture_id": "mt_200230599",
+      "kickoff_eet": "2027-01-02T19:30:00+02:00",
+      "date_eet": "2027-01-02",
+      "home_team": "Real Valladolid",
+      "away_team": "Burgos Club de Fútbol",
+      "league": "LaLiga 2",
+      "country": "Spain",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LONGSHOT_ODDS (4.24>3.50)"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "1X2::Away",
+      "market_type": "1X2",
+      "side": "Away",
+      "line": null,
+      "selection": "Burgos Club de Fútbol (1X2)",
+      "odds": 4.24,
+      "pinnacle_novig_prob": 0.225091,
+      "pinnacle_novig_odds": 4.4426,
+      "fair_prob": 0.2538,
+      "ev_pct": 7.611,
+      "line_movement": {
+        "early_odds_1200": 4.62,
+        "final_odds_1800": 4.24,
+        "delta_odds": -0.38,
+        "implied_prob_shift_pct": 1.91,
+        "direction": "STEAM_FOR"
+      },
+      "kelly_full_pct": 2.349,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.47,
+      "stake_units": 0.5,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-02T18:09:52+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Real Valladolid's Ito missed a training session with the flu, while De Rooij has returned from an ankle sprain.",
+          "tactics": "Valladolid resumed full training after a nine-day break ahead of hosting Burgos.",
+          "motivation": "Strong home atmosphere noted as Valladolid drew a record training crowd of over 1,500 fans.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Positive fan energy reported around Valladolid's training camp."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 25.38,
+          "pinnacle_novig_prob_pct": 22.51,
+          "ev_pct": 7.611,
+          "data_tier": "XG",
+          "thesis": "Burgos sits 4th in LaLiga 2 above 9th-placed Valladolid, attracting heavy sharp steam with odds crashing from 4.62 to 4.24. Backed by a strong +EV model edge (7.61%) and table-position value against a Valladolid side dealing with squad absences (Ito out with flu)."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LONGSHOT_ODDS (4.24>3.50)"
+          ],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS - positive steam supporting the longshot selection.",
+          "kelly_math": "f*=2.35% × 0.25x = 0.59% → OPTIONAL tier (LONGSHOT_ODDS (4.24>3.50)): 0.50 u",
+          "audit_summary": "Burgos Club de Fútbol (1X2) approved. Odds > 3.50 exception met via table-position motivation, player absence, and positive Pinnacle steam."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 4.24,
+      "earliest_captured_eet": "2027-01-02T18:09:52+02:00"
+    },
+    {
+      "id": "VZ-20270102-mt_022917372",
+      "fixture_id": "mt_022917372",
+      "kickoff_eet": "2027-01-02T22:00:00+02:00",
+      "date_eet": "2027-01-02",
+      "home_team": "Toulouse",
+      "away_team": "Angers",
+      "league": "Ligue 1",
+      "country": "France",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::1.0",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 1.0,
+      "selection": "Angers +1 AH",
+      "odds": 2.04,
+      "pinnacle_novig_prob": 0.479508,
+      "pinnacle_novig_odds": 2.0855,
+      "fair_prob": 0.512,
+      "ev_pct": 4.448,
+      "line_movement": {
+        "early_odds_1200": 2.12,
+        "final_odds_1800": 2.04,
+        "delta_odds": -0.08,
+        "implied_prob_shift_pct": 1.782,
+        "direction": "STEAM_FOR"
+      },
+      "kelly_full_pct": 4.277,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 1.069,
+      "stake_units": 1.14,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-02T18:09:52+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Toulouse defender Mark McKenzie has exited the club for Philadelphia Union after 82 appearances.",
+          "tactics": "Jens Askou's Toulouse must adjust defensively without key center-back McKenzie against Stephane Gilli's Angers.",
+          "motivation": "Toulouse leads the historical head-to-head (7 wins in 16 meetings) but faces a major defensive transition.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Media notes McKenzie's departure as a potentially 'killer blow' for Toulouse."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 51.2,
+          "pinnacle_novig_prob_pct": 47.95,
+          "ev_pct": 4.448,
+          "data_tier": "XG",
+          "thesis": "Game-changing defensive departure: Toulouse lost key center-back Mark McKenzie (82 appearances) to Philadelphia Union, prompting media to call it a 'killer blow'. Sharp Pinnacle money immediately steamed every Angers line (+1.78% on +1 AH, 2.12 -> 2.04) alongside heavy Over steam (+2.55% on O3.0). Angers +1 AH offers push protection against a 1-goal Toulouse win while capitalizing on the defensive transition."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS - sharp Pinnacle steam supporting Angers +1 AH.",
+          "kelly_math": "f*=4.28% × 0.25x = 1.07% (1.14 u)",
+          "audit_summary": "Angers +1 AH approved. Backed by game-changing defensive departure for Toulouse and supportive sharp steam."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.04,
+      "earliest_captured_eet": "2027-01-02T18:09:52+02:00"
+    },
+    {
+      "id": "VZ-20270102-mt_155183518",
+      "fixture_id": "mt_155183518",
+      "kickoff_eet": "2027-01-02T19:30:00+02:00",
+      "date_eet": "2027-01-02",
+      "home_team": "Real Sociedad",
+      "away_team": "Osasuna",
+      "league": "LaLiga",
+      "country": "Spain",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::0.5",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 0.5,
+      "selection": "Osasuna +0.5 AH",
+      "odds": 2.34,
+      "pinnacle_novig_prob": 0.413417,
+      "pinnacle_novig_odds": 2.4189,
+      "fair_prob": 0.446,
+      "ev_pct": 4.364,
+      "line_movement": {
+        "early_odds_1200": 2.34,
+        "final_odds_1800": 2.34,
+        "delta_odds": 0.0,
+        "implied_prob_shift_pct": 0.099,
+        "direction": "STABLE"
+      },
+      "kelly_full_pct": 3.257,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.941,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-02T18:09:52+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Real Sociedad's Carlos Soler is out; Gorrotxategi will wear a protective mask after a nose fracture.",
+          "tactics": "Pellegrino Matarazzo's Real Sociedad faces Jagoba Arrasate's Osasuna.",
+          "motivation": "Thin public reporting on specific table stakes beyond the New Year LaLiga restart.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Standard preview coverage highlighting Sociedad's midfield injury news."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 44.6,
+          "pinnacle_novig_prob_pct": 41.34,
+          "ev_pct": 4.364,
+          "data_tier": "XG",
+          "thesis": "Textbook table-position illusion fade: 8th-placed Real Sociedad actually carries a worse xGD (-0.237/match) than 14th-placed Osasuna (-0.152/match). Osasuna is primed for positive finishing regression (-7.07 G-xG), while Sociedad absorbs midfield disruption with Carlos Soler ruled out and Gorrotxategi wearing a protective mask. +0.5 AH captures draw protection at 2.34."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS - stable line with Sociedad midfield injuries.",
+          "kelly_math": "f*=3.26% × 0.25x = 0.81% → STANDARD floor 1.00 u (0.94%) (1.00 u)",
+          "audit_summary": "Osasuna +0.5 AH approved. Draw-protected handicap with solid sample size and Sociedad midfield disruption."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.34,
+      "earliest_captured_eet": "2027-01-02T18:09:52+02:00"
+    },
+    {
+      "id": "VZ-20270102-mt_206593162",
+      "fixture_id": "mt_206593162",
+      "kickoff_eet": "2027-01-02T18:30:00+02:00",
+      "date_eet": "2027-01-02",
+      "home_team": "Gimnàstic de Tarragona",
+      "away_team": "Rayo Majadahonda",
+      "league": "Primera Federación",
+      "country": "Spain",
+      "league_id": null,
+      "liquidity_tier": "low_liquidity",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "OPTIONAL",
+      "is_optional": true,
+      "optional_reasons": [
+        "LOW_LIQUIDITY"
+      ],
+      "shortlist_wave": 1,
+      "market_key": "AH::Away::0.25",
+      "market_type": "Asian Handicap",
+      "side": "Away",
+      "line": 0.25,
+      "selection": "Rayo Majadahonda +0.25 AH",
+      "odds": 2.02,
+      "pinnacle_novig_prob": 0.46997,
+      "pinnacle_novig_odds": 2.1278,
+      "fair_prob": 0.515,
+      "ev_pct": 4.03,
+      "line_movement": {
+        "early_odds_1200": 2.04,
+        "final_odds_1800": 2.02,
+        "delta_odds": -0.02,
+        "implied_prob_shift_pct": 1.361,
+        "direction": "STEAM_FOR"
+      },
+      "kelly_full_pct": 3.951,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.743,
+      "stake_units": 0.79,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-02T18:09:52+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Gimnàstic signed Manu Barreiro and former Málaga full-back Dani Sánchez; Rayo Majadahonda added Fran Sabina on loan from Tenerife.",
+          "tactics": "Thin public reporting on tactical setups.",
+          "motivation": "Relegation-threatened Rayo Majadahonda sits 20th with just 11 points visiting Gimnàstic.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Headlines highlight winter transfer activity and Rayo Majadahonda's dire league position."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 51.5,
+          "pinnacle_novig_prob_pct": 47.0,
+          "ev_pct": 4.03,
+          "data_tier": "XG",
+          "thesis": "Classic Table-Position Illusion Fade & xG Regression play. Bottom-placed Rayo Majadahonda (20th, 11 pts) actually dominates Gimnàstic de Tarragona (14th, 20 pts) in underlying quality: xGD/m +0.007 vs -0.461 (+0.468 gap). Extreme finishing variance masks this (Rayo -7.14 G-xG vs Gimnàstic +4.76 G-xG). With public hype on Gimnàstic after winter signings (Manu Barreiro, Dani Sánchez) and heavy steam onto the Draw (+3.274% on 1X2 Draw), +0.25 AH (already steaming +1.361% from 1200) captures strong half-win draw protection at +4.03% EV."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "OPTIONAL",
+          "optional_reasons": [
+            "LOW_LIQUIDITY"
+          ],
+          "contrarian_check": "PASS",
+          "steam_check": "PASS - supportive steam on Rayo Majadahonda +0.25 AH.",
+          "kelly_math": "f*=3.95% × 0.25x = 0.99% → OPTIONAL tier (LOW_LIQUIDITY): 0.79 u",
+          "audit_summary": "Rayo Majadahonda +0.25 AH approved. Valid contrarian fade of public home hype with draw protection."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.02,
+      "earliest_captured_eet": "2027-01-02T18:09:52+02:00"
+    },
+    {
+      "id": "VZ-20270102-mt_899742769",
+      "fixture_id": "mt_899742769",
+      "kickoff_eet": "2027-01-02T19:30:00+02:00",
+      "date_eet": "2027-01-02",
+      "home_team": "Bournemouth",
+      "away_team": "Aston Villa",
+      "league": "Premier League",
+      "country": "England",
+      "league_id": null,
+      "liquidity_tier": "sharp",
+      "bookmaker": "Pinnacle",
+      "data_tier": "XG",
+      "xg_available": true,
+      "risk_tier": "STANDARD",
+      "is_optional": false,
+      "optional_reasons": [],
+      "shortlist_wave": 1,
+      "market_key": "1X2::Home",
+      "market_type": "1X2",
+      "side": "Home",
+      "line": null,
+      "selection": "Bournemouth (1X2)",
+      "odds": 2.24,
+      "pinnacle_novig_prob": 0.438314,
+      "pinnacle_novig_odds": 2.2815,
+      "fair_prob": 0.46,
+      "ev_pct": 3.04,
+      "line_movement": {
+        "early_odds_1200": 2.15,
+        "final_odds_1800": 2.24,
+        "delta_odds": 0.09,
+        "implied_prob_shift_pct": -1.823,
+        "direction": "STEAM_AGAINST"
+      },
+      "kelly_full_pct": 2.452,
+      "kelly_multiplier_used": 0.25,
+      "stake_pct": 0.941,
+      "stake_units": 1.0,
+      "scaled_by_daily_cap": false,
+      "status": "PENDING",
+      "model_version": "vigzero_v2.1",
+      "created_eet": "2027-01-02T18:09:52+02:00",
+      "updated_eet": "2027-01-02T18:09:52+02:00",
+      "settlement": {
+        "settled_eet": null,
+        "final_score": null,
+        "home_goals_90": null,
+        "away_goals_90": null,
+        "outcome_numeric": null,
+        "pnl_units": null,
+        "closing_novig_odds": null,
+        "closing_novig_prob": null,
+        "clv_pct": null,
+        "brier_score": null
+      },
+      "agent_notes": {
+        "agent1_context": {
+          "team_news": "Aston Villa's Victor Lindelöf remains absent while Alysson returns for the Bournemouth trip.",
+          "tactics": "Marco Rose's Bournemouth hosts Unai Emery's Aston Villa.",
+          "motivation": "Thin public reporting on specific table stakes.",
+          "weather": "Thin public reporting.",
+          "sentiment": "Previews focus on Villa's confirmed team news and returning squad options."
+        },
+        "agent2_pricing": {
+          "fair_prob_pct": 46.0,
+          "pinnacle_novig_prob_pct": 43.83,
+          "ev_pct": 3.04,
+          "data_tier": "XG",
+          "thesis": "High-conviction xG regression and brand/form fade in a sharp EPL market. Bournemouth boasts a substantially superior xGD/m (+0.429 vs Aston Villa's -0.031) alongside an 11.4-goal finishing variance gap (Bournemouth -5.69 G-xG vs Villa +5.73 G-xG). Despite Villa's surface form (LWWWD) and Alysson returning, Victor Lindelöf remains out and Marco Rose's side gets strong Poisson support (1.677 vs 1.255 lambdas). Disciplined +2.17pp adjustment over Pinnacle no-vig clears sharp +2.0% threshold at +3.04% EV."
+        },
+        "agent3_risk": {
+          "verdict": "APPROVE",
+          "risk_tier": "STANDARD",
+          "optional_reasons": [],
+          "contrarian_check": "PASS",
+          "steam_check": "CAUTION - mild steam against (-1.823%), but within acceptable non-veto threshold.",
+          "kelly_math": "f*=2.45% × 0.25x = 0.61% → STANDARD floor 1.00 u (0.94%) (1.00 u)",
+          "audit_summary": "Bournemouth (1X2) approved. Strong xG edge and sample size outweigh mild adverse steam."
+        },
+        "agent4_audit": {
+          "closing_novig_odds": null,
+          "clv_pct": null,
+          "brier_score": null,
+          "lesson": null
+        }
+      },
+      "earliest_odds": 2.24,
+      "earliest_captured_eet": "2027-01-02T18:09:52+02:00"
     }
   ],
   "optional_stats": {
@@ -7586,8 +8263,8 @@
     "avg_clv_pct": -6.74,
     "avg_brier": 0.2312,
     "avg_ev_pct": 5.401,
-    "open_count": 1,
-    "open_units": 0.68,
+    "open_count": 3,
+    "open_units": 1.97,
     "by_reason": {
       "HIGH_CONFIDENCE_FAIR_PRICE": {
         "total": 2,
