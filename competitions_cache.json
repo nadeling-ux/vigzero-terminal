@@ -1,5 +1,5 @@
 {
-  "cached_at_eet": "2026-12-26T14:49:38+02:00",
+  "cached_at_eet": "2027-01-02T17:27:54+02:00",
   "competitions": {
     "comp_0406": {
       "id": "comp_0406",
@@ -712,7 +712,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_573599": {
@@ -880,7 +880,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_9818": {
@@ -1174,7 +1174,7 @@
       "has_team_stats": true,
       "has_player_stats": false,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": false
     },
     "comp_3489": {
@@ -1440,7 +1440,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_29967": {
@@ -1636,7 +1636,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_0976": {
@@ -1664,7 +1664,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_4023": {
@@ -1678,7 +1678,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_586572": {
@@ -1737,6 +1737,34 @@
       "live_odds_available": false,
       "xg_available": true
     },
+    "comp_720791": {
+      "id": "comp_720791",
+      "name": "Liga Guate Banrural, Apertura",
+      "country": "Guatemala",
+      "country_code": "GT",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
+    "comp_451468": {
+      "id": "comp_451468",
+      "name": "Liga Guate Banrural, Clausura",
+      "country": "Guatemala",
+      "country_code": "GT",
+      "subdivision_code": null,
+      "confederation": null,
+      "type": "league",
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
+      "live_odds_available": false,
+      "xg_available": true
+    },
     "comp_9491": {
       "id": "comp_9491",
       "name": "Liga II",
@@ -1753,7 +1781,7 @@
     },
     "comp_298265": {
       "id": "comp_298265",
-      "name": "Liga MX, Apertura",
+      "name": "Liga MX",
       "country": "Mexico",
       "country_code": "MX",
       "subdivision_code": null,
@@ -2420,7 +2448,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_621119": {
@@ -2445,11 +2473,11 @@
       "subdivision_code": null,
       "confederation": null,
       "type": "league",
-      "has_team_stats": false,
-      "has_player_stats": false,
-      "odds_available": false,
+      "has_team_stats": true,
+      "has_player_stats": true,
+      "odds_available": true,
       "live_odds_available": false,
-      "xg_available": false
+      "xg_available": true
     },
     "comp_9722": {
       "id": "comp_9722",
@@ -2588,7 +2616,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_3861": {
@@ -2644,7 +2672,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_6387": {
@@ -2658,7 +2686,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_61512": {
@@ -2686,7 +2714,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_136659": {
@@ -2728,7 +2756,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_302263": {
@@ -2742,7 +2770,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_615520": {
@@ -2756,7 +2784,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": false,
+      "live_odds_available": true,
       "xg_available": true
     },
     "comp_0190": {
@@ -2938,7 +2966,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_8448": {
@@ -3036,7 +3064,7 @@
       "has_team_stats": true,
       "has_player_stats": false,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": false
     },
     "comp_6267": {
@@ -3092,7 +3120,7 @@
       "has_team_stats": true,
       "has_player_stats": false,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": false
     },
     "comp_72672": {
@@ -3344,7 +3372,7 @@
       "has_team_stats": true,
       "has_player_stats": true,
       "odds_available": true,
-      "live_odds_available": true,
+      "live_odds_available": false,
       "xg_available": true
     },
     "comp_2674": {
