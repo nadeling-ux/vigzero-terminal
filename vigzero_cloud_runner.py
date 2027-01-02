@@ -425,9 +425,10 @@ REASONING_MODEL_PRIORITY = [
     "gemini-3.8-flash",
     "gemini-3.7-flash",
     "gemini-3.5-flash",
-    "gemini-2.5-pro",
     "gemini-3.1-pro-preview",
     "gemini-3.5-flash-lite",
+    "gemini-flash-latest",
+    "gemini-flash-lite-latest",
 ]
 SCOUT_MODEL_PRIORITY = [
     "gemini-helium",
@@ -537,7 +538,7 @@ def discover_gemini_models(api_key: str, role: str = "reasoning") -> List[str]:
     healthy = [m for m in candidates if m not in cooling]
     demoted = [m for m in candidates if m in cooling]
     ordered = healthy + demoted
-    return ordered[:8]
+    return ordered[:14]
 
 
 def call_gemini_json(
@@ -1117,10 +1118,22 @@ def run_agent3_risk_audit(
         + "\n\nAudit these Agent 2 proposals:\n"
         + json.dumps(audit_pack, indent=2, ensure_ascii=False)
     )
-    res = call_gemini_json(
-        api_key, sys_prompt, user_prompt,
-        use_google_search=False, role="reasoning", thinking_level="HIGH",
-    )
+    try:
+        res = call_gemini_json(
+            api_key, sys_prompt, user_prompt,
+            use_google_search=False, role="reasoning", thinking_level="HIGH",
+        )
+    except Exception as a3_err:
+        print(
+            f"[VIGZERO CLOUD] Agent 3 hit transient API failure ({a3_err}); "
+            f"cooling down 8s and retrying at MEDIUM thinking...",
+            flush=True,
+        )
+        time.sleep(8)
+        res = call_gemini_json(
+            api_key, sys_prompt, user_prompt,
+            use_google_search=False, role="reasoning", thinking_level="MEDIUM",
+        )
     reviews_by_id = {str(r.get("fixture_id") or ""): r for r in (res.get("reviews") or [])}
 
     audited: List[Dict[str, Any]] = []
